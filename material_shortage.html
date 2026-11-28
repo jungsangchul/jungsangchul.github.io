@@ -633,7 +633,7 @@ td.hl{color:var(--ac);font-weight:700}
   <div class="card">
     <div class="row" style="justify-content:space-between;margin-bottom:8px">
       <h3 style="margin:0"><span data-t="prop_list">적정재고 마스터</span> <span class="hint" id="pInfo"></span></h3>
-      <div class="row"><input id="pQ" placeholder="검색" style="width:170px"><button class="btn sec" id="pCopy" data-t="copy">복사</button></div>
+      <div class="row"><input id="pQ" placeholder="검색" style="width:170px"><button class="btn sec" id="pCopy" data-t="copy">복사</button><button class="btn sec" id="pXlsx" data-t="xlsx">엑셀</button></div>
     </div>
     <div class="tw fit"><table id="pTbl"></table></div>
   </div>
@@ -1273,6 +1273,34 @@ function exportRows(){const C=cols().map(([k,h,n])=>[k,String(h).replace(/<br><s
   return[C.map(c=>c[1])].concat(viewList().map(r=>C.map(([k])=>k==='chk'?lab[status(r)]:r[k])))}
 $('sCopy').onclick=async()=>{if(!SUM)return;const t=exportRows().map(r=>r.join('\t')).join('\n');
   try{await navigator.clipboard.writeText(t);toast(tr('클립보드에 복사됨 — 엑셀에 붙여넣기','Copiado'))}catch(e){alert(e.message)}};
+$('pXlsx').onclick=async()=>{const rows=propView();if(!rows.length){toast(tr('내려받을 적정재고가 없습니다','Sin datos para descargar'));return}busy(1);try{await loadExcelJS();await buildPropXlsx(rows)}catch(e){alert(e.message)}busy(0)};
+async function buildPropXlsx(rows){
+  const PL='1공장',INK='FF161616',GOLD='FFC9A84C',LINE='FFE3E3E3',MUTE='FF7A7A7A',FONT='맑은 고딕';
+  const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}}),bd={bottom:{style:'thin',color:{argb:LINE}}};
+  const hb={top:{style:'thin',color:{argb:'FF3A3A3A'}},bottom:{style:'thin',color:{argb:'FF3A3A3A'}},left:{style:'thin',color:{argb:'FF3A3A3A'}},right:{style:'thin',color:{argb:'FF3A3A3A'}}};
+  const H_=[tr('구분','Tipo'),tr('자재코드','Código'),tr('자재명','Nombre'),tr('적정롤수','Rollos adec.'),tr('지정호기','Máquinas'),tr('일반','Normal'),tr('쌍압','Doble'),tr('수량(본/일)','Cant./día'),tr('수정일','Actualizado')];
+  const W=[10,17,30,11,30,9,9,13,13],NUM=new Set([3,5,6,7]),n=H_.length,q=$('pQ').value.trim();
+  const wb=new ExcelJS.Workbook();wb.creator='YURA HARNESS MÉXICO';wb.created=new Date();
+  const ws=wb.addWorksheet(tr('적정재고 마스터','Stock adecuado'),{views:[{state:'frozen',xSplit:2,ySplit:4,showGridLines:false}],properties:{tabColor:{argb:GOLD}}});
+  ws.mergeCells(1,1,1,n);const t=ws.getCell(1,1);t.value=tr(`가공생산팀 자재관리 · 적정재고 마스터 (${PL})`,`Gestión de materiales · Stock adecuado (${PL})`);t.font={name:FONT,size:16,bold:true,color:{argb:INK}};t.alignment={vertical:'middle'};ws.getRow(1).height=30;
+  ws.mergeCells(2,1,2,n);const s=ws.getCell(2,1);s.value='YURA HARNESS MÉXICO · '+PL+'   |   '+$('pInfo').textContent+(q?'   |   '+tr('검색 ','Buscar ')+q+tr(` (${rows.length}행)`,` (${rows.length} filas)`):'');s.font={name:FONT,size:9,color:{argb:MUTE}};s.alignment={vertical:'middle'};ws.getRow(2).height=18;
+  for(let c=1;c<=n;c++)ws.getCell(3,c).border={top:{style:'medium',color:{argb:GOLD}}};ws.getRow(3).height=6;
+  H_.forEach((h,i)=>{const c=ws.getCell(4,i+1);c.value=h;c.fill=fill(INK);c.font={name:FONT,size:10,bold:true,color:{argb:GOLD}};c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border=hb});ws.getRow(4).height=24;
+  rows.forEach((r,ri)=>{const R=ws.getRow(5+ri),bg=ri%2?'FFF8F8F8':'FFFFFFFF';
+    [r.kind||mtype(r.code),r.code,r.name||'',r.proper_roll,r.machines||'',r.n_gen,r.n_dual,r.daily_qty,(r.updated_at||'').slice(0,10)].forEach((v,i)=>{const c=R.getCell(i+1);c.fill=fill(bg);c.border=bd;c.font={name:FONT,size:10,bold:i===1||i===3,color:{argb:INK}};
+      if(NUM.has(i)){if(v!=null&&v!==''){c.value=Number(v)||0;c.numFmt='#,##0'}c.alignment={horizontal:'right',vertical:'middle'}}
+      else{c.value=v==null?'':String(v);c.alignment={horizontal:i===0||i===8?'center':'left',vertical:'middle'}}});
+    R.height=19});
+  const T=ws.getRow(5+rows.length);T.height=22;
+  for(let i=1;i<=n;i++){const c=T.getCell(i);c.fill=fill('FFF3ECD8');c.border={top:{style:'medium',color:{argb:GOLD}}};c.font={name:FONT,size:10,bold:true,color:{argb:INK}};c.alignment={vertical:'middle',horizontal:i===4?'right':'left'}}
+  T.getCell(2).value=tr(`합계 ${rows.length}개 자재`,`Total ${rows.length} materiales`);
+  T.getCell(4).value={formula:`SUBTOTAL(109,D5:D${4+rows.length})`,result:rows.reduce((a,r)=>a+(Number(r.proper_roll)||0),0)};T.getCell(4).numFmt='#,##0';
+  W.forEach((w,i)=>ws.getColumn(i+1).width=w);
+  ws.autoFilter={from:{row:4,column:1},to:{row:4+rows.length,column:n}};
+  ws.pageSetup={orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9,printTitlesRow:'4:4',margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}};
+  const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download=`${tr('적정재고_마스터','Stock_adecuado')}_${PL}_${today()}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function loadExcelJS(){if(window.ExcelJS)return Promise.resolve();return new Promise((ok,ng)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=ok;s.onerror=()=>ng(new Error(tr('엑셀 모듈을 불러오지 못했습니다','No se pudo cargar el módulo Excel')));document.head.appendChild(s)})}
 $('sXlsx').onclick=async()=>{if(!SUM)return;busy(1);try{await loadExcelJS();await buildXlsx()}catch(e){alert(e.message)}busy(0)};
 async function buildXlsx(){
