@@ -1716,7 +1716,8 @@ function roleOf(e){const p=[e.processName,e.processNameEs,e.jobGrade,e.jobGradeK
 async function roleLoad(){
   if(ROLE)return ROLE;
   try{const r=await sbGet(`${PLANT===2?'employees_2':'employees'}?id=eq.1&select=emps:data->employees`),l=(r[0]&&r[0].emps)||[];
-    ROLE=l.filter(e=>e&&e.empno&&!e.resigned).map(e=>({id:String(e.empno).trim(),name:e.name||'',proc:[curLang==='es'?(e.jobGrade||''):(e.jobGradeKo||e.jobGrade||''),curLang==='es'?(e.processNameEs||e.processName||''):(e.processName||'')].filter(Boolean).join(' · '),g:roleOf(e)})).filter(x=>x.g);
+    /* 근태관리 저장본에 퇴사 처리가 늦게 반영될 수 있어, 직원 마스터(TRESS 기준)에서 퇴사(active=false)인 사람도 제외 */
+    ROLE=l.filter(e=>e&&e.empno&&!e.resigned&&!((S.EM[String(e.empno).trim()]||{}).active===false)).map(e=>({id:String(e.empno).trim(),name:e.name||'',proc:[curLang==='es'?(e.jobGrade||''):(e.jobGradeKo||e.jobGrade||''),curLang==='es'?(e.processNameEs||e.processName||''):(e.processName||'')].filter(Boolean).join(' · '),g:roleOf(e)})).filter(x=>x.g);
     ROLE.forEach(x=>{if(!S.EM[x.id])S.EM[x.id]={employee_id:x.id,name:x.name||x.id}});
   }catch(e){ROLE=[];ROLE.err=errMsg(e)}
   return ROLE;
