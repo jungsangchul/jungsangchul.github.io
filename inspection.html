@@ -1287,7 +1287,9 @@ function teamList(){const s=new Set();S.emps.forEach(e=>{if(e.active!==false&&e.
 const myTeams=()=>ME?S.insp.filter(x=>x.emp_id===ME).map(x=>x.team):[];
 const itInsp=it=>(it&&it.inspectors||'').split(',').map(s=>s.trim()).filter(Boolean);     // 항목에 지정한 점검자 (없으면 관련팀 점검자 전체)
 const itInspNames=it=>itInsp(it).map(empName).join(', ');
-function canItem(it){if(!ME)return false;const t=myTeams(),l=itInsp(it);return t.length>0&&(!it.team||t.includes(it.team))&&(!l.length||l.includes(ME))}
+/* 항목에 점검자가 지정되어 있으면 화면에서 점검자를 따로 고르지 않아도 입력 가능 — 기록은 그 지정 점검자 이름으로 남는다 */
+const itWho=it=>ME?[ME]:itInsp(it);
+function canItem(it){if(!ME)return itInsp(it).length>0;const t=myTeams(),l=itInsp(it);return t.length>0&&(!it.team||t.includes(it.team))&&(!l.length||l.includes(ME))}
 /* 점검 팀 선택: 고른 팀(+공통) 항목만 표시 — 점검자가 그 팀 지정자가 아니면 읽기 전용 */
 const viewItems=()=>{const its=dayItems(D);if($('in-all').checked)return its;if(TEAM)return its.filter(it=>!it.team||it.team===TEAM);return ME?its.filter(canItem):its};
 function relTeams(){const s=new Set();S.insp.forEach(x=>s.add(x.team));S.items.forEach(i=>{if(i.team)s.add(i.team)});const l=[...s].sort((a,b)=>a.localeCompare(b));return l.length?l:teamList()}
@@ -1330,7 +1332,8 @@ document.querySelectorAll('#in-sh button').forEach(b=>b.onclick=async()=>{
 function inRender(){teamSel();meRender();inBanner();selFix();inItems();inKpi();inBar();inBody()}
 function inBanner(){
   const b=$('in-banner'),its=viewItems(),mine=its.filter(canItem).length;
-  if(!ME){b.classList.add('on');$('in-banner-t').textContent=L('점검자를 선택해야 점검을 입력할 수 있습니다. 지금은 읽기 전용입니다.','Elija un inspector para registrar. Ahora está en solo lectura.')}
+  if(!ME&&its.length&&its.every(canItem))b.classList.remove('on');      // 모든 항목에 점검자가 지정됨 → 선택 불필요
+  else if(!ME){b.classList.add('on');$('in-banner-t').textContent=mine?L('점검자가 지정되지 않은 항목은 점검자를 선택해야 입력할 수 있습니다 (지정된 항목은 바로 입력 가능).','Los puntos sin inspector asignado requieren elegir un inspector (los asignados se registran directamente).'):L('점검자를 선택해야 점검을 입력할 수 있습니다. 지금은 읽기 전용입니다.','Elija un inspector para registrar. Ahora está en solo lectura.')}
   else if(TEAM&&!myTeams().includes(TEAM)){b.classList.add('on');$('in-banner-t').textContent=L(teamName(TEAM)+' 지정 점검자가 아니어서 이 팀 항목은 읽기 전용입니다 (공통 항목만 입력 가능).','No es inspector designado de '+teamName(TEAM)+': sus puntos son de solo lectura (solo puede registrar los comunes).')}
   else if(dayItems(D).length&&!mine){b.classList.add('on');$('in-banner-t').textContent=L('오늘은 내 팀('+myTeams().map(teamName).join(', ')+')에 해당하는 점검항목이 없습니다.','Hoy no hay puntos para mi equipo ('+myTeams().map(teamName).join(', ')+').')}
   else b.classList.remove('on');
@@ -1557,7 +1560,7 @@ function inBar(){
     return `<button type="button" class="ix-pl${x.id===it.id?' on':''}${s.tot&&!s.todo?' fin':''}${s.ng?' bad':''}${canItem(x)||!ME?'':' ro'}" style="--a:${p(s.ok)};--b:${p(s.ok+s.ng)};--c:${p(s.done)}" onclick="selItem(${x.id})" title="${esc(tip)}" aria-label="${esc(tip)}"${x.id===it.id?' aria-current="true"':''}><b>${no[x.id]}</b></button>`}).join('');
   $('in-tt').innerHTML=`<b>${esc(t)}</b>${o?`<small>${esc(o)}</small>`:''}`;$('in-tt').title=t+(o?'\n'+o:'');
   const nx=nextTodo();let mid;
-  if(!ME)mid=`<button type="button" class="btn go" onclick="meOpen()">${L('점검자 선택','Elegir inspector')}</button>`;
+  if(!ME&&!can)mid=`<button type="button" class="btn go" onclick="meOpen()">${L('점검자 선택','Elegir inspector')}</button>`;
   else if(!can)mid=`<span class="tag none" title="${esc(itInspNames(it))}">${itInsp(it).length&&(!it.team||myTeams().includes(it.team))?L('읽기 전용 · 점검자: ','Solo lectura · inspector: ')+esc(itInspNames(it)):L('읽기 전용 · 다른 팀 항목','Solo lectura · otro equipo')}</span>`;
   else if(st.todo)mid=`<button type="button" class="btn go" onclick="oneFill()" title="${L('아직 체크하지 않은 호기를 모두 ○ 준수로','Marca como «Cumple» todas las máquinas sin registrar')}">○ ${L(`미입력 <b>${st.todo}</b>대 전부 준수`,`Pendientes (<b>${st.todo}</b>): Cumple`)}</button>`;
   else if(nx)mid=`<button type="button" class="btn go" onclick="selItem(${nx.id})">${L('다음 항목','Siguiente punto')} <b>${no[nx.id]}</b> ›</button>`;
@@ -1586,7 +1589,7 @@ function rowHtml(m,its){
     <div class="ig-mc">${esc(mc)}</div>
     <div class="ig-w"><button class="wbtn${w?'':' none'}" data-w="1">${w?`<span class="id">${esc(w)}</span><span class="nm">${esc(empLabel(w))}</span>`:L('＋ 작업자 지정 (사번)','＋ Asignar operador')}</button></div>
     <div class="ig-c">${cells}${todo?`<button class="btn sec sm" data-rowok="1" title="${L('이 호기 미입력 전부 준수','Marcar pendientes de esta máquina')}">○ ${L('전체','Todo')}</button>`:''}</div>
-    ${ng?`<div class="ig-m"><span>✕ ${L('미준수 내용','Detalle')}</span><input data-memo="1" ${ME?'':'disabled'} maxlength="300" value="${esc(RM[mc]||(its.map(it=>CH[it.id+'|'+mc]).find(c=>c&&c.status==='ng'&&c.memo)||{}).memo||'')}" placeholder="${L('미준수 내용 · 조치사항 입력','Detalle del incumplimiento / acción')}"></div>`:''}
+    ${ng?`<div class="ig-m"><span>✕ ${L('미준수 내용','Detalle')}</span><input data-memo="1" ${ME||its.some(canItem)?'':'disabled'} maxlength="300" value="${esc(RM[mc]||(its.map(it=>CH[it.id+'|'+mc]).find(c=>c&&c.status==='ng'&&c.memo)||{}).memo||'')}" placeholder="${L('미준수 내용 · 조치사항 입력','Detalle del incumplimiento / acción')}"></div>`:''}
   </div>`;
 }
 function inGrid(){
@@ -1609,7 +1612,7 @@ $('in-grid').addEventListener('click',e=>{
   const cb=e.target.closest('.cb');
   if(cb&&cb.dataset.i){const k=cb.dataset.i+'|'+mc,cur=CH[k]?CH[k].status:'',nx=NEXT[cur];if(nx)CH[k]={status:nx};else delete CH[k];mark(k);rowRefresh(mc);oneMeta();return}
   if(e.target.closest('.cb.ro')){toast(ME?L('다른 팀 점검항목은 입력할 수 없습니다.','No puede registrar puntos de otro equipo.'):L('먼저 점검자를 선택하세요.','Elija primero un inspector.'),true);return}
-  if(e.target.closest('[data-w]')){if(!ME){toast(L('먼저 점검자를 선택하세요.','Elija primero un inspector.'),true);return}wOpen({type:'day',mc,team:TEAM||mcOwner(mc)});return}
+  if(e.target.closest('[data-w]')){if(!ME&&!viewItems().some(canItem)){toast(L('먼저 점검자를 선택하세요.','Elija primero un inspector.'),true);return}wOpen({type:'day',mc,team:TEAM||mcOwner(mc)});return}
   if(e.target.closest('[data-rowok]')){dayItems(D).filter(canItem).forEach(it=>{const k=it.id+'|'+mc;if(applies(it,mc)&&!CH[k]){CH[k]={status:'ok'};mark(k)}});rowRefresh(mc);oneMeta()}
 });
 $('in-grid').addEventListener('change',e=>{
@@ -1617,7 +1620,7 @@ $('in-grid').addEventListener('change',e=>{
   dayItems(D).forEach(it=>{const k=it.id+'|'+mc;if(CH[k]&&CH[k].status==='ng'){CH[k].memo=RM[mc];mark(k)}});
 });
 function fillAllOk(){
-  if(!ME){toast(L('먼저 점검자를 선택하세요.','Elija primero un inspector.'),true);return}
+  if(!ME&&!viewItems().some(canItem)){toast(L('먼저 점검자를 선택하세요.','Elija primero un inspector.'),true);return}
   const its=viewItems().filter(canItem);if(!its.length)return;let n=0;const ms=viewMcs();
   const nw=ms.filter(m=>!WK[m.mc]&&its.some(it=>applies(it,m.mc))).length;
   if(!confirm(L(`미입력 칸을 전부 「준수」로 처리합니다.${nw?`\n(작업자 미지정 호기 ${nw}대 — 통계에 개인으로 잡히지 않습니다)`:''}\n진행할까요?`,`Se marcarán como «Cumple» todas las casillas pendientes.${nw?`\n(${nw} máquinas sin operador — no cuentan para la estadística personal)`:''}\n¿Continuar?`)))return;
@@ -1633,7 +1636,7 @@ async function doFlush(){
   if(!dirty.size)return;
   const keys=[...dirty];dirty.clear();const d=D,sh=SH,now=new Date().toISOString(),up=[],del={};
   keys.forEach(k=>{const p=k.indexOf('|'),iid=k.slice(0,p),mc=k.slice(p+1),c=CH[k];
-    if(c&&c.status){const e=WK[mc]||null;up.push({plant:PLANT,d,shift:sh,item_id:+iid,mc,emp_id:e,emp_name:e?empName(e):null,status:c.status,memo:c.status==='ng'?(c.memo||RM[mc]||null):null,inspector:who()||null,inspector_id:ME||null,updated_at:now})}
+    if(c&&c.status){const e=WK[mc]||null;up.push({plant:PLANT,d,shift:sh,item_id:+iid,mc,emp_id:e,emp_name:e?empName(e):null,status:c.status,memo:c.status==='ng'?(c.memo||RM[mc]||null):null,...(w=>({inspector:w.map(empName).join(', ')||null,inspector_id:w[0]||null}))(itWho(S.items.find(x=>x.id===+iid))),updated_at:now})}
     else(del[iid]=del[iid]||[]).push(mc)});
   try{
     if(up.length)await sbUpsert('insp_check',up,'plant,d,shift,item_id,mc');
