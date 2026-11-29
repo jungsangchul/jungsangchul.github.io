@@ -854,6 +854,18 @@ body.tab-in main{padding-top:14px}
 .scp button.c.g.on{border-style:solid;color:#0a0a0a}
 .scp button.c.g.part{background:rgba(201,168,76,.18)}
 .scp .none{color:var(--mute);font-size:13px;padding:6px 2px}
+/* 점검이력 삭제 */
+#hd-body .sum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 8px;padding:10px 12px;border:1px solid var(--line2);border-radius:var(--r);background:#101010;font-size:14px;color:var(--ink2)}
+#hd-body .sum b{font-family:var(--code);font-size:22px;line-height:1;color:#ff8f8f}
+#hd-body .sum .sp{flex:1}
+#hd-body .hl{max-height:min(46vh,420px);overflow-y:auto;border:1px solid var(--line2);border-radius:var(--r)}
+#hd-body .hr{display:grid;grid-template-columns:104px 48px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line);font-size:13.5px}
+#hd-body .hr:last-child{border-bottom:0}
+#hd-body .hr .d{font-family:var(--code);font-size:15px;color:var(--ink)}
+#hd-body .hr .t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+#hd-body .hr .n{font-family:var(--code);font-size:14px;color:var(--mute);white-space:nowrap}
+#hd-body .hr .n b{color:#ff8f8f;font-weight:700}
+#hd-body .warn{margin-top:10px;font-size:12.5px;color:var(--amb);line-height:1.6}
 /* 항목별 점검자 선택 */
 .itl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-height:42px;padding:5px 8px;border:1px solid var(--line2);border-radius:var(--r);background:#0d0d0d;cursor:pointer;font-family:'Noto Sans KR','IBM Plex Sans KR',sans-serif;letter-spacing:0;text-transform:none}
 .itl:hover,.itl:focus{border-color:rgba(201,168,76,.55);outline:none}
@@ -958,7 +970,7 @@ table.fit td:nth-child(2){white-space:normal}
 <!-- ═══ ② 개인별 이행 통계 ═══ -->
 <section class="tab" id="t-st">
   <div class="fs-head2"><h2 data-t="st_title">작업자 개인별 지시이행 통계</h2><span class="fs-pl" id="pl-st"></span><span class="s">Compliance by operator</span><span class="sp"></span>
-    <button class="btn sec" onclick="stLoad(true)" data-t="refresh">새로고침</button><button class="btn" onclick="stExcel()" data-t="excel">엑셀 다운로드</button></div>
+    <button class="btn red" onclick="hdOpen()" data-t="hd_btn">점검이력 삭제</button><button class="btn sec" onclick="stLoad(true)" data-t="refresh">새로고침</button><button class="btn" onclick="stExcel()" data-t="excel">엑셀 다운로드</button></div>
   <div class="card">
     <div class="row">
       <label class="f"><span data-t="period">기간</span><span class="seg" id="st-mode"><button data-v="m" class="on"></button><button data-v="r"></button><button data-v="y"></button></span></label>
@@ -1083,6 +1095,10 @@ table.fit td:nth-child(2){white-space:normal}
 </div></div>
 
 <!-- 사진 크게 보기 -->
+<div class="mdl yh-modal" id="mdl-hd"><div class="mbox" style="width:min(760px,100%)">
+  <div class="mhd"><b id="hd-ttl"></b><button onclick="mdlClose('mdl-hd')">×</button></div>
+  <div class="mbd" id="hd-body"></div>
+</div></div>
 <div class="mdl yh-modal" id="mdl-lb" onclick="mdlClose('mdl-lb')"><img id="lb-img" alt=""></div>
 
 <!-- 모범 / 안 좋은 사례 사진 보기 -->
@@ -1158,7 +1174,7 @@ const T={
  cancel:['취소','Cancelar'],save:['저장','Guardar'],
  in_hint2:['<b>① 위 번호</b>로 점검항목을 고릅니다 (PC는 ← → 키). <b>②</b> 호기마다 <b>○ 준수 · ✕ 미준수 · – 미대상</b> 중 하나를 누르면 바로 <b>자동 저장</b>됩니다 (같은 동그라미를 다시 누르면 취소). <b>③</b> 미준수 · 미대상인 호기만 먼저 체크한 뒤 <b>「미입력 전부 준수」</b>를 누르고 <b>「다음 항목」</b>으로 넘어가면 가장 빠릅니다. ✕를 누르면 그 호기 칸에 바로 내용을 적을 수 있고, 호기 아래 이름을 누르면 작업자(사번)를 지정합니다. 가동하지 않는 호기는 <b>–</b> 로 체크해 두면 다음 항목부터는 <b>「이 항목도 미대상으로」</b> 버튼으로 한 번에 처리됩니다. 사진은 누르면 크게 보입니다.',
   '<b>① Elija el punto</b> con los números de arriba (en PC, teclas ← →). <b>②</b> En cada máquina toque <b>○ Cumple · ✕ No cumple · – No aplica</b>: se <b>guarda automáticamente</b> (tóquelo de nuevo para quitarlo). <b>③</b> Lo más rápido: marque primero solo las máquinas con ✕ / –, luego pulse <b>«Pendientes: Cumple»</b> y pase al <b>«Siguiente punto»</b>. Al marcar ✕ puede escribir el detalle en la misma casilla; toque el nombre bajo la máquina para asignar al operador. Si una máquina no trabaja, márquela con <b>–</b>: en los puntos siguientes podrá aplicarlo de una vez con <b>«Marcar también aquí»</b>. Toque la foto para ampliarla.'],
- ph_good:['○ 모범사례 (이렇게 합니다)','○ Buen ejemplo (así se hace)'],ph_bad:['✕ 안 좋은 사례 (이러면 미준수)','✕ Mal ejemplo (así no cumple)'],ph_add:['＋ 사진','＋ Foto'],ph_paste:['붙여넣기','Pegar'],ph_hint:['화면을 캡처(Win+Shift+S)하거나 이미지를 복사한 뒤 <b>「붙여넣기」 버튼</b>을 누르면 바로 올라갑니다. 칸을 클릭하고 <b>Ctrl+V</b> 를 눌러도 되고, 이미지 파일을 칸에 끌어다 놓거나 「＋ 사진」으로 선택해도 됩니다.','Capture la pantalla (Win+Shift+S) o copie una imagen y pulse <b>«Pegar»</b>. También puede hacer clic en la casilla y pulsar <b>Ctrl+V</b>, arrastrar un archivo de imagen o elegirlo con «＋ Foto».'],
+ ph_good:['○ 모범사례 (이렇게 합니다)','○ Buen ejemplo (así se hace)'],ph_bad:['✕ 안 좋은 사례 (이러면 미준수)','✕ Mal ejemplo (así no cumple)'],ph_add:['＋ 사진','＋ Foto'],hd_btn:['점검이력 삭제','Eliminar historial'],ph_paste:['붙여넣기','Pegar'],ph_hint:['화면을 캡처(Win+Shift+S)하거나 이미지를 복사한 뒤 <b>「붙여넣기」 버튼</b>을 누르면 바로 올라갑니다. 칸을 클릭하고 <b>Ctrl+V</b> 를 눌러도 되고, 이미지 파일을 칸에 끌어다 놓거나 「＋ 사진」으로 선택해도 됩니다.','Capture la pantalla (Win+Shift+S) o copie una imagen y pulse <b>«Pegar»</b>. También puede hacer clic en la casilla y pulsar <b>Ctrl+V</b>, arrastrar un archivo de imagen o elegirlo con «＋ Foto».'],
  team:['관련팀','Equipo responsable'],team_sel:['점검 팀','Equipo'],in_all:['다른 팀 항목도 보기 (읽기 전용)','Ver puntos de otros equipos (solo lectura)'],me_pick:['점검자 선택','Elegir inspector'],
  it_cyc:['점검 주기','Frecuencia'],it_wd:['점검 요일','Días de la semana'],it_md:['점검일 (매월, 쉼표로 여러 날)','Días del mes (separe con coma)'],
  cf_insp:['팀별 지정 점검자','Inspectores designados por equipo'],ci_team:['점검 담당 팀','Equipo a inspeccionar'],ci_add:['＋ 점검자 지정 (사번)','＋ Designar inspector'],
@@ -2129,6 +2145,64 @@ function stRender(){
   /* 일별 */
   const days=d.day||[],dm=Math.max(1,...days.map(x=>x.ok+x.ng));
   $('st-day').innerHTML=days.length?`<div class="dbar">${days.map(x=>`<div class="c" title="${x.d} (${dow(x.d)}) · ○${x.ok} ✕${x.ng} · ${pct(x.ok+x.ng?x.ok/(x.ok+x.ng)*100:null)}"><i class="r" style="height:${x.ng/dm*100}%"></i><i class="g" style="height:${x.ok/dm*100}%"></i></div>`).join('')}</div><div class="dlab"><span>${days[0].d}</span><span style="color:var(--grn)">■ ${L('준수','Cumple')} <span style="color:var(--red)">■ ${L('미준수','No cumple')}</span></span><span>${days[days.length-1].d}</span></div>`:`<div class="hint">${L('데이터 없음','Sin datos')}</div>`;
+}
+/* ══ 점검이력 삭제: 기간 · 근무조 · 항목 · 호기 · 작업자로 조회 → 묶음별 / 전체 삭제 ══ */
+let HD={rows:[],busy:false};
+const hdItemTitle=id=>{const it=S.items.find(x=>x.id===id);return it?itTitle(it):L('(삭제된 항목 #','(punto eliminado #')+id+')'};
+function hdOpen(){
+  const r=ST.range||stRange();
+  $('hd-ttl').textContent=L('점검이력 삭제','Eliminar historial de inspección');
+  $('hd-body').innerHTML=`<div class="row">
+      <label class="f"><span>${L('시작','Desde')}</span><input type="date" id="hd-f" value="${r.from}"></label>
+      <label class="f"><span>${L('종료','Hasta')}</span><input type="date" id="hd-t" value="${r.to>today()?today():r.to}"></label>
+      <label class="f"><span>${L('근무조','Turno')}</span><select id="hd-sh"><option value="">${L('전체','Todos')}</option><option value="D">${L('주간','Día')}</option><option value="N">${L('야간','Noche')}</option></select></label>
+      <label class="f" style="flex:1;min-width:180px"><span>${L('점검항목','Punto')}</span><select id="hd-it"><option value="">${L('전체','Todos')}</option>${S.items.map(it=>`<option value="${it.id}">${esc(itTitle(it))}</option>`).join('')}</select></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="f" style="flex:1;min-width:140px"><span>${L('호기 (비우면 전체)','Máquina (vacío = todas)')}</span><input id="hd-mc" placeholder="A01"></label>
+      <label class="f" style="flex:1;min-width:160px"><span>${L('작업자 사번 (비우면 전체)','N.º de operador (vacío = todos)')}</span><input id="hd-emp" placeholder="M0260…"></label>
+      <button class="btn sec" style="align-self:flex-end" onclick="hdLoad()">${L('조회','Buscar')}</button>
+    </div>
+    <div id="hd-res"></div>
+    <div class="warn">${L('삭제한 점검이력은 되돌릴 수 없고, 개인별 이행 통계에서도 빠집니다. 필요하면 먼저 「엑셀 다운로드」로 보관하세요.','El historial eliminado no se puede recuperar y deja de contar en la estadística. Si lo necesita, guárdelo antes con «Descargar Excel».')}</div>`;
+  $('hd-sh').value=$('st-sh').value||'';
+  ['hd-f','hd-t','hd-sh','hd-it'].forEach(id=>$(id).onchange=hdLoad);
+  ['hd-mc','hd-emp'].forEach(id=>$(id).onkeydown=e=>{if(e.key==='Enter')hdLoad()});
+  mdlOpen('mdl-hd');hdLoad();
+}
+function hdQuery(g){
+  let f=$('hd-f').value,t=$('hd-t').value;if(!f||!t)return null;if(t<f)[f,t]=[t,f];
+  const sh=g?g.shift:$('hd-sh').value,it=g?g.item_id:$('hd-it').value,mc=$('hd-mc').value.trim(),emp=$('hd-emp').value.trim().toUpperCase();
+  return `insp_check?plant=eq.${PLANT}`+(g?`&d=eq.${g.d}`:`&d=gte.${f}&d=lte.${t}`)+(sh?'&shift=eq.'+sh:'')+(it?'&item_id=eq.'+it:'')
+    +(mc?'&mc=eq.'+encodeURIComponent(mc):'')+(emp?'&emp_id=eq.'+encodeURIComponent(emp):'');
+}
+async function hdLoad(){
+  const box=$('hd-res'),q=hdQuery();if(!q||HD.busy)return;
+  box.innerHTML=`<div class="sum">${L('조회 중…','Buscando…')}</div>`;
+  try{
+    let rows=[];for(let off=0;off<100000;off+=1000){const pg=await sbGet(q+`&select=d,shift,item_id,status&order=d.desc,shift,item_id,mc&limit=1000&offset=${off}`);rows=rows.concat(pg);if(pg.length<1000)break}
+    HD.rows=rows;hdRender();
+  }catch(e){box.innerHTML=`<div class="sum">${esc(errMsg(e))}</div>`}
+}
+function hdGroups(){const m=new Map();HD.rows.forEach(r=>{const k=r.d+'|'+r.shift+'|'+r.item_id;let g=m.get(k);if(!g)m.set(k,g={d:r.d,shift:r.shift,item_id:r.item_id,n:0,ng:0});g.n++;if(r.status==='ng')g.ng++});return[...m.values()]}
+function hdRender(){
+  const gs=hdGroups(),n=HD.rows.length,days=new Set(HD.rows.map(r=>r.d)).size;
+  $('hd-res').innerHTML=`<div class="sum"><span>${L('조회된 점검이력','Registros encontrados')}</span><b>${num(n)}</b><span>${L(`건 · ${days}일`,`· ${days} días`)}</span><span class="sp"></span>
+      <button class="btn red" ${n?'':'disabled'} onclick="hdDel()">${L(`조회된 ${num(n)}건 전체 삭제`,`Eliminar los ${num(n)}`)}</button></div>`
+   +(gs.length?`<div class="hl">${gs.map((g,i)=>`<div class="hr"><span class="d">${g.d} <small style="color:var(--mute)">${dow(g.d)}</small></span><span class="tag ${g.shift==='N'?'care':'ok'}" style="margin:0">${g.shift==='N'?L('야간','Noche'):L('주간','Día')}</span><span class="t" title="${esc(hdItemTitle(g.item_id))}">${esc(hdItemTitle(g.item_id))}</span><span class="n">${g.n}${L('건','')}${g.ng?` · <b>✕ ${g.ng}</b>`:''}</span><button class="btn red sm" onclick="hdDel(${i})">${L('삭제','Eliminar')}</button></div>`).join('')}</div>`
+     :`<div class="hint" style="padding:10px 2px">${L('이 조건에 해당하는 점검이력이 없습니다.','No hay registros con estas condiciones.')}</div>`);
+}
+async function hdDel(i){
+  const g=i==null?null:hdGroups()[i],n=g?g.n:HD.rows.length,q=hdQuery(g);if(!n||!q||HD.busy)return;
+  const what=g?`${g.d} · ${g.shift==='N'?L('야간','Noche'):L('주간','Día')} · ${hdItemTitle(g.item_id)}`:`${$('hd-f').value} ~ ${$('hd-t').value}`;
+  if(!confirm(L(`점검이력 ${num(n)}건을 삭제합니다.\n${what}\n\n삭제하면 되돌릴 수 없습니다. 진행할까요?`,`Se eliminarán ${num(n)} registros.\n${what}\n\nNo se puede deshacer. ¿Continuar?`)))return;
+  HD.busy=true;load(true);
+  try{
+    await flush();await sbDel(q.split('?')[0],q.split('?')[1]);
+    try{await loadDay()}catch(e){}                       // 점검 입력 화면(오늘 날짜)에도 바로 반영
+    HD.busy=false;load(false);toast(L(`${num(n)}건 삭제했습니다.`,`${num(n)} registros eliminados.`));
+    await hdLoad();inRender();stLoad(true);
+  }catch(e){HD.busy=false;load(false);toast(errMsg(e),true)}
 }
 async function ngRows(extra){
   const r=ST.range,sh=$('st-sh').value,tm=$('st-team').value;
