@@ -1708,14 +1708,22 @@ let IT_EDIT=null;
 /* ── 항목별 점검자: 누르면 가공생산 근태관리의 관리자 · 리더 · 교육조장 목록에서 선택 ── */
 let ITI=new Set(),IIO=false,ROLE=null;
 const ROLE_G=[['mgr','관리자','Administración'],['lead','리더 (반장 · 조장)','Líderes'],['edu','교육조장','Líder de capacitación'],['etc','그 밖의 지정 점검자','Otros inspectores designados']];
-function roleOf(e){const p=[e.processName,e.processNameEs,e.jobGrade,e.jobGradeKo].join(' ');   // 근태관리의 공정명 · 직급(LIDER 조장 / SOPORTE 교육담당)
-  if(/교육\s*조장|교육\s*담당|soporte|l[ií]der\s*(de\s*)?capacit/i.test(p))return'edu';
-  if(/반장|조장|리더|l[ií]der|jefe\s*de\s*(l[ií]nea|turno)/i.test(p))return'lead';
+function roleOf(e){
+  const n=(e.processName||'')+' '+(e.processNameEs||''),g=(e.jobGrade||'')+' '+(e.jobGradeKo||'');
+  /* 근태관리 직원목록에서 고른 공정(교육조장 · 반장 · ○○ 조장)이 우선, 공정에 없으면 직급(SOPORTE 교육담당 / LIDER 조장 · 반장)으로 */
+  if(/교육\s*조장|l[ií]der\s*(de\s*)?capacit/i.test(n))return'edu';
+  if(/반장|조장|리더|l[ií]der/i.test(n))return'lead';
+  if(/반장|조장|l[ií]der/i.test(g))return'lead';
+  if(/교육\s*담당|soporte/i.test(g))return'edu';
   if(e.processType==='공정관리'||e.jobType==='관리직')return'mgr';return''}
 /* 가공생산 근태관리(attendance) 직원 데이터 — 재직자 중 관리자 · 리더 · 교육조장만 */
 async function roleLoad(){
   if(ROLE)return ROLE;
-  try{const r=await sbGet(`${PLANT===2?'employees_2':'employees'}?id=eq.1&select=emps:data->employees`),l=(r[0]&&r[0].emps)||[];
+  try{
+    /* 근태관리는 직원 1명 = 1레코드(att2_employees)로 저장한다. 예전 통짜 저장본(employees id=1)은 더 이상 갱신되지 않으므로 테이블이 없을 때만 쓴다 */
+    let l=[];
+    try{l=(await sbGet(`${PLANT===2?'att2_employees_2':'att2_employees'}?deleted=eq.false&select=data&order=id&limit=5000`)).map(x=>x.data).filter(Boolean)}catch(e){l=[]}
+    if(!l.length){const r=await sbGet(`${PLANT===2?'employees_2':'employees'}?id=eq.1&select=emps:data->employees`);l=(r[0]&&r[0].emps)||[]}
     /* 근태관리 저장본에 퇴사 처리가 늦게 반영될 수 있어, 직원 마스터(TRESS 기준)에서 퇴사(active=false)인 사람도 제외 */
     ROLE=l.filter(e=>e&&e.empno&&!e.resigned&&!((S.EM[String(e.empno).trim()]||{}).active===false)).map(e=>({id:String(e.empno).trim(),name:e.name||'',proc:[curLang==='es'?(e.jobGrade||''):(e.jobGradeKo||e.jobGrade||''),curLang==='es'?(e.processNameEs||e.processName||''):(e.processName||'')].filter(Boolean).join(' · '),g:roleOf(e)})).filter(x=>x.g);
     ROLE.forEach(x=>{if(!S.EM[x.id])S.EM[x.id]={employee_id:x.id,name:x.name||x.id}});
