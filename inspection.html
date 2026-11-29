@@ -838,7 +838,12 @@ body.tab-in main{padding-top:14px}
 .phl .t{position:relative;width:84px;height:84px}
 .phl .t img{width:100%;height:100%;object-fit:cover;border-radius:7px;display:block}
 .phl .t button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:0;background:#e05c5c;color:#fff;font-weight:700;font-size:14px;line-height:1;padding:0}
-.phl .e{color:var(--mute);font-size:12.5px}
+.phl .e{color:var(--mute);font-size:12.5px;line-height:1.6}
+.phl .e b{color:var(--ac2);font-weight:600}
+.phz .phh{gap:8px}
+.phz .phbt{display:inline-flex;gap:6px;flex:none}
+.phz .pst{border-color:rgba(201,168,76,.55);color:var(--ac2)}
+.phz.busy{opacity:.6}
 .phv{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .phv img{width:100%;border-radius:8px;margin-bottom:10px;display:block}
 @media(max-width:700px){.phv{grid-template-columns:1fr}}
@@ -1031,8 +1036,8 @@ table.fit td:nth-child(2){white-space:normal}
       <label class="f"><span data-t="it_ord">순서</span><input type="number" id="it-ord" style="width:80px"></label>
     </div>
     <div class="phv" style="margin:6px 0 10px">
-      <div class="phz" data-k="good" tabindex="0" onclick="phSel('good')"><div class="phh"><span><span data-t="ph_good">○ 모범사례 (이렇게 합니다)</span> <span class="pt">Ctrl+V</span></span><button class="btn sec sm" onclick="event.stopPropagation();phPick('good')" data-t="ph_add">＋ 사진</button></div><div class="phl" id="ph-good"></div></div>
-      <div class="phz bad" data-k="bad" tabindex="0" onclick="phSel('bad')"><div class="phh"><span><span data-t="ph_bad">✕ 안 좋은 사례 (이러면 미준수)</span> <span class="pt">Ctrl+V</span></span><button class="btn sec sm" onclick="event.stopPropagation();phPick('bad')" data-t="ph_add">＋ 사진</button></div><div class="phl" id="ph-bad"></div></div>
+      <div class="phz" data-k="good" tabindex="0" onclick="phSel('good')"><div class="phh"><span><span data-t="ph_good">○ 모범사례 (이렇게 합니다)</span> <span class="pt">Ctrl+V</span></span><span class="phbt"><button type="button" class="btn sec sm pst" onclick="event.stopPropagation();phPaste('good')" data-t="ph_paste">붙여넣기</button><button type="button" class="btn sec sm" onclick="event.stopPropagation();phPick('good')" data-t="ph_add">＋ 사진</button></span></div><div class="phl" id="ph-good"></div></div>
+      <div class="phz bad" data-k="bad" tabindex="0" onclick="phSel('bad')"><div class="phh"><span><span data-t="ph_bad">✕ 안 좋은 사례 (이러면 미준수)</span> <span class="pt">Ctrl+V</span></span><span class="phbt"><button type="button" class="btn sec sm pst" onclick="event.stopPropagation();phPaste('bad')" data-t="ph_paste">붙여넣기</button><button type="button" class="btn sec sm" onclick="event.stopPropagation();phPick('bad')" data-t="ph_add">＋ 사진</button></span></div><div class="phl" id="ph-bad"></div></div>
     </div>
     <div class="hint" data-t="ph_hint" style="margin-bottom:8px"></div>
     <input type="file" id="ph-file" accept="image/*" multiple style="display:none">
@@ -1117,7 +1122,7 @@ const T={
  cancel:['취소','Cancelar'],save:['저장','Guardar'],
  in_hint2:['<b>① 위 번호</b>로 점검항목을 고릅니다 (PC는 ← → 키). <b>②</b> 호기마다 <b>○ 준수 · ✕ 미준수 · – 미대상</b> 중 하나를 누르면 바로 <b>자동 저장</b>됩니다 (같은 동그라미를 다시 누르면 취소). <b>③</b> 미준수 · 미대상인 호기만 먼저 체크한 뒤 <b>「미입력 전부 준수」</b>를 누르고 <b>「다음 항목」</b>으로 넘어가면 가장 빠릅니다. ✕를 누르면 그 호기 칸에 바로 내용을 적을 수 있고, 호기 아래 이름을 누르면 작업자(사번)를 지정합니다. 가동하지 않는 호기는 <b>–</b> 로 체크해 두면 다음 항목부터는 <b>「이 항목도 미대상으로」</b> 버튼으로 한 번에 처리됩니다. 사진은 누르면 크게 보입니다.',
   '<b>① Elija el punto</b> con los números de arriba (en PC, teclas ← →). <b>②</b> En cada máquina toque <b>○ Cumple · ✕ No cumple · – No aplica</b>: se <b>guarda automáticamente</b> (tóquelo de nuevo para quitarlo). <b>③</b> Lo más rápido: marque primero solo las máquinas con ✕ / –, luego pulse <b>«Pendientes: Cumple»</b> y pase al <b>«Siguiente punto»</b>. Al marcar ✕ puede escribir el detalle en la misma casilla; toque el nombre bajo la máquina para asignar al operador. Si una máquina no trabaja, márquela con <b>–</b>: en los puntos siguientes podrá aplicarlo de una vez con <b>«Marcar también aquí»</b>. Toque la foto para ampliarla.'],
- ph_good:['○ 모범사례 (이렇게 합니다)','○ Buen ejemplo (así se hace)'],ph_bad:['✕ 안 좋은 사례 (이러면 미준수)','✕ Mal ejemplo (así no cumple)'],ph_add:['＋ 사진','＋ Foto'],ph_hint:['화면을 캡처(복사)한 뒤 <b>모범사례 / 안 좋은 사례 칸을 클릭하고 Ctrl+V</b> 로 바로 붙여넣을 수 있습니다. 이미지 파일을 칸에 끌어다 놓거나 「＋ 사진」으로 선택해도 됩니다.','Capture (copie) la pantalla, <b>haga clic en el recuadro de buen / mal ejemplo y pulse Ctrl+V</b> para pegar. También puede arrastrar un archivo de imagen o usar «＋ Foto».'],
+ ph_good:['○ 모범사례 (이렇게 합니다)','○ Buen ejemplo (así se hace)'],ph_bad:['✕ 안 좋은 사례 (이러면 미준수)','✕ Mal ejemplo (así no cumple)'],ph_add:['＋ 사진','＋ Foto'],ph_paste:['붙여넣기','Pegar'],ph_hint:['화면을 캡처(Win+Shift+S)하거나 이미지를 복사한 뒤 <b>「붙여넣기」 버튼</b>을 누르면 바로 올라갑니다. 칸을 클릭하고 <b>Ctrl+V</b> 를 눌러도 되고, 이미지 파일을 칸에 끌어다 놓거나 「＋ 사진」으로 선택해도 됩니다.','Capture la pantalla (Win+Shift+S) o copie una imagen y pulse <b>«Pegar»</b>. También puede hacer clic en la casilla y pulsar <b>Ctrl+V</b>, arrastrar un archivo de imagen o elegirlo con «＋ Foto».'],
  team:['관련팀','Equipo responsable'],team_sel:['점검 팀','Equipo'],in_all:['다른 팀 항목도 보기 (읽기 전용)','Ver puntos de otros equipos (solo lectura)'],me_pick:['점검자 선택','Elegir inspector'],
  it_cyc:['점검 주기','Frecuencia'],it_wd:['점검 요일','Días de la semana'],it_md:['점검일 (매월, 쉼표로 여러 날)','Días del mes (separe con coma)'],
  cf_insp:['팀별 지정 점검자','Inspectores designados por equipo'],ci_team:['점검 담당 팀','Equipo a inspeccionar'],ci_add:['＋ 점검자 지정 (사번)','＋ Designar inspector'],
@@ -1709,7 +1714,7 @@ function phBadge(it){const g=phOf(it.id,'good'),b=phOf(it.id,'bad');if(!g.length
 function phRenderM(){['good','bad'].forEach(k=>{
   const ex=IT_EDIT?phOf(IT_EDIT.id,k).filter(p=>!PHM.del.includes(p.id)):[],ad=PHM.add.filter(a=>a.kind===k);
   $('ph-'+k).innerHTML=ex.map(p=>`<div class="t"><img src="${p.thumb}" alt=""><button onclick="phRm(${p.id},0)">×</button></div>`).join('')+ad.map(a=>`<div class="t"><img src="${a.thumb}" alt=""><button onclick="phRm(${a.tmp},1)">×</button></div>`).join('')
-    ||`<span class="e">${L('사진 없음 — 「＋ 사진」으로 추가 (최대 '+PH_MAX+'장)','Sin fotos — agregue con «＋ Foto» (máx. '+PH_MAX+')')}</span>`})}
+    ||`<span class="e">${L('사진 없음 — 캡처·복사한 뒤 <b>「붙여넣기」</b> 버튼 또는 이 칸을 누르고 <b>Ctrl+V</b> (최대 '+PH_MAX+'장)','Sin fotos — copie la imagen y pulse <b>«Pegar»</b> o haga clic aquí y <b>Ctrl+V</b> (máx. '+PH_MAX+')')}</span>`})}
 function phRm(id,isNew){if(isNew)PHM.add=PHM.add.filter(a=>a.tmp!==id);else PHM.del.push(id);phRenderM()}
 function phSel(k){PHK=k;document.querySelectorAll('#mdl-it .phz').forEach(z=>z.classList.toggle('sel',z.dataset.k===k))}
 function phPick(k){phSel(k);$('ph-file').value='';$('ph-file').click()}
@@ -1724,12 +1729,41 @@ async function phAddFiles(list,k){
   phRenderM();
 }
 $('ph-file').addEventListener('change',e=>phAddFiles(e.target.files,PHK));
-/* 캡처 붙여넣기(Ctrl+V) · 끌어다 놓기 */
-document.addEventListener('paste',e=>{
+/* 캡처 붙여넣기 — Ctrl+V · 「붙여넣기」 버튼 · 끌어다 놓기 */
+const phPasted=k=>toast(L(k==='good'?'모범사례에 붙여넣었습니다.':'안 좋은 사례에 붙여넣었습니다.',k==='good'?'Pegado en buen ejemplo.':'Pegado en mal ejemplo.'));
+const phNoImg=()=>toast(L('클립보드에 이미지가 없습니다. 화면을 캡처(Win+Shift+S)하거나 이미지를 복사한 뒤 다시 시도하세요.','No hay imagen en el portapapeles. Capture la pantalla (Win+Shift+S) o copie una imagen e inténtelo de nuevo.'),true);
+/* 엑셀·웹·메신저에서 복사하면 이미지가 HTML(<img>) 안에만 들어 있는 경우가 있다 */
+async function phFromHtml(html){
+  const out=[];if(!html)return out;const d=new DOMParser().parseFromString(html,'text/html');
+  for(const im of [...d.querySelectorAll('img')].slice(0,PH_MAX)){const s=im.getAttribute('src')||'';if(!/^(data:image\/|https?:|blob:)/i.test(s))continue;
+    try{const b=await (await fetch(s)).blob();if(/^image\//.test(b.type))out.push(new File([b],'paste',{type:b.type}))}catch(e){}}
+  return out;
+}
+document.addEventListener('paste',async e=>{
   if(!$('mdl-it').classList.contains('on'))return;
-  const fs=[...(e.clipboardData&&e.clipboardData.items||[])].filter(i=>i.kind==='file'&&/^image\//.test(i.type)).map(i=>i.getAsFile());
-  if(!fs.length)return;e.preventDefault();phAddFiles(fs,PHK);toast(L(PHK==='good'?'모범사례에 붙여넣었습니다.':'안 좋은 사례에 붙여넣었습니다.',PHK==='good'?'Pegado en buen ejemplo.':'Pegado en mal ejemplo.'));
+  const cd=e.clipboardData;if(!cd)return;
+  let fs=[...(cd.items||[])].filter(i=>i.kind==='file'&&/^image\//.test(i.type)).map(i=>i.getAsFile()).filter(Boolean);
+  if(!fs.length)fs=[...(cd.files||[])].filter(f=>/^image\//.test(f.type));
+  const k=PHK,a=document.activeElement,inText=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+  if(fs.length){e.preventDefault();await phAddFiles(fs,k);phPasted(k);return}
+  const html=cd.getData('text/html');
+  if(html&&/<img/i.test(html)&&!inText){e.preventDefault();fs=await phFromHtml(html);if(fs.length){await phAddFiles(fs,k);phPasted(k)}else phNoImg();return}
+  if(!inText)phNoImg();          // 글자 입력칸에서는 일반 붙여넣기를 그대로 둔다
 });
+/* 「붙여넣기」 버튼 — 클립보드의 이미지를 바로 읽어 온다 (브라우저가 권한을 물으면 허용) */
+async function phPaste(k){
+  phSel(k);const z=document.querySelector('#mdl-it .phz[data-k="'+k+'"]');
+  const manual=()=>{z.focus();toast(L('이 칸이 선택되었습니다. 이제 Ctrl+V 를 누르세요.','Casilla seleccionada. Ahora pulse Ctrl+V.'))};
+  if(!(navigator.clipboard&&navigator.clipboard.read)){manual();return}
+  z.classList.add('busy');
+  try{
+    const items=await navigator.clipboard.read();let fs=[];
+    for(const it of items){const t=it.types.find(x=>/^image\//.test(x));if(t){const b=await it.getType(t);fs.push(new File([b],'paste',{type:t}))}}
+    if(!fs.length)for(const it of items){if(it.types.includes('text/html'))fs=fs.concat(await phFromHtml(await (await it.getType('text/html')).text()))}
+    if(fs.length){await phAddFiles(fs,k);phPasted(k)}else phNoImg();
+  }catch(err){manual()}                // 권한 거부 · 미지원 브라우저 → Ctrl+V 안내
+  z.classList.remove('busy');
+}
 document.querySelectorAll('#mdl-it .phz').forEach(z=>{
   z.addEventListener('dragover',e=>{e.preventDefault();phSel(z.dataset.k)});
   z.addEventListener('drop',e=>{e.preventDefault();phSel(z.dataset.k);phAddFiles(e.dataTransfer.files,z.dataset.k)});
