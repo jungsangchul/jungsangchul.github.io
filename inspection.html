@@ -1664,8 +1664,17 @@ window.addEventListener('beforeunload',e=>{if(dirty.size){flush();e.preventDefau
 
 /* ── 작업자 선택 (사번) ── */
 let WCTX=null;
+/* 호기별 과거 점검 작업자 — 작업자 선택 창에서 맨 위에 올린다 (최근에 점검받은 순) */
+const WH={};
+async function whLoad(mc){
+  if(WH[mc])return WH[mc];
+  const rows=await sbGet(`insp_check?plant=eq.${PLANT}&mc=eq.${encodeURIComponent(mc)}&emp_id=not.is.null&select=emp_id,d&order=d.desc&limit=500`);
+  const m=new Map();rows.forEach(r=>{let x=m.get(r.emp_id);if(!x)m.set(r.emp_id,x={id:r.emp_id,last:r.d,days:new Set()});x.days.add(r.d)});
+  return WH[mc]=[...m.values()].map(x=>({id:x.id,last:x.last,n:x.days.size}));      // 조회가 최근 날짜순이라 그대로 최근순
+}
 function wOpen(ctx,seq){
   WCTX=ctx;const byMc=ctx.type==='day'||ctx.type==='def';
+  if(byMc&&!WH[ctx.mc])whLoad(ctx.mc).then(()=>{if(WCTX===ctx&&$('mdl-w').classList.contains('on'))wRender()}).catch(()=>{});
   $('w-ttl').innerHTML=byMc?`<span class="w-mc${seq?' flash':''}">${esc(ctx.mc)}</span>${L('작업자 선택','Seleccionar operador')}${ctx.type==='def'?' ('+L('기본','predet.')+' · '+SHN(ctx.shift)+')':' ('+SHN(SH)+')'}`:esc(ctx.mc);
   $('w-all').closest('label').style.display=ctx.type==='me'?'none':'';$('w-all').checked=ctx.type==='insp';
   $('w-seq').closest('label').style.display=byMc?'':'none';if(!seq)$('w-last').textContent='';
@@ -1677,18 +1686,24 @@ function wRender(){
   const cur=ty==='me'?ME:ty==='day'?WK[WCTX.mc]:ty==='def'?defW(WCTX.mc,WCTX.shift):null;
   let list=ty==='me'?[...new Set(S.insp.filter(x=>!TEAM||x.team===TEAM).map(x=>x.emp_id))].map(id=>({...(S.EM[id]||{employee_id:id,name:id}),team:S.insp.filter(x=>x.emp_id===id).map(x=>teamName(x.team)).join(', ')}))
     :S.emps.filter(e=>e.active!==false&&(all||(isMaq(WCTX&&WCTX.team)?/maquinado/i.test(e.team||''):e.team===WCTX.team)));
+  /* 이 호기에서 예전에 점검받은 작업자를 맨 위로 (다른 팀이어도 재직 중이면 포함) */
+  const hist={};
+  if(ty==='day'||ty==='def'){const h=WH[WCTX.mc]||[];h.forEach((x,i)=>hist[x.id]={...x,i});
+    const have=new Set(list.map(e=>e.employee_id));h.forEach(x=>{const e=S.EM[x.id];if(e&&e.active!==false&&!have.has(x.id))list.push(e)});
+    list=list.slice().sort((a,b)=>(hist[a.employee_id]?hist[a.employee_id].i:1e9)-(hist[b.employee_id]?hist[b.employee_id].i:1e9))}
   if(q)list=list.filter(e=>norm(e.employee_id).includes(q)||norm(e.name).includes(q)||norm(e.name_ko).includes(q));
   const tot=list.length;list=list.slice(0,120);
   /* 이미 다른 호기에 지정된 사람은 그 호기를 옆에 표시 (중복 지정 방지) */
   const used={},put=(id,mc)=>{if(id&&mc!==WCTX.mc)(used[id]=used[id]||[]).push(mc)};
   if(ty==='day')Object.keys(WK).forEach(mc=>put(WK[mc],mc));else if(ty==='def')teamMcs(WCTX.team).forEach(m=>put(defW(m.mc,WCTX.shift),m.mc));
-  $('w-list').innerHTML=list.map(e=>`<div class="p" data-id="${esc(e.employee_id)}"><span class="id">${esc(e.employee_id)}</span><span class="nm">${esc(e.name)}${e.employee_id===cur?' ✓':''}<small>${e.name_ko&&e.name_ko!==e.name?esc(e.name_ko)+' · ':''}${esc(e.team||'')}</small></span>${used[e.employee_id]?`<span class="tag care" style="margin:0" title="${L('이미 지정된 호기','Ya asignado a')}">${esc(used[e.employee_id].slice(0,3).join(' · '))}${used[e.employee_id].length>3?' +'+(used[e.employee_id].length-3):''}</span>`:''}</div>`).join('')
+  $('w-list').innerHTML=list.map(e=>`<div class="p" data-id="${esc(e.employee_id)}"><span class="id">${esc(e.employee_id)}</span><span class="nm">${esc(e.name)}${e.employee_id===cur?' ✓':''}<small>${e.name_ko&&e.name_ko!==e.name?esc(e.name_ko)+' · ':''}${esc(e.team||'')}</small></span>${hist[e.employee_id]?`<span class="tag ok" style="margin:0" title="${L('이 호기에서 점검받은 이력','Historial en esta máquina')}">${L('이력','Hist.')} ${hist[e.employee_id].last.slice(5)} · ${hist[e.employee_id].n}${L('일','d')}</span>`:''}${used[e.employee_id]?`<span class="tag care" style="margin:0" title="${L('이미 지정된 호기','Ya asignado a')}">${esc(used[e.employee_id].slice(0,3).join(' · '))}${used[e.employee_id].length>3?' +'+(used[e.employee_id].length-3):''}</span>`:''}</div>`).join('')
     +(tot>list.length?`<div class="hint" style="padding:10px 12px">… ${tot-list.length} ${L('명 더 있음 — 사번·이름으로 검색하세요','más — busque por No. o nombre')}</div>`:'')
     ||`<div class="hint" style="padding:16px">${L('검색 결과가 없습니다. 「전체 팀」을 켜 보세요.','Sin resultados. Active «Todos los equipos».')}</div>`;
 }
 $('w-list').addEventListener('click',e=>{const p=e.target.closest('.p');if(p)wPick(p.dataset.id)});
 $('w-q').addEventListener('keydown',e=>{if(e.key==='Enter'){const p=$('w-list').querySelector('.p');if(p)wPick(p.dataset.id)}});
 async function wPick(id){
+  if(WCTX&&WCTX.mc)delete WH[WCTX.mc];
   const c=WCTX;if(!c)return;mdlClose('mdl-w');
   if(c.type==='me'){await flush();ME=id||'';try{localStorage.setItem('insp_me_'+PLANT,ME)}catch(e){}inRender();return}
   if(c.type==='insp'){if(id)ciSave(id);return}
