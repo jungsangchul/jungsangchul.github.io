@@ -840,6 +840,30 @@ body.tab-in main{padding-top:14px}
 .phl .t button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:0;background:#e05c5c;color:#fff;font-weight:700;font-size:14px;line-height:1;padding:0}
 .phl .e{color:var(--mute);font-size:12.5px;line-height:1.6}
 .phl .e b{color:var(--ac2);font-weight:600}
+/* 대상 호기 선택 (점검항목 추가 · 수정) */
+.scp{margin:-2px 0 12px;padding:10px;border:1px solid rgba(201,168,76,.45);border-radius:var(--r);background:#101010}
+.scp .sh{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;margin-bottom:8px}
+.scp .sh .sm{font-size:13.5px;color:var(--ink2);margin-right:auto}
+.scp .sh .sm b{font-family:var(--code);font-size:18px;color:var(--ac);margin:0 2px}
+.scp .sb{max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin}
+.scp .sg{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.scp button.c{flex:none;min-width:52px;height:32px;padding:0 9px;border-radius:7px;border:1px solid var(--line2);background:#0a0a0a;color:var(--ink2);font-family:var(--code);font-size:15px;font-weight:700;line-height:1;touch-action:manipulation}
+.scp button.c:hover{border-color:#6a6a6a;color:#fff}
+.scp button.c.on{background:var(--ac);border-color:var(--ac);color:#0a0a0a}
+.scp button.c.g{min-width:74px;border-style:dashed;border-color:rgba(201,168,76,.55);color:var(--ac2);font-family:inherit;font-size:13px}
+.scp button.c.g.on{border-style:solid;color:#0a0a0a}
+.scp button.c.g.part{background:rgba(201,168,76,.18)}
+.scp .none{color:var(--mute);font-size:13px;padding:6px 2px}
+/* 항목별 점검자 선택 */
+.itl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-height:40px;padding:6px;border:1px solid var(--line2);border-radius:var(--r);background:#0d0d0d}
+.itl button{font-family:'Noto Sans KR','IBM Plex Sans KR',sans-serif;letter-spacing:0;text-transform:none;flex:none;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:#0a0a0a;color:var(--ink2);font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px;touch-action:manipulation}
+.itl button i{font-style:normal;font-family:var(--code);font-size:13px;color:var(--mute)}
+.itl button:hover{border-color:#6a6a6a;color:#fff}
+.itl button.on{background:var(--ac);border-color:var(--ac);color:#0a0a0a}
+.itl button.on i{color:#3a2f10}
+.itl .all{font-size:12.5px;color:var(--mute);margin-left:4px}
+.itl .none{font-size:13px;color:var(--mute);padding:0 4px}
+.ix-ni .nm .who{flex:none;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:inherit;font-size:12px;color:var(--ac2)}
 .phz .phh{gap:8px}
 .phz .phbt{display:inline-flex;gap:6px;flex:none}
 .phz .pst{border-color:rgba(201,168,76,.55);color:var(--ac2)}
@@ -1020,9 +1044,11 @@ table.fit td:nth-child(2){white-space:normal}
     <label class="f" style="margin-bottom:10px"><span data-t="it_ko">점검항목 (한국어)</span><input id="it-ko" maxlength="200"></label>
     <label class="f" style="margin-bottom:10px"><span data-t="it_es">점검항목 (Español)</span><input id="it-es" maxlength="200"></label>
     <div class="row" style="margin-bottom:10px">
-      <label class="f" style="flex:1;min-width:200px"><span data-t="team">관련팀</span><select id="it-team"></select></label>
-      <label class="f" style="flex:1;min-width:200px"><span data-t="it_scope">대상 호기 (비우면 전체)</span><input id="it-scope" placeholder="A, P  /  J01, J02"></label>
+      <label class="f" style="flex:1;min-width:200px"><span data-t="team">관련팀</span><select id="it-team" onchange="scRender();iiRender(true)"></select></label>
+      <label class="f" style="flex:1;min-width:200px"><span data-t="it_scope">대상 호기 (비우면 전체)</span><input id="it-scope" placeholder="A, P  /  J01, J02" autocomplete="off" onfocus="scOpen()" onclick="scOpen()" oninput="scRender()"></label>
     </div>
+    <div class="scp" id="it-scp" style="display:none"></div>
+    <div class="f iti" style="margin-bottom:10px"><span data-t="it_insp">점검자 (선택 안 하면 관련팀 지정 점검자 전체)</span><div class="itl" id="it-insp"></div></div>
     <div class="row" style="margin-bottom:10px">
       <label class="f"><span data-t="it_cyc">점검 주기</span><select id="it-cyc" onchange="itCyc()"></select></label>
       <div class="f" id="it-wdw"><span data-t="it_wd">점검 요일</span><div class="wd" id="it-wd"></div></div>
@@ -1117,7 +1143,7 @@ const T={
   'Tasa = Cumple ÷ (Cumple + No cumple); «N/A» se excluye. Con menos registros que el mínimo se muestra <b>pendiente</b>. En la pestaña de estadística elija <b>Anual</b> para ver y descargar la tasa y el grado por operador del periodo de revisión salarial.'],
  cf_mc:['팀별 점검 대상 (호기 · 라인) · 기본 작업자','Objetos de inspección por equipo · operador predeterminado'],cf_newmc:['점검 대상 추가 (여러 개는 쉼표·줄바꿈)','Agregar objetos (separe con coma)'],cf_copy:['가공생산팀 호기 가져오기','Copiar máquinas de Maquinado'],add:['추가','Agregar'],cf_imp:['부산물 관리 호기 불러오기','Importar máquinas de Subproductos'],cf_showoff:['점검 제외 대상 포함','Incluir excluidos'],
  w_all:['전체 팀','Todos los equipos'],w_clear:['지정 해제','Quitar'],w_seq:['지정하면 다음 미지정 호기로 바로 넘어가기 (연속 지정)','Al asignar, pasar a la siguiente máquina sin operador'],
- it_ko:['점검항목 (한국어)','Punto (coreano)'],it_es:['점검항목 (Español)','Punto (español)'],it_scope:['대상 (비우면 관련팀 대상 전체)','Objetos (vacío = todos los del equipo)'],it_from:['적용 시작일','Inicio'],it_to:['적용 종료일','Fin'],it_1day:['하루만','Solo un día'],it_cont:['계속 적용','Continuo'],it_ord:['순서','Orden'],
+ it_ko:['점검항목 (한국어)','Punto (coreano)'],it_es:['점검항목 (Español)','Punto (español)'],it_scope:['대상 (비우면 관련팀 대상 전체)','Objetos (vacío = todos los del equipo)'],it_from:['적용 시작일','Inicio'],it_to:['적용 종료일','Fin'],it_1day:['하루만','Solo un día'],it_cont:['계속 적용','Continuo'],it_ord:['순서','Orden'],it_insp:['점검자 (선택 안 하면 관련팀 지정 점검자 전체)','Inspector (vacío = todos los designados del equipo)'],
  it_mhint:['대상 호기 예: <b>A</b> = A01~A46 전체, <b>A, P</b> = A·P 호기, <b>J01, J02</b> = 해당 호기만. 점검 대상은 <b>관련팀에 설정된 대상 목록</b>(「호기 · 등급 설정」 탭) 안에서 적용됩니다. 한국어·스페인어 중 하나만 입력해도 됩니다.','Ejemplo de máquinas: <b>A</b> = todas las A01~A46, <b>A, P</b> = máquinas A y P, <b>J01, J02</b> = solo esas. Se aplica dentro de la <b>lista de objetos del equipo responsable</b> (pestaña «Máquinas · grados»). Puede escribir solo en un idioma.'],
  cancel:['취소','Cancelar'],save:['저장','Guardar'],
  in_hint2:['<b>① 위 번호</b>로 점검항목을 고릅니다 (PC는 ← → 키). <b>②</b> 호기마다 <b>○ 준수 · ✕ 미준수 · – 미대상</b> 중 하나를 누르면 바로 <b>자동 저장</b>됩니다 (같은 동그라미를 다시 누르면 취소). <b>③</b> 미준수 · 미대상인 호기만 먼저 체크한 뒤 <b>「미입력 전부 준수」</b>를 누르고 <b>「다음 항목」</b>으로 넘어가면 가장 빠릅니다. ✕를 누르면 그 호기 칸에 바로 내용을 적을 수 있고, 호기 아래 이름을 누르면 작업자(사번)를 지정합니다. 가동하지 않는 호기는 <b>–</b> 로 체크해 두면 다음 항목부터는 <b>「이 항목도 미대상으로」</b> 버튼으로 한 번에 처리됩니다. 사진은 누르면 크게 보입니다.',
@@ -1249,7 +1275,9 @@ const dayItems=d=>S.items.filter(i=>i.d_from<=d&&(!i.d_to||i.d_to>=d)&&cycOn(i,d
 const teamName=t=>{if(!t)return L('공통','Común');const m=String(t).match(/^(.+?)\((.+)\)$/);return m?L(m[1],m[2]):t};
 function teamList(){const s=new Set();S.emps.forEach(e=>{if(e.active!==false&&e.team)s.add(e.team)});S.insp.forEach(x=>s.add(x.team));S.items.forEach(i=>{if(i.team)s.add(i.team)});return [...s].sort((a,b)=>a.localeCompare(b))}
 const myTeams=()=>ME?S.insp.filter(x=>x.emp_id===ME).map(x=>x.team):[];
-function canItem(it){if(!ME)return false;const t=myTeams();return t.length>0&&(!it.team||t.includes(it.team))}
+const itInsp=it=>(it&&it.inspectors||'').split(',').map(s=>s.trim()).filter(Boolean);     // 항목에 지정한 점검자 (없으면 관련팀 점검자 전체)
+const itInspNames=it=>itInsp(it).map(empName).join(', ');
+function canItem(it){if(!ME)return false;const t=myTeams(),l=itInsp(it);return t.length>0&&(!it.team||t.includes(it.team))&&(!l.length||l.includes(ME))}
 /* 점검 팀 선택: 고른 팀(+공통) 항목만 표시 — 점검자가 그 팀 지정자가 아니면 읽기 전용 */
 const viewItems=()=>{const its=dayItems(D);if($('in-all').checked)return its;if(TEAM)return its.filter(it=>!it.team||it.team===TEAM);return ME?its.filter(canItem):its};
 function relTeams(){const s=new Set();S.insp.forEach(x=>s.add(x.team));S.items.forEach(i=>{if(i.team)s.add(i.team)});const l=[...s].sort((a,b)=>a.localeCompare(b));return l.length?l:teamList()}
@@ -1261,7 +1289,7 @@ function meRender(){const e=$('meTxt');e.className=ME?'':'none';e.textContent=ME
 function meOpen(){if(TEAM&&!S.insp.some(x=>x.team===TEAM)){toast(L(teamName(TEAM)+' 팀에 지정된 점검자가 없습니다 — 「호기 · 등급 설정」 탭에서 지정하세요.','No hay inspectores designados para '+teamName(TEAM)+'.'),true);return}
   if(!S.insp.length){toast(L('지정된 점검자가 없습니다 — 「호기 · 등급 설정」 탭에서 팀별 점검자를 먼저 지정하세요.','No hay inspectores designados — desígnelos en «Máquinas · grados».'),true);return}wOpen({type:'me',mc:L('점검자 선택','Elegir inspector')+(TEAM?' · '+teamName(TEAM):'')})}
 function inScope(it,mc){const s=(it.scope||'').trim();if(!s)return true;const m=mc.toUpperCase();
-  return s.split(/[,\s]+/).filter(Boolean).some(t=>{t=t.toUpperCase();return m===t||(m.startsWith(t)&&/^\d+$/.test(m.slice(t.length)))})}
+  return [...s.split(/[,\s]+/),...s.split(/\s*,\s*/)].filter(Boolean).some(t=>{t=t.trim().toUpperCase();if(t[0]==='=')return m===t.slice(1).trim();return m===t||(m.startsWith(t)&&/^\d+$/.test(m.slice(t.length)))})}
 async function saveMc(mc,patch){
   const cur=S.imc[mc]||{plant:PLANT,mc,ord:0,active:true,emp_d:null,emp_n:null,base:S.mcAll.some(m=>m.mc===mc)};
   const row={plant:PLANT,mc,ord:cur.ord||0,active:cur.active!==false,emp_d:cur.emp_d||null,emp_n:cur.emp_n||null,base:cur.base!==false,...patch,updated_at:new Date().toISOString()};
@@ -1309,7 +1337,7 @@ function inItems(){
     const o=itOther(it),one=it.d_to&&it.d_to===it.d_from;
     const st=itStat(it);
     return `<div class="li${VIEW==='item'?' pick':''}${VIEW==='item'&&SEL===it.id?' sel':''}" ${VIEW==='item'?`onclick="selItem(${it.id},event)"`:''} style="${canItem(it)||!ME?'':'opacity:.55'}"><span class="no">${no[it.id]}</span><div class="tt">${esc(itTitle(it))}${o?`<small>${esc(o)}</small>`:''}</div>
-      <div class="rt"><span class="tag ${it.team?'az':'none'}" style="margin:0;font-size:12.5px;padding:2px 9px">${esc(teamName(it.team))}</span>${it.scope?`<span class="tag xt" style="margin:0">${esc(it.scope)}</span>`:''}<span class="tag ${one?'care':'ok'}">${one?L('오늘만','Solo hoy'):cycLabel(it)+(it.d_to?' ~'+it.d_to.slice(5):'')}</span>${phBadge(it)}<span class="pg${st.tot&&!st.todo?' done':''}">${st.done}/${st.tot}${st.ng?` · <b>✕ ${st.ng}</b>`:''}</span>
+      <div class="rt"><span class="tag ${it.team?'az':'none'}" style="margin:0;font-size:12.5px;padding:2px 9px">${esc(teamName(it.team))}</span>${it.scope?`<span class="tag xt" style="margin:0">${esc(it.scope)}</span>`:''}${itInsp(it).length?`<span class="tag none" style="margin:0" title="${L('점검자','Inspector')}">${L('점검자','Insp.')}: ${esc(itInspNames(it))}</span>`:''}<span class="tag ${one?'care':'ok'}">${one?L('오늘만','Solo hoy'):cycLabel(it)+(it.d_to?' ~'+it.d_to.slice(5):'')}</span>${phBadge(it)}<span class="pg${st.tot&&!st.todo?' done':''}">${st.done}/${st.tot}${st.ng?` · <b>✕ ${st.ng}</b>`:''}</span>
       <button class="btn sec sm" onclick="itOpen(${it.id})">${L('수정','Editar')}</button><button class="btn red sm" onclick="itEnd(${it.id},'${D}')">${L('종료','Finalizar')}</button></div></div>`}).join('')
    :`<div class="hint" style="padding:10px 4px">${dayItems(D).length?L('내 팀에 해당하는 점검항목이 없습니다.','No hay puntos para mi equipo.'):L('이 날짜(주기)에 해당하는 점검항목이 없습니다. 「＋ 점검항목 추가」로 지시사항을 등록하세요.','No hay puntos de inspección para esta fecha. Regístrelos con «＋ Agregar punto».')}</div>`;
 }
@@ -1498,7 +1526,7 @@ function inNav(){
     return `<button type="button" class="ix-ni${sel?' on':''}${canItem(x)||!ME?'':' ro'}" data-id="${x.id}" onclick="selItem(${x.id})"${sel?' aria-current="true"':''}>
       <span class="ix-pl${sel?' on':''}${s.tot&&!s.todo?' fin':''}${s.ng?' bad':''}" style="--a:${p(s.ok)};--b:${p(s.ok+s.ng)};--c:${p(s.done)}"><b>${no[x.id]}</b></span>
       <span class="nt"><b>${esc(itTitle(x))}</b>${o?`<small>${esc(o)}</small>`:''}</span>
-      <span class="nm"><span class="pb"><i style="width:${p(s.ok)}%;background:#3f9a6c"></i><i style="width:${p(s.ng)}%;background:#e05c5c"></i><i style="width:${p(s.na)}%;background:#666"></i></span>${s.ng?`<span class="ng">✕ ${s.ng}</span>`:''}<span class="${s.tot&&!s.todo?'dn':''}">${s.tot&&!s.todo?'✓ ':''}${s.done}/${s.tot}</span></span>
+      <span class="nm"><span class="pb"><i style="width:${p(s.ok)}%;background:#3f9a6c"></i><i style="width:${p(s.ng)}%;background:#e05c5c"></i><i style="width:${p(s.na)}%;background:#666"></i></span>${itInsp(x).length?`<span class="who" title="${L('점검자','Inspector')}: ${esc(itInspNames(x))}">${esc(itInspNames(x))}</span>`:''}${s.ng?`<span class="ng">✕ ${s.ng}</span>`:''}<span class="${s.tot&&!s.todo?'dn':''}">${s.tot&&!s.todo?'✓ ':''}${s.done}/${s.tot}</span></span>
     </button>`}).join('');
   const top=nav.scrollTop;
   nav.innerHTML=`<div class="nh"><span>${L('점검항목','Puntos de inspección')}</span><b>${its.length}</b><small>${num(D0)} / ${num(T0)}</small></div>`+rows;
@@ -1520,7 +1548,7 @@ function inBar(){
   $('in-tt').innerHTML=`<b>${esc(t)}</b>${o?`<small>${esc(o)}</small>`:''}`;$('in-tt').title=t+(o?'\n'+o:'');
   const nx=nextTodo();let mid;
   if(!ME)mid=`<button type="button" class="btn go" onclick="meOpen()">${L('점검자 선택','Elegir inspector')}</button>`;
-  else if(!can)mid=`<span class="tag none">${L('읽기 전용 · 다른 팀 항목','Solo lectura · otro equipo')}</span>`;
+  else if(!can)mid=`<span class="tag none" title="${esc(itInspNames(it))}">${itInsp(it).length&&(!it.team||myTeams().includes(it.team))?L('읽기 전용 · 점검자: ','Solo lectura · inspector: ')+esc(itInspNames(it)):L('읽기 전용 · 다른 팀 항목','Solo lectura · otro equipo')}</span>`;
   else if(st.todo)mid=`<button type="button" class="btn go" onclick="oneFill()" title="${L('아직 체크하지 않은 호기를 모두 ○ 준수로','Marca como «Cumple» todas las máquinas sin registrar')}">○ ${L(`미입력 <b>${st.todo}</b>대 전부 준수`,`Pendientes (<b>${st.todo}</b>): Cumple`)}</button>`;
   else if(nx)mid=`<button type="button" class="btn go" onclick="selItem(${nx.id})">${L('다음 항목','Siguiente punto')} <b>${no[nx.id]}</b> ›</button>`;
   else mid=`<span class="tag ok">✓ ${L('전 항목 점검 완료','Todos los puntos completos')}</span>`;
@@ -1667,8 +1695,53 @@ function wSeq(c,id){
 
 /* ══════════ ③ 점검항목 관리 ══════════ */
 let IT_EDIT=null;
+/* ── 항목별 점검자: 관련팀에 지정된 점검자 중에서 선택 ── */
+let ITI=new Set();
+function iiList(){const t=$('it-team').value,seen=new Set(),out=[];S.insp.forEach(x=>{if((!t||x.team===t)&&!seen.has(x.emp_id)){seen.add(x.emp_id);out.push(x.emp_id)}});return out}
+function iiRender(teamChanged){
+  const l=iiList();if(teamChanged)ITI=new Set([...ITI].filter(id=>l.includes(id)));
+  const extra=[...ITI].filter(id=>!l.includes(id));       // 지금은 지정이 해제된 점검자도 선택 상태는 보여 준다
+  $('it-insp').innerHTML=[...l,...extra].map(id=>`<button type="button" class="${ITI.has(id)?'on':''}" data-id="${esc(id)}" title="${esc(id+' · '+empLabel(id))}">${ITI.has(id)?'✓ ':''}${esc(empName(id))}<i>${esc(id)}</i></button>`).join('')
+    +(l.length||extra.length?(ITI.size?'':`<span class="all">${L('← 선택 안 함: 지정 점검자 전체가 점검','← sin selección: todos los designados')}</span>`)
+      :`<span class="none">${L('이 관련팀에 지정된 점검자가 없습니다 — 「호기 · 등급 설정」 탭에서 먼저 지정하세요.','Este equipo no tiene inspectores designados — desígnelos en «Máquinas · grados».')}</span>`);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#it-insp button');if(!b)return;const id=b.dataset.id;ITI.has(id)?ITI.delete(id):ITI.add(id);iiRender()});
+/* ── 대상 호기: 클릭해서 직접 선택 (입력칸의 글자와 서로 연동) ── */
+let SCO=false;
+const scPre=mc=>/\d+$/.test(mc)?mc.replace(/\d+$/,''):'';
+function scMcs(){const t=$('it-team').value;return (t?MCS(t):mcsOf(null)).map(m=>m.mc)}
+function scSel(){const it={scope:$('it-scope').value},s=new Set();if(!it.scope.trim())return s;scMcs().forEach(mc=>{if(inScope(it,mc))s.add(mc)});return s}
+function scGroups(){const g=[],ix={};scMcs().forEach(mc=>{const p=scPre(mc)||'·';if(!(p in ix)){ix[p]=g.length;g.push({p,l:[]})}g[ix[p]].l.push(mc)});return g}
+/* 선택한 호기 → 대상 글자: 한 그룹(A01~A46)을 전부 고르면 「A」, 아니면 호기 하나하나 */
+function scWrite(sel){
+  const all=scMcs(),out=[];
+  /* 호기 이름이 다른 그룹의 머리글자와 같으면(IF ↔ IF01~IF11) 서로 섞이지 않게: 그 그룹은 호기를 하나하나 적고, 그 호기는 「=IF」(정확히 그 호기만)로 적는다 */
+  const gs=scGroups(),pre=new Set(gs.map(g=>g.p)),nm=new Set(all.map(m=>m.toUpperCase()));
+  if(sel.size&&sel.size<all.length)gs.forEach(g=>{const on=g.l.filter(mc=>sel.has(mc));
+    if(g.p!=='·'&&g.l.length>1&&on.length===g.l.length&&!nm.has(g.p.toUpperCase()))out.push(g.p);else out.push(...on.map(mc=>pre.has(mc)?'='+mc:mc))});
+  $('it-scope').value=out.join(', ');scRender();
+}
+function scOpen(){if(SCO)return;SCO=true;scRender()}
+function scClose(){SCO=false;scRender()}
+function scRender(){
+  const box=$('it-scp');if(!box)return;box.style.display=SCO?'':'none';if(!SCO)return;
+  const all=scMcs(),sel=scSel(),empty=!$('it-scope').value.trim(),n=empty?all.length:sel.size;
+  const top=(box.querySelector('.sb')||{}).scrollTop||0;
+  box.innerHTML=`<div class="sh"><span class="sm">${empty?L(`관련팀 대상 <b>전체</b> (${all.length}대) — 일부만 점검하려면 호기를 누르세요`,`<b>Todos</b> los objetos del equipo (${all.length}) — toque para elegir solo algunos`):L(`선택 <b>${n}</b> / ${all.length}대`,`Seleccionados <b>${n}</b> / ${all.length}`)}</span>
+    <button type="button" class="btn sec sm" onclick="scWrite(new Set())">${L('전체 (비우기)','Todos (vaciar)')}</button><button type="button" class="btn sec sm" onclick="scClose()">${L('닫기','Cerrar')}</button></div>`
+   +(all.length?`<div class="sb">${scGroups().map(g=>{const on=g.l.filter(mc=>sel.has(mc)).length;
+      return `<div class="sg">${g.p!=='·'&&g.l.length>1?`<button type="button" class="c g${on===g.l.length?' on':on?' part':''}" data-g="${esc(g.p)}" title="${L(g.p+' 호기 전체 선택 / 해제',g.p+': todas / ninguna')}">${esc(g.p)} ${L('전체','todas')}</button>`:''}${g.l.map(mc=>`<button type="button" class="c${sel.has(mc)?' on':''}" data-mc="${esc(mc)}">${esc(mc)}</button>`).join('')}</div>`}).join('')}</div>`
+     :`<div class="none">${L('이 관련팀에 등록된 점검 대상(호기)이 없습니다. 「호기 · 등급 설정」 탭에서 먼저 추가하세요.','Este equipo no tiene objetos de inspección. Agréguelos en «Máquinas · grados».')}</div>`);
+  const sb=box.querySelector('.sb');if(sb)sb.scrollTop=top;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#it-scp button.c');if(!b)return;const sel=scSel();
+  if(b.dataset.g!=null){const g=scGroups().find(x=>x.p===b.dataset.g);if(!g)return;const full=g.l.every(mc=>sel.has(mc));g.l.forEach(mc=>full?sel.delete(mc):sel.add(mc))}
+  else{const mc=b.dataset.mc;sel.has(mc)?sel.delete(mc):sel.add(mc)}
+  scWrite(sel);
+});
 function itOpen(id){
-  const it=id?S.items.find(x=>x.id===id):null;IT_EDIT=it;PHM={add:[],del:[]};phSel('good');phRenderM();
+  const it=id?S.items.find(x=>x.id===id):null;IT_EDIT=it;SCO=false;PHM={add:[],del:[]};phSel('good');phRenderM();
   $('it-ttl').textContent=it?L('점검항목 수정','Editar punto'):L('점검항목 추가','Agregar punto');
   $('it-ko').value=it?it.title_ko||'':'';$('it-es').value=it?it.title_es||'':'';$('it-scope').value=it?it.scope||'':'';
   $('it-team').innerHTML=`<option value="">${L('공통 (모든 지정 점검자)','Común (todos los inspectores)')}</option>`+teamList().map(t=>`<option value="${esc(t)}">${esc(teamName(t))}</option>`).join('');
@@ -1679,7 +1752,7 @@ function itOpen(id){
   $('it-md').value=it&&it.cycle==='M'?cd.join(', '):'';itCyc();
   $('it-from').value=it?it.d_from:D;$('it-to').value=it?it.d_to||'':'';
   $('it-ord').value=it?it.ord:(Math.max(0,...S.items.map(x=>x.ord||0))+1);
-  mdlOpen('mdl-it');setTimeout(()=>$('it-ko').focus(),50);
+  ITI=new Set(itInsp(it));iiRender();scRender();mdlOpen('mdl-it');setTimeout(()=>$('it-ko').focus(),50);
 }
 function itCyc(){const c=$('it-cyc').value;$('it-wdw').style.display=c==='W'?'':'none';$('it-mdw').style.display=c==='M'?'':'none'}
 async function itSave(){
@@ -1691,6 +1764,7 @@ async function itSave(){
   if(cyc==='W'){const l=[...$('it-wd').querySelectorAll('input:checked')].map(x=>x.value);if(!l.length){toast(L('점검 요일을 선택하세요.','Elija los días de la semana.'),true);return}cdays=l.join(',')}
   if(cyc==='M'){const l=[...new Set($('it-md').value.split(/[,\s]+/).filter(Boolean).map(Number))];if(!l.length||l.some(n=>!Number.isInteger(n)||n<1||n>31)){toast(L('매월 점검일을 1~31 숫자로 입력하세요 (예: 1, 15).','Indique los días del mes entre 1 y 31 (ej.: 1, 15).'),true);return}cdays=l.sort((a,b)=>a-b).join(',')}
   const body={title_ko:ko||es,title_es:es||null,team:$('it-team').value||null,cycle:cyc,cycle_days:cdays,scope:$('it-scope').value.trim().toUpperCase()||null,d_from:f,d_to:t,ord:+$('it-ord').value||0};
+  if(ITI.size||(IT_EDIT&&IT_EDIT.inspectors))body.inspectors=[...ITI].join(',')||null;     // 점검자를 쓰지 않으면 열이 없어도 저장된다
   try{
     load(true);let iid;
     if(IT_EDIT){await sbPatch('insp_item','id=eq.'+IT_EDIT.id,body);Object.assign(IT_EDIT,body);iid=IT_EDIT.id}
@@ -1704,7 +1778,7 @@ async function itSave(){
     load(false);mdlClose('mdl-it');renderAll();
     if(phErr)toast(L('항목은 저장했지만 사진 저장에 실패했습니다: ','El punto se guardó, pero falló la foto: ')+(/insp_item_photo/.test(phErr.message)?L('inspection_photo.sql 을 먼저 실행해 주세요.','ejecute primero inspection_photo.sql.'):errMsg(phErr)),true);
     else toast(L('저장했습니다.','Guardado.'));
-  }catch(e){load(false);toast(errMsg(e),true)}
+  }catch(e){load(false);toast(/inspectors/.test(e&&e.message||'')?L('항목별 점검자를 저장하려면 inspection_item_inspector.sql 을 먼저 실행해 주세요.','Para guardar el inspector por punto, ejecute primero inspection_item_inspector.sql.'):errMsg(e),true)}
 }
 /* ── 점검항목 사진: 모범사례 / 안 좋은 사례 ── */
 let PHM={add:[],del:[]},PHK='good',PHN=0;const PH_MAX=4;
