@@ -1008,7 +1008,7 @@ function parseDefect(text){
 }
 
 /* ═══════════════ 상태 · 불러오기 ═══════════════ */
-const S={tab:'prog',plan:[],ship:[],lots:[],rw:[],meta:{},grp:{},line:'all',cars:new Set(),pnms:new Set(),d0:'',d1:'',st:'all',q:'',desc:false,pLine:'E1',dLine:'E1'};
+const S={tab:'prog',plan:[],ship:[],lots:[],rw:[],meta:{},grp:{},line:'all',cars:new Set(),pnms:new Set(),d0:'',d1:'',st:'all',q:'',desc:true,pLine:'E1',dLine:'E1'};
 /* SHIPM: LOT→출고 이력 · PLANM: LOT→32000 행 · ALLD: LOT→32190 요약(저장된 전체) · LOTD: 그중 SET 미완료 회로가 있는 LOT · NOTEL: LOT→특이사항 건수
    RWM: LOT→(선번→재작업 대기 불량[]) — MES 51250 에 재작업일이 없는 건 · SETP: SET완료에 남아 있는 회로("LOT\u0001선번") · RWL: LOT→REWORK 로 찍히는 회로 수 */
 let SHIPM=new Map(),LOTD=new Map(),ALLD=new Map(),PLANM=new Map(),NOTEL=new Map(),RWM=new Map(),RWL=new Map(),SETP=null;
@@ -1083,7 +1083,9 @@ function pctHtml(p,full){
   return i+'<span class="pd">.'+d+'</span>%';
 }
 const cmpRow=(a,b)=>(S.desc?-1:1)*String(a.odate||'').localeCompare(String(b.odate||''))||String(a.line).localeCompare(String(b.line))||(a.rnk==null?0:a.rnk)-(b.rnk==null?0:b.rnk)||String(a.lot).localeCompare(String(b.lot));
-const cmpPlan=(a,b)=>String(a.odate||'').localeCompare(String(b.odate||''))||(a.rnk==null?0:a.rnk)-(b.rnk==null?0:b.rnk)||String(a.lot).localeCompare(String(b.lot));
+/* LOT 목록의 순서: 늦은 지시일자가 위(날짜가 없는 행은 맨 아래) — 같은 날짜 안에서는 순위 · LOT 순 */
+const dDesc=(a,b)=>String(b||'').localeCompare(String(a||''));
+const cmpPlan=(a,b)=>dDesc(a.odate,b.odate)||(a.rnk==null?0:a.rnk)-(b.rnk==null?0:b.rnk)||String(a.lot).localeCompare(String(b.lot));
 
 /* ═══════════════ 진도 표 ═══════════════ */
 /* CHECK 칸: SET 미완료 회로가 32190 에 있으면 CHECK · SET완료가 100% 가 아닌데 32190 에 없으면 흐린 CHECK(미등록) · SET완료 100% 면 ✓. 특이사항이 있으면 건수 배지 */
@@ -1279,7 +1281,7 @@ function renderDetail(){
   $('dInfo').innerHTML=esc(L(`LOT ${list.length}개 · SET 미완료 회로 ${fmt(tn)}건`,`${list.length} LOT · ${fmt(tn)} circuitos pendientes de SET`)+(hid?L(` · SET 완료 LOT ${hid}개 제외`,` · ${hid} LOT con SET completo omitidos`):''))+batchHtml(b);
   $('dUpd').innerHTML=updLines('detail');
   if(!list.length){$('dTbl').innerHTML=`<div class="empty">${hid?L('SET완료에 남아 있는 회로가 없습니다.','No hay circuitos pendientes de SET.'):L('등록된 32190 상세가 없습니다.','Sin detalle 32190 registrado.')}</div>`;return}
-  const rows=list.map(l=>({l,p:PLANM.get(l.lot)})).sort((a,b)=>String((a.p&&a.p.odate)||'').localeCompare(String((b.p&&b.p.odate)||''))||a.l.lot.localeCompare(b.l.lot));
+  const rows=list.map(l=>({l,p:PLANM.get(l.lot)})).sort((a,b)=>dDesc(a.p&&a.p.odate,b.p&&b.p.odate)||a.l.lot.localeCompare(b.l.lot));
   const nc=(v)=>`<td class="n ${v>0?'w':'z'}">${fmt(v)}</td>`,mk=b&&(b.a.size||b.u.size)?b:null;
   $('dTbl').innerHTML='<table class="lt"><thead><tr>'+`<th>${L('지시일자','Fecha')}</th><th>LOT</th><th>${L('품번','No. parte')}</th><th>${L('차종 · 품명','Modelo · Producto')}</th><th class="n">${L('SET 미완료 회로','Circ. pend. SET')}</th>`+
     DP.map(p=>`<th class="n">${esc(L(p.ko,p.es))}</th>`).join('')+`<th class="n">REWORK</th><th class="n">${L('특이사항','Notas')}</th>${mk?`<th>${L('반영','Carga')}</th>`:''}<th>CHECK</th></tr></thead><tbody>`+
@@ -1861,7 +1863,7 @@ function nlBase(){
     r.sh.some(x=>x.code.includes(q)||U(x.name).includes(q))||U(rwHay(r.rw)).includes(q)||r.notes.some(n=>U(n.note).includes(q)||U(koOf(n)).includes(q)||U(n.created_by).includes(q)));
   return l;
 }
-const nlSort=(a,b)=>String(a.odate||'9999').localeCompare(String(b.odate||'9999'))||a.lot.localeCompare(b.lot)||a.seq-b.seq||String(a.wn).localeCompare(String(b.wn));
+const nlSort=(a,b)=>dDesc(a.odate,b.odate)||a.lot.localeCompare(b.lot)||a.seq-b.seq||String(a.wn).localeCompare(String(b.wn));
 const nlList=()=>nlBase().filter(r=>nlHas(r,S.nF)).sort(nlSort);
 const nlFL=()=>({rec:L('특이사항 전체','Con nota'),short:L('자재 부족','Falta de material'),rw:'REWORK',note:L('현장 기록','Notas de piso'),none:L('미기록','Sin nota')});
 const nlProc=r=>DPROC.filter(p=>p.k!=='set'&&p.k in r.st);
@@ -2073,8 +2075,8 @@ async function xlDetail(){
   const [rows,notes]=await Promise.all([sel('pprog_detail',`select=line,lot,seq,wn,wire,st&plant=eq.${PLANT}&order=id.asc`),sel('pprog_note',`select=id,lot,wn,pn,note,created_by,created_at,tr:pprog_note_ko(ko)&plant=eq.${PLANT}&order=created_at.desc,id.desc`).catch(()=>[])]);
   notes.forEach(setKo);
   const nm=new Map();notes.forEach(n=>{const k=n.lot+'\u0001'+U(n.wn),a=nm.get(k);if(a)a.push(n);else nm.set(k,[n])});
-  const key=l=>{const p=PLANM.get(l.lot);return l.line+'\u0001'+((p&&p.odate)||'9999')+'\u0001'+l.lot};
-  const lots=[...S.lots].sort((a,b)=>key(a).localeCompare(key(b))),tn=lots.reduce((a,l)=>a+l.n,0);
+  const od=l=>{const p=PLANM.get(l.lot);return(p&&p.odate)||''};
+  const lots=[...S.lots].sort((a,b)=>String(a.line).localeCompare(String(b.line))||dDesc(od(a),od(b))||a.lot.localeCompare(b.lot)),tn=lots.reduce((a,l)=>a+l.n,0);
   const info=l=>{const p=PLANM.get(l.lot);return[l.line,p?xd(p.odate):'',l.lot,p?p.pn:'',...xGrp(p&&p.pn)]};
   const lead=()=>[xcol(['작업장','Área'],{w:7,al:'center'}),xcol(['지시일자','Fecha orden'],{w:11,t:'d'}),xcol('LOT',{w:13,al:'center'}),xcol(['품번','No. parte'],{w:17}),xcol(['차종','Modelo'],{w:8,al:'center',k:'gold'}),xcol(['품명','Producto'],{w:12})];
   const z=v=>v>0?{v,k:'u1'}:{v:0,k:'dim'},pq=l=>{const p=PLANM.get(l.lot);return p?Number(p.qty)||0:0},nq=l=>{const n=NOTEL.get(l.lot);return n?n.n:0};
