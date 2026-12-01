@@ -365,11 +365,9 @@ table.cfg input{width:17px;height:17px}
 @media(max-width:1100px){.k6{grid-template-columns:repeat(3,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.g2,.g21{grid-template-columns:1fr}.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.k3{grid-template-columns:1fr}}
 @media(max-width:640px){.k6{grid-template-columns:repeat(2,minmax(0,1fr))}.bar-h .r{grid-template-columns:56px 1fr 70px}}
-.tw tfoot tr.ft-m td,.tw tfoot tr.ft-a td,.tw tfoot tr.ft-d td,.tw tfoot tr.ft-x td,.tw tfoot tr.ft-s td{height:38px;padding-top:0;padding-bottom:0;line-height:1.2}
-.tw tfoot tr.ft-x td{bottom:156px;color:#bba4f4}.tw tfoot tr.ft-m td{bottom:118px}
-.mc-tag.ext{border-color:rgba(169,138,240,.45);color:#bba4f4}.mc-tag.rew{border-color:rgba(240,160,160,.45);color:#f0a0a0}.tw tfoot tr.ft-a td{bottom:80px;color:var(--ac2)}.tw tfoot tr.ft-d td{bottom:42px;background:#171717}
-/* 합산 행(호기별+생산외) — 맨 아래. 고정 위치(bottom)는 기본값이고 실제 값은 inFootFix()가 행 높이에 맞춰 다시 계산 */
-.tw tfoot tr.ft-s td{bottom:0;height:42px;background:#211e15;border-top-color:rgba(201,168,76,.45);box-shadow:0 -1px 0 rgba(201,168,76,.45)}.tw tfoot tr.ft-s td.fl{color:var(--ac)}.tw tfoot tr.ft-s td.fl .mini{display:block;white-space:nowrap}
+.tw tfoot tr.ft-m td,.tw tfoot tr.ft-a td,.tw tfoot tr.ft-d td,.tw tfoot tr.ft-x td{height:38px;padding-top:0;padding-bottom:0;line-height:1.2}
+.tw tfoot tr.ft-x td{bottom:114px;color:#bba4f4}.tw tfoot tr.ft-m td{bottom:76px}
+.mc-tag.ext{border-color:rgba(169,138,240,.45);color:#bba4f4}.mc-tag.rew{border-color:rgba(240,160,160,.45);color:#f0a0a0}.tw tfoot tr.ft-a td{bottom:38px;color:var(--ac2)}.tw tfoot tr.ft-d td{bottom:0;background:#171717}
 .tw tfoot td .mini{font-weight:400;font-family:var(--mono);font-size:11.5px;letter-spacing:.04em}
 .tw tfoot .dz{color:var(--grn)}.tw tfoot .dp{color:var(--red)}.tw tfoot .dn{color:var(--amb)}
 .tw tr.allrow td{background:rgba(201,168,76,.05);border-bottom:1px solid rgba(201,168,76,.3)}
@@ -404,8 +402,6 @@ table.cfg input{width:17px;height:17px}
   #in-tw tfoot td.e{display:none}
   #in-tw tfoot td.msg{grid-column:1/-1;text-align:left;margin-top:4px;font-size:12px}
   #in-tw tfoot tr.ft-d{background:#171717}
-  #in-tw tfoot tr.ft-s{background:#211e15}
-  #in-tw tfoot tr.ft-s td.fl .mini{display:inline}
 }
 
 </style>
@@ -1122,8 +1118,7 @@ function inShift(n){$('in-date').value=addDays($('in-date').value||today(),n);in
 function inToday(){$('in-date').value=today();inLoad()}
 function inVal(mc,k){const el=document.querySelector(`#in-tw input[data-mc="${mc}"][data-k="${k}"]`);return el?(parseFloat(el.value)||0):(Number((IN.rows[mc]||{})[k])||0)}
 const rowSum=r=>KINDS.reduce((s,[k])=>s+(Number(r[k])||0),0);
-/* 합계: 호기별 Σ(m) vs 일괄 측정(ALL 행, a) → 차이 = 일괄 − 호기별. 일 총량은 일괄 측정값이 있으면 그 값, 없으면 호기별 Σ
-   합산 = 호기별 Σ(m) + 생산외 접수(x) — 생산외 접수분까지 한 번에 계량한 날은 일괄 측정값을 이 합산과 비교 (표시 전용 · 로스율 계산에는 쓰지 않음) */
+/* 합계: 호기별 Σ(m) vs 일괄 측정(ALL 행, a) → 차이 = 일괄 − 호기별. 일 총량은 일괄 측정값이 있으면 그 값, 없으면 호기별 Σ */
 const zeroT=()=>({wire_kg:0,term_kg:0,seal_kg:0,scrap_kg:0});
 function inTotals(fromInputs){
   const m=zeroT(),a=zeroT();
@@ -1158,11 +1153,10 @@ function inRender(){
       <tr class="ft-m"><td class="fl">${L('호기별 합계','Σ máquinas')} <span class="mini">${L('가공생산팀 · R01 포함','prod. maquinado · incl. R01')}</span></td>${KINDS.map(([k,n])=>`<td class="n" data-l="${n}" id="in-fm-${k}"></td>`).join('')}<td class="n" data-l="${L('합계','Total')}" id="in-fm-a"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
       <tr class="ft-a"><td class="fl">${L('일괄 측정','Pesaje total')}</td>${KINDS.map(([k,n])=>`<td class="n" data-l="${n}" id="in-fa-${k}"></td>`).join('')}<td class="n" data-l="${L('합계','Total')}" id="in-fa-a"></td><td class="e"></td><td class="e"></td><td class="e"></td></tr>
       <tr class="ft-d"><td class="fl">${L('차이','Dif.')} <span class="mini">${L('일괄−호기별','total−Σ')}</span></td>${KINDS.map(([k,n])=>`<td class="n" data-l="${n}" id="in-fd-${k}"></td>`).join('')}<td class="n" data-l="${L('합계','Total')}" id="in-fd-a"></td><td colspan="3" class="mini msg" id="in-fd-msg"></td></tr>
-      <tr class="ft-s"><td class="fl">${L('합산','Suma')} <span class="mini">${L('호기별+생산외','Σ+externo')}</span></td>${KINDS.map(([k,n])=>`<td class="n" data-l="${n}" id="in-fs-${k}"></td>`).join('')}<td class="n" data-l="${L('합계','Total')}" id="in-fs-a"></td><td colspan="3" class="mini msg" id="in-fs-msg"></td></tr>
     </tfoot></table>`;
   const ft=IN.fetchedAt?IN.fetchedAt.toTimeString().slice(0,5):'';
   $('in-cnt').textContent=L(`입력 ${cnt}개 호기 · 전체 ${all.length-1}호기 · 서버 조회 ${ft}`,`${cnt} máquinas con datos · ${all.length-1} total · servidor ${ft}`);
-  inFootWatch();inFoot(inTotals(false));
+  inFoot(inTotals(false));
 }
 function inFoot(T){
   const dcell=(d,hasBoth)=>{if(!hasBoth)return '<span class="mu">–</span>';const c=Math.abs(d)<.005?'dz':d>0?'dp':'dn';return `<span class="${c}">${d>0?'+':''}${num(d)}</span>`};
@@ -1173,24 +1167,7 @@ function inFoot(T){
   const dd=rowSum(T.a)-rowSum(T.m);$('in-fd-a').innerHTML=dcell(dd,hasBoth);
   $('in-fd-msg').textContent=!hasBoth?L('일괄 측정값과 호기별 입력이 모두 있을 때 차이를 표시합니다','Se muestra cuando hay pesaje total y por máquina')
     :Math.abs(dd)<.005?L('일치','Coincide'):L(`일괄 측정이 호기별 합계보다 ${num(Math.abs(dd))} kg ${dd>0?'많음':'적음'} (${pct(Math.abs(dd)/rowSum(T.m)*100)})`,`Total ${dd>0?'mayor':'menor'} que Σ por ${num(Math.abs(dd))} kg (${pct(Math.abs(dd)/rowSum(T.m)*100)})`);
-  const sT=rowSum(T.m)+rowSum(T.x),ds=rowSum(T.a)-sT;
-  KINDS.forEach(([k])=>{$('in-fs-'+k).textContent=num(T.m[k]+T.x[k])});$('in-fs-a').textContent=num(sT);
-  $('in-fs-msg').textContent=!rowSum(T.x)?L('생산외 접수 없음 · 호기별 합계와 같음','Sin externo · igual a Σ máquinas')
-    :!(rowSum(T.a)>0)?L('일괄 측정값이 있으면 합산과의 차이를 표시합니다','Con pesaje total se muestra la diferencia con la suma')
-    :Math.abs(ds)<.005?L('일괄 측정과 일치','Coincide con el pesaje total')
-    :L(`일괄 측정이 합산보다 ${num(Math.abs(ds))} kg ${ds>0?'많음':'적음'} (${pct(Math.abs(ds)/sT*100)})`,`Total ${ds>0?'mayor':'menor'} que la suma por ${num(Math.abs(ds))} kg (${pct(Math.abs(ds)/sT*100)})`);
-  inFootFix();
   inKpi(T);
-}
-/* 하단 합계 행 고정 위치: 이름이 줄바꿈되어 행 높이가 달라져도 서로 겹치지 않게, 맨 아래 행부터 실제 높이를 누적해 bottom을 다시 지정 (모바일 카드형은 고정 안 함) */
-function inFootFix(){
-  const rs=[...document.querySelectorAll('#in-tw tfoot tr')];let b=0;
-  for(let i=rs.length-1;i>=0;i--){const h=rs[i].getBoundingClientRect().height;if(!h)return;[...rs[i].cells].forEach(c=>c.style.bottom=Math.floor(b)+'px');b+=h}
-}
-/* 창 크기·탭 전환·글꼴 로드 등으로 표나 행 높이가 바뀌면 다시 계산 (표는 그릴 때마다 새로 만들어지므로 매번 다시 지정) */
-function inFootWatch(){
-  if(!window.ResizeObserver)return;const ro=inFootWatch.ro||(inFootWatch.ro=new ResizeObserver(()=>inFootFix()));
-  ro.disconnect();ro.observe($('in-tw'));const tb=$('in-tw').querySelector('table');if(tb)ro.observe(tb);
 }
 function inKpi(T){
   const t=T.day,src=rowSum(T.a)>0?L('일괄 측정 기준','pesaje total'):L('호기별 합계 기준','Σ máquinas');
