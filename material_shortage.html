@@ -246,6 +246,14 @@ nav.tabs button{padding:8px 12px;gap:6px}
 @media(min-width:761px){nav.tabs{flex-wrap:wrap;overflow-x:visible}}
 
 /* ── 현장입고(SAP) · MES 30810 ↔ SAP ZMMR0330 비교 ── */
+.xdr{display:flex;align-items:center;gap:5px}
+.xdr i{font-style:normal;color:var(--mute);font-family:var(--body)}
+.xdr input{width:146px;padding:0 8px}
+#xMesG .xdr input{border-color:rgba(201,168,76,.4)}
+#xMesG.man .xdr input{border-color:var(--amb)}
+.xrst{height:40px;width:34px;border:1px solid var(--line2);border-radius:6px;background:rgba(255,255,255,.03);color:var(--amb);font-size:17px;line-height:1;cursor:pointer}
+.xrst:hover{border-color:var(--amb);background:rgba(224,168,74,.12)}
+@media(max-width:1440px){.xdr input{width:138px;padding:0 7px}}
 .tw.fit.xs{overflow-x:auto}
 .xhs{overflow-x:auto;overflow-y:hidden;margin-bottom:6px;border-radius:6px}
 .xhs,#xTw{color-scheme:dark}
@@ -260,12 +268,19 @@ nav.tabs button{padding:8px 12px;gap:6px}
 #xTbl thead th.dg,#xTbl thead tr.h2 th.dh{cursor:default}
 #xTbl thead th.dg small{display:inline;margin:0 0 0 5px;color:var(--mute);font-family:var(--body);font-size:12px;opacity:1}
 #xTbl thead th.dg.we{color:var(--amb)}
+#xTbl thead th.dg em{font-style:normal;font-family:var(--body);font-size:11px;font-weight:700;letter-spacing:0;margin-left:7px;padding:1px 7px;border-radius:999px;border:1px solid}
+#xTbl thead th.dg em.m{color:var(--blue);border-color:rgba(111,184,221,.4);background:rgba(111,184,221,.1)}
+#xTbl thead th.dg em.s{color:var(--ac);border-color:rgba(201,168,76,.4);background:rgba(201,168,76,.1)}
+#xTbl thead tr.h2 th.na{color:var(--dim)}
+#xTbl tbody td.na{background:rgba(0,0,0,.34)}
 #xTbl .sx{position:sticky}
 #xTbl td.sx{z-index:1;background:var(--panel)}
 #xTbl thead th.sx{z-index:3}
 #xTbl td.c7{box-shadow:1px 0 0 var(--line2)}
 #xTbl th.c7{box-shadow:0 1px 0 var(--line2),1px 0 0 var(--line2)}
 #xTbl td.c0,#xTbl td.c3,#xTbl td.c7{text-align:center}
+#xTbl td.c7{padding:6px 2px}
+#xTbl td.c7 .tag{padding:2px 7px;letter-spacing:0}
 #xTbl td.c0{color:var(--mute)}
 #xTbl td.c1{font-weight:700;color:#fff}
 #xTbl td.c4,#xTbl td.c5,#xTbl td.c6{font-weight:700;color:#fff}
@@ -281,8 +296,6 @@ nav.tabs button{padding:8px 12px;gap:6px}
 #xTbl tbody tr:hover td.sx{background:linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)),var(--panel)}
 .tag.mesx{background:rgba(111,184,221,.10);color:var(--blue);border-color:rgba(111,184,221,.32)}
 .kpi.bl b{color:var(--blue)}
-.tag.edge{background:rgba(124,92,191,.16);color:#b9a3e6;border-color:rgba(124,92,191,.5)}
-.kpi.pu b{color:#b9a3e6}
 #xRows{table-layout:fixed;width:100%;font-size:13px}
 #xRows th,#xRows td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mdl.xmodal{z-index:300}
@@ -291,6 +304,7 @@ nav.tabs button{padding:8px 12px;gap:6px}
 .xmodal th,.xmodal td{padding:6px 8px;white-space:nowrap}
 .xmodal th{cursor:default}
 .xmodal tr.xout td{color:var(--dim)}
+.xmodal .xo{color:var(--dim);font-weight:400}
 .xmodal td.pos{color:var(--amb);font-weight:700}
 .xnote{margin:0 0 12px;padding:9px 12px;border:1px solid rgba(201,168,76,.35);background:rgba(201,168,76,.08);border-radius:6px;color:var(--ac2);font-size:13.5px;line-height:1.5}
 </style>
@@ -503,15 +517,15 @@ nav.tabs button{padding:8px 12px;gap:6px}
       <div class="f tyf"><span data-t="sap_vl">화면</span><div class="vm" id="xVm"><button type="button" data-v="cmp" class="on" data-t="sap_v_cmp">MES ↔ SAP 비교</button><button type="button" data-v="reg" data-t="sap_v_reg">SAP 입고 등록 (ZMMR0330)</button></div></div>
       <div id="xCtl" style="display:contents">
         <label class="f"><span data-t="sap_mon">기준월</span><input type="month" id="xMon" style="width:172px"></label>
-        <label class="f"><span data-t="sap_from">시작</span><input type="date" id="xFrom"></label>
-        <label class="f"><span data-t="sap_to">종료</span><input type="date" id="xTo"></label>
+        <div class="f tyf"><span data-t="sap_p_sap">SAP 전기일 (당월)</span><div class="xdr"><input type="date" id="xFrom"><i>~</i><input type="date" id="xTo"></div></div>
+        <div class="f tyf" id="xMesG"><span data-t="sap_p_mes">MES 입고일 (실사일 기준)</span><div class="xdr"><input type="date" id="xMFrom"><i>~</i><input type="date" id="xMTo"><button type="button" class="xrst" id="xMRst" style="display:none">↺</button></div></div>
         <button class="btn" id="xRun" data-t="run">조회</button>
         <span class="sp" style="flex:1"></span>
         <label class="f"><span data-t="search">검색</span><input id="xQ" placeholder="코드/품명" style="width:160px"></label>
         <label class="f"><span data-t="filter">표시</span><select id="xF">
           <option value="all" data-t="sap_f_all">전체</option><option value="bad" data-t="sap_f_bad">확인 필요 (불일치·SAP만·MES만)</option>
           <option value="diff" data-t="sap_f_diff">수량 불일치</option><option value="sap" data-t="sap_f_sap">SAP만</option>
-          <option value="mes" data-t="sap_f_mes">MES만</option><option value="edge" data-t="sap_f_edge">기간 경계</option><option value="ok" data-t="sap_f_ok">일치</option></select></label>
+          <option value="mes" data-t="sap_f_mes">MES만</option><option value="ok" data-t="sap_f_ok">일치</option></select></label>
         <div class="f tyf"><span data-t="cut">범위</span><div class="tyc"><label id="xCutL" title="회로조회 서브리스트(회로 마스터)에 등록된 가공자재와 SAP 이관 내역이 있는 자재만 표시 — 끄면 30810에만 있는 조립·기타 자재도 표시"><input type="checkbox" id="xCut" checked><span data-t="cut_only">가공자재만</span> <b id="xCutN"></b></label></div></div>
         <div class="f tyf" id="xType"><span data-t="type">구분</span><div class="tyc"><label><input type="checkbox" value="Terminal" checked>Terminal <b data-tc="Terminal"></b></label><label><input type="checkbox" value="Wire" checked>Wire <b data-tc="Wire"></b></label><label><input type="checkbox" value="Seal" checked>Seal <b data-tc="Seal"></b></label><label><input type="checkbox" value="Other" checked>Other <b data-tc="Other"></b></label></div></div>
         <div class="f tyf"><span data-t="sap_dayl">일자 열</span><div class="vm" id="xDayVm"><button type="button" data-v="1" class="on" data-t="sap_day1">일자별</button><button type="button" data-v="0" data-t="sap_day0">합계만</button></div></div>
@@ -529,11 +543,10 @@ nav.tabs button{padding:8px 12px;gap:6px}
       <div class="kpi r" data-xf="diff"><span data-t="sap_k_diff">수량 불일치</span><b id="xkDiff">-</b></div>
       <div class="kpi a" data-xf="sap"><span data-t="sap_k_sap">SAP만 (스캔 없음)</span><b id="xkSap">-</b></div>
       <div class="kpi bl" data-xf="mes"><span data-t="sap_k_mes">MES만 (SAP 없음)</span><b id="xkMes">-</b></div>
-      <div class="kpi pu" data-xf="edge"><span data-t="sap_k_edge">기간 경계</span><b id="xkEdge">-</b></div>
     </div>
     <div class="xhs" id="xHs" style="display:none"><div></div></div>
     <div class="tw fit xs" id="xTw"><table id="xTbl"></table></div>
-    <p class="hint" data-t="sap_formula">MES = 현장입고(30810) 실사일자별 스캔 수량 합 · SAP = ZMMR0330 전기일(O열)별 수량(X열) 합 · MES−SAP가 0이면 일치 · <b>수량 불일치</b> = 양쪽 다 있는데 합계가 다름 · <b>SAP만</b> = SAP 이관은 있는데 기간 내 스캔이 없음 · <b>MES만</b> = 스캔은 있는데 기간 내 SAP 이관이 없음 · <b>기간경계</b> = 기간 합계는 다르지만 기간 앞뒤 7일을 포함하면 일치(스캔일·전기일이 월초·월말에 걸친 건으로 추정 — 자재코드를 눌러 확인) · 스캔일과 전기일이 며칠씩 어긋나는 경우가 많아 판정은 기간 합계(TOTAL) 기준 · 일자 열은 입고가 있는 날짜만 표시 · 점선 밑줄 = MES 단위와 SAP 단위가 달라 오더 환산 수량(Z열)으로 비교한 자재 · 이동유형 312(취소)는 차감</p>
+    <p class="hint" data-t="sap_formula"><b>SAP</b> = ZMMR0330 전기일(O열)이 그 달 1일~말일인 수량(X열) 합 · <b>MES</b> = 현장입고(30810) 중 전월 실사일부터 당월 실사일 전날까지 스캔된 수량 합 — 실사일 당일부터 입고된 것은 다음 달 입고로 계산 (예: 실사일 10/29 · 11/27 → 11월 MES = 10/29 ~ 11/26) · 날짜 옆 <b>MES 기간</b> / <b>SAP 기간</b> 표시 = 한쪽 기간에만 들어가는 날짜(예: 10/30 스캔은 MES 11월분이지만 SAP 전기일로는 10월이라 SAP 칸은 비움) · MES−SAP가 0이면 일치 · <b>수량 불일치</b> = 양쪽 다 있는데 합계가 다름 · <b>SAP만</b> = SAP 이관은 있는데 기간 내 스캔이 없음 · <b>MES만</b> = 스캔은 있는데 기간 내 SAP 이관이 없음 · 일자 열은 입고가 있는 날짜만 표시 · 점선 밑줄 = MES 단위와 SAP 단위가 달라 오더 환산 수량(Z열)으로 비교한 자재 · 이동유형 312(취소)는 차감</p>
   </div>
 
   <div id="xReg" style="display:none">
@@ -1726,17 +1739,19 @@ $('sTbl').addEventListener('click',async e=>{const c=e.target.closest('td.codeli
 
 /* ---------- 현장입고(SAP) · MES 30810 ↔ SAP ZMMR0330 비교 (mshort_sap) ---------- */
 /* SAP [ZMMR0330] 저장위치 이관(현장입고) 내역을 붙여넣어 저장하고, 현장입고(30810) 스캔 수량과 자재·일자별로 비교한다.
-   MES 날짜 = 실사일자(스캔일), SAP 날짜 = 전기일(O열), SAP 수량 = 수량(X열). 판정은 기간 합계(TOTAL) 기준. */
-Object.assign(ES,{tab_sap:'Entrada SAP',sap_vl:'Vista',sap_v_cmp:'Comparar MES ↔ SAP',sap_v_reg:'Registrar entrada SAP (ZMMR0330)',sap_mon:'Mes',sap_from:'Desde',sap_to:'Hasta',
-sap_f_all:'Todo',sap_f_bad:'Por revisar (distinta · solo SAP · solo MES)',sap_f_edge:'Límite de periodo',sap_f_diff:'Cantidad distinta',sap_f_sap:'Solo SAP',sap_f_mes:'Solo MES',sap_f_ok:'Coincide',sap_dayl:'Columnas por día',sap_day1:'Por día',sap_day0:'Solo total',
-sap_k_all:'Materiales',sap_k_ok:'Coincide',sap_k_diff:'Cantidad distinta',sap_k_sap:'Solo SAP (sin escaneo)',sap_k_mes:'Solo MES (sin SAP)',sap_k_edge:'Límite de periodo',
-sap_formula:'MES = suma de cantidades escaneadas en la entrada a piso (30810) por fecha · SAP = suma de la cantidad (col. X) de ZMMR0330 por fecha de contabilización (col. O) · MES−SAP = 0 → coincide · <b>Cantidad distinta</b> = hay datos en ambos pero el total difiere · <b>Solo SAP</b> = hay traspaso en SAP pero ningún escaneo en el periodo · <b>Solo MES</b> = hay escaneo pero ningún traspaso SAP en el periodo · <b>Límite de periodo</b> = el total del periodo difiere, pero coincide al incluir los 7 días anteriores y posteriores (escaneo y contabilización caen a distinto lado del inicio o fin de mes; es una estimación, toque el código para verificar) · La fecha de escaneo y la de contabilización suelen diferir unos días, por eso se evalúa el total del periodo · Solo se muestran las fechas con movimiento · Subrayado punteado = la unidad de MES y la de SAP son distintas y se compara con la cantidad convertida (col. Z) · El movimiento 312 (anulación) se resta',
+   월 기준:  SAP = 전기일(O열)이 그 달 1일~말일인 수량(X열)
+            MES = 전월 실사일 ~ 당월 실사일 전날에 스캔된 수량 (실사일 당일부터의 입고는 다음 달 입고로 본다)
+            예) 실사일 10/29 · 11/27 → 11월 MES = 10/29 ~ 11/26, 11월 SAP = 11/01 ~ 11/30 */
+Object.assign(ES,{tab_sap:'Entrada SAP',sap_vl:'Vista',sap_v_cmp:'Comparar MES ↔ SAP',sap_v_reg:'Registrar entrada SAP (ZMMR0330)',sap_mon:'Mes',sap_p_sap:'SAP · contabilización (mes)',sap_p_mes:'MES · entrada (según inventario)',
+sap_f_all:'Todo',sap_f_bad:'Por revisar (todo)',sap_f_diff:'Cantidad distinta',sap_f_sap:'Solo SAP',sap_f_mes:'Solo MES',sap_f_ok:'Coincide',sap_dayl:'Columnas por día',sap_day1:'Por día',sap_day0:'Solo total',
+sap_k_all:'Materiales',sap_k_ok:'Coincide',sap_k_diff:'Cantidad distinta',sap_k_sap:'Solo SAP (sin escaneo)',sap_k_mes:'Solo MES (sin SAP)',
+sap_formula:'<b>SAP</b> = suma de la cantidad (col. X) de ZMMR0330 con fecha de contabilización (col. O) dentro del mes · <b>MES</b> = suma de lo escaneado en la entrada a piso (30810) desde la fecha del inventario físico del mes anterior hasta el día anterior al inventario físico de este mes; lo recibido desde el día del inventario cuenta como entrada del mes siguiente (ej.: inventarios 10/29 y 11/27 → MES de noviembre = 10/29 ~ 11/26) · La etiqueta <b>solo MES</b> / <b>solo SAP</b> junto a la fecha = día que entra solo en uno de los dos periodos (ej.: lo escaneado el 10/30 es MES de noviembre, pero en SAP ese día es octubre) · MES−SAP = 0 → coincide · <b>Cantidad distinta</b> = hay datos en ambos pero el total difiere · <b>Solo SAP</b> = hay traspaso en SAP pero ningún escaneo en el periodo · <b>Solo MES</b> = hay escaneo pero ningún traspaso SAP en el periodo · Solo se muestran las fechas con movimiento · Subrayado punteado = la unidad de MES y la de SAP son distintas y se compara con la cantidad convertida (col. Z) · El movimiento 312 (anulación) se resta',
 sap_reg_h:'Pegar entrada a piso SAP (ZMMR0330)',sap_reg_hint:'Copie el resultado de SAP [ZMMR0330] con todas las columnas y el encabezado y péguelo aquí (sin encabezado también se reconoce si conserva las 52 columnas originales). Se usan la fecha de contabilización (col. O), el material (col. P) y la cantidad (col. X). Las filas con el mismo año, número y posición de documento de material se registran una sola vez: al volver a pegar el mismo periodo no se duplican, solo se actualizan las filas modificadas.',
 sap_dates_h:'Fechas guardadas (contabilización)'});
 
 const XWIN=7,XEPS=5e-4,XCW=[70,132,128,46,76,76,78,80],XDW=66,XMAXD=45;
 const XL=XCW.map((w,i)=>XCW.slice(0,i).reduce((a,b)=>a+b,0));
-let XD=null,XDATES=null,XSK=null,XSD=1,XDAY=true,XVW='cmp',XCUR=null,XOPEN=null;
+let XD=null,XDATES=null,XCNT=[],XMAUTO=true,XSEQ=0,XSK=null,XSD=1,XDAY=true,XVW='cmp',XCUR=null,XOPEN=null;
 const xUp=c=>String(c||'').trim().toUpperCase();
 const xr3=v=>Math.round((Number(v)||0)*1000)/1000+0;   // +0: −0 방지
 const xFrac=v=>Math.abs(v-Math.round(v))>XEPS;
@@ -1745,7 +1760,14 @@ const xNum=v=>{let s=String(v??'').replace(/,/g,'').trim();if(/^\d[\d.]*-$/.test
 const xDate=v=>{const d=toDate(v);if(d)return d;const m=String(v||'').trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''};
 const xWk=d=>(LANG==='es'?['dom','lun','mar','mié','jue','vie','sáb']:['일','월','화','수','목','금','토'])[new Date(d+'T12:00:00').getDay()];
 const xMonRange=m=>{const a=String(m||'').match(/^(\d{4})-(\d{2})$/);if(!a)return null;const e=new Date(+a[1],+a[2],0).getDate();return[`${m}-01`,`${m}-${String(e).padStart(2,'0')}`]};
+const xPrevMon=m=>{const a=m.split('-').map(Number),d=new Date(a[0],a[1]-2,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const xStamp=v=>{if(!v)return'';const d=new Date(v);if(isNaN(d))return'';const p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+/* 월별 마감 실사일: 「실사」 탭에 등록된 날짜 중 그 달의 마지막 날짜.
+   단, 월초(10일 이전) 실사인데 전월 마감 실사가 없으면 전월 마감 실사로 본다 (월말 실사가 다음 달 초로 넘어간 경우) */
+function xCloseMap(){const C={};XCNT.forEach(d=>{let m=d.slice(0,7);const p=xPrevMon(m);if(+d.slice(8,10)<=10&&!C[p])m=p;if(!C[m]||d>C[m])C[m]=d});return C}
+/* 그 달의 MES 입고 기간: 전월 실사일 ~ 당월 실사일 전날. 전월 실사가 없으면 1일부터, 당월 실사가 아직 없으면 말일까지 */
+function xMesRange(m){const r=xMonRange(m);if(!r)return null;const C=xCloseMap(),s=C[xPrevMon(m)]||'';
+  let e=C[m]||'',mf=s||r[0],mt=e?addDay(e,-1):r[1];if(mt<mf){mt=r[1];e=''}return{mf,mt,s,e}}
 
 /* ----- ZMMR0330 붙여넣기 인식 -----
    머릿글이 있으면 열 이름으로, 없으면 원본 52열 배열 위치(O=전기일·P=자재·X=수량 …)로 인식. 키 = 자재 전표 연도·번호·항목 */
@@ -1824,6 +1846,8 @@ async function xLoadDates(){
   XDATES=await sel('mshort_sap_dates','select=*&order=d.desc');XDATES.forEach(x=>{x.total=Number(x.total)||0});
   xRenderDates();
 }
+/* 실사일 목록 (「실사」 탭에 등록된 날짜) — MES 월 경계로 사용 */
+async function xLoadCounts(){XCNT=(await sel('mshort_dates','select=d&kind=eq.count&order=d')).map(x=>String(x.d)).filter(Boolean).sort()}
 function xRenderDates(){
   const L=XDATES||[];let lu='';L.forEach(x=>{if((x.updated_at||'')>lu)lu=x.updated_at});
   $('xLast').textContent=L.length?tr(`저장 ${L.length}일 · ${fmt(L.reduce((a,x)=>a+x.n,0))}행 · 최종 업로드 ${xStamp(lu)}`,`${L.length} días · ${fmt(L.reduce((a,x)=>a+x.n,0))} filas · última carga ${xStamp(lu)}`):'';
@@ -1846,14 +1870,15 @@ async function xViewDate(d){
   }catch(e){alert(e.message)}busy(0);
 }
 
-/* ----- MES ↔ SAP 비교 ----- */
-function xBuild(f,t,mes,sap){
-  const inP=d=>d>=f&&d<=t,G={},get=c=>G[c]||(G[c]={code:c,type:mtype(c),name:'',sname:'',vcode:'',munit:'',sunit:'',mes:0,sap:0,nm:0,ns:0,conv:0,cvTip:'',d:{},mr:[],sr:[]});
+/* ----- MES ↔ SAP 비교 -----
+   P = {sf,st: SAP 전기일 기간, mf,mt: MES 입고(스캔)일 기간}. 두 기간은 서로 다르며 합계는 각자 자기 기간 안의 수량만 더한다 */
+function xBuild(P,mes,sap){
+  const inM=d=>d>=P.mf&&d<=P.mt,inS=d=>d>=P.sf&&d<=P.st,G={},get=c=>G[c]||(G[c]={code:c,type:mtype(c),name:'',sname:'',vcode:'',munit:'',sunit:'',mes:0,sap:0,nm:0,ns:0,conv:0,cvTip:'',d:{},mr:[],sr:[]});
   const MU={};MST.forEach(r=>{if(r.unit)MU[xUp(r.code)]=r.unit});
   let nMes=0,nSap=0,mLast='',sLast='',sUpd='';const md_=new Set(),sd_=new Set();
   mes.forEach(r=>{const c=xUp(r.code);if(!c)return;const o=get(c),q=Number(r.qty)||0;o.mr.push(r);
     if(r.name&&!o.name)o.name=r.name;if(r.unit&&!o.munit)o.munit=r.unit;
-    if(inP(r.rdate)){nMes++;md_.add(r.rdate);if(r.rdate>mLast)mLast=r.rdate;o.nm++;o.mes+=q;(o.d[r.rdate]||(o.d[r.rdate]=[0,0]))[0]+=q}});
+    if(inM(r.rdate)){nMes++;md_.add(r.rdate);if(r.rdate>mLast)mLast=r.rdate;o.nm++;o.mes+=q;(o.d[r.rdate]||(o.d[r.rdate]=[0,0]))[0]+=q}});
   sap.forEach(r=>{const c=xUp(r.code);if(!c)return;const o=get(c);o.sr.push(r);
     if(r.name&&!o.sname)o.sname=r.name;if(r.vcode&&!o.vcode)o.vcode=r.vcode;if(r.unit&&!o.sunit)o.sunit=r.unit});
   const rows_=Object.values(G).map(o=>{
@@ -1863,37 +1888,40 @@ function xBuild(f,t,mes,sap){
       if(mu&&su&&mu!==su&&cu===mu&&r.cqty!=null){q=Number(r.cqty)||0;cv=1}
       if(String(r.mvt||'').trim()==='312')q=-Math.abs(q);       // 이동유형 312 = 311 취소
       r._q=q;r._cv=cv;
-      if(inP(r.pdate)){nSap++;sd_.add(r.pdate);if(r.pdate>sLast)sLast=r.pdate;if((r.updated_at||'')>sUpd)sUpd=r.updated_at;o.ns++;o.sap+=q;(o.d[r.pdate]||(o.d[r.pdate]=[0,0]))[1]+=q;
+      if(inS(r.pdate)){nSap++;sd_.add(r.pdate);if(r.pdate>sLast)sLast=r.pdate;if((r.updated_at||'')>sUpd)sUpd=r.updated_at;o.ns++;o.sap+=q;(o.d[r.pdate]||(o.d[r.pdate]=[0,0]))[1]+=q;
         if(cv&&!o.conv){o.conv=1;o.cvTip=tr(`단위 환산: SAP ${fmt(r.qty)} ${r.unit} → ${fmt(r.cqty)} ${r.cunit}`,`Conversión: SAP ${fmt(r.qty)} ${r.unit} → ${fmt(r.cqty)} ${r.cunit}`)+(r.conv?` (${r.conv})`:'')}}});
     o.mes=xr3(o.mes);o.sap=xr3(o.sap);o.diff=xr3(o.mes-o.sap);
-    /* wide = 기간 앞뒤 XWIN일까지 포함한 MES−SAP. 기간 합계는 다른데 wide가 0이면 스캔일·전기일이 기간 경계에 걸친 건(edge) */
-    o.wide=xr3(o.mr.reduce((a,r)=>a+(Number(r.qty)||0),0)-o.sr.reduce((a,r)=>a+r._q,0));
     o.unit=o.munit||MU[o.code]||o.sunit||'';if(!o.name)o.name=o.vcode||'';
-    o.st=Math.abs(o.diff)<XEPS?'ok':Math.abs(o.wide)<XEPS?'edge':!o.ns?'mes':!o.nm?'sap':'diff';
+    o.st=Math.abs(o.diff)<XEPS?'ok':!o.ns?'mes':!o.nm?'sap':'diff';
     return o}).filter(o=>o.nm||o.ns);
-  return{f,t,rows:rows_,nMes,nSap,mDays:md_.size,sDays:sd_.size,mLast,sLast,sUpd};
+  return{...P,rows:rows_,nMes,nSap,mDays:md_.size,sDays:sd_.size,mLast,sLast,sUpd};
 }
 async function xRun(){
-  const f=$('xFrom').value,t=$('xTo').value;
-  if(!f||!t)return toast(tr('기간을 지정하세요','Seleccione el periodo'));
-  if(f>t)return toast(tr('시작일이 종료일보다 늦습니다','La fecha inicial es posterior a la final'));
-  busy(1);
+  const seq=++XSEQ;busy(1);
   try{
-    const f0=addDay(f,-XWIN),t1=addDay(t,XWIN);
+    await xLoadCounts();if(seq!==XSEQ)return;      // 그 사이 다른 조회가 시작됨 → 로딩 표시는 새 조회가 끈다
+    /* 기준월이 지정돼 있고 MES 기간을 직접 고치지 않았으면 실사일로 MES 기간을 다시 맞춘다 (새 실사가 등록됐을 수 있음) */
+    const m=$('xMon').value,auto=XMAUTO&&m?xMesRange(m):null;
+    if(auto){$('xMFrom').value=auto.mf;$('xMTo').value=auto.mt}
+    xAutoUi();
+    const P={sf:$('xFrom').value,st:$('xTo').value,mf:$('xMFrom').value,mt:$('xMTo').value,auto:!!auto,cs:auto?auto.s:'',ce:auto?auto.e:''};
+    if(!P.sf||!P.st||!P.mf||!P.mt){busy(0);return toast(tr('기간을 지정하세요','Seleccione el periodo'))}
+    if(P.sf>P.st||P.mf>P.mt){busy(0);return toast(tr('시작일이 종료일보다 늦습니다','La fecha inicial es posterior a la final'))}
     const [mes,sap]=await Promise.all([
-      sel('mshort_receipt',`select=id,rdate,code,name,unit,qty,barcode&rdate=gte.${f0}&rdate=lte.${t1}&order=rdate,id`),
-      sel('mshort_sap',`select=*&pdate=gte.${f0}&pdate=lte.${t1}&order=pdate,doc,item`),
+      sel('mshort_receipt',`select=id,rdate,code,name,unit,qty,barcode&rdate=gte.${addDay(P.mf,-XWIN)}&rdate=lte.${addDay(P.mt,XWIN)}&order=rdate,id`),
+      sel('mshort_sap',`select=*&pdate=gte.${addDay(P.sf,-XWIN)}&pdate=lte.${addDay(P.st,XWIN)}&order=pdate,doc,item`),
       CUT?null:loadCars()]);
-    XD=xBuild(f,t,mes,sap);
-  }catch(e){alert(e.message)}
+    if(seq!==XSEQ)return;
+    XD=xBuild(P,mes,sap);
+  }catch(e){if(seq!==XSEQ)return;alert(e.message)}
   busy(0);xRender();
 }
 /* 가공자재만: 회로 마스터 등록 자재(CUT) + SAP 이관 내역이 있는 자재. 30810에만 있는 비가공 자재는 숨김 */
 const xScope=r=>!$('xCut').checked||!CUT||CUT.has(r.code)||r.sr.length>0;
 const xTypes=()=>new Set([...document.querySelectorAll('#xType input:checked')].map(i=>i.value));
-const xFilt=(r,f,q)=>{if(f==='bad'&&(r.st==='ok'||r.st==='edge'))return false;if((f==='diff'||f==='sap'||f==='mes'||f==='edge'||f==='ok')&&r.st!==f)return false;
+const xFilt=(r,f,q)=>{if(f==='bad'&&r.st==='ok')return false;if((f==='diff'||f==='sap'||f==='mes'||f==='ok')&&r.st!==f)return false;
   return!q||(r.code+' '+r.name+' '+r.sname+' '+r.vcode+' '+r.type).toUpperCase().includes(q)};
-const XORD={diff:0,sap:1,mes:2,edge:3,ok:4},XTCL={ok:'ok',diff:'short',sap:'care',mes:'mesx',edge:'edge'};
+const XORD={diff:0,sap:1,mes:2,ok:3},XTCL={ok:'ok',diff:'short',sap:'care',mes:'mesx'};
 function xView(){
   if(!XD)return[];const q=$('xQ').value.trim().toUpperCase(),f=$('xF').value,ty=xTypes();
   const l=XD.rows.filter(r=>xScope(r)&&ty.has(r.type)&&xFilt(r,f,q));
@@ -1901,22 +1929,26 @@ function xView(){
   return l.sort((a,b)=>XORD[a.st]-XORD[b.st]||a.code.localeCompare(b.code));
 }
 const xDaysOf=l=>{const s=new Set();l.forEach(r=>{for(const d in r.d)s.add(d)});return[...s].sort()};
-const XLAB=()=>({ok:'OK',diff:tr('불일치','Difer.'),sap:tr('SAP만','Solo SAP'),mes:tr('MES만','Solo MES'),edge:tr('경계','Límite')});
+const XLAB=()=>({ok:'OK',diff:tr('불일치','Difer.'),sap:tr('SAP만','Solo SAP'),mes:tr('MES만','Solo MES')});
+/* MES 기간이 어떤 실사일에서 나왔는지 (안내문·엑셀 머리말용) */
+const xMesNote=D=>!D.auto?tr('직접 지정','manual'):(!D.cs&&!D.ce)?tr('등록된 실사 없음 — 달력 월 기준','sin inventario físico — mes calendario'):
+  tr(`전월 실사일 ${D.cs?md(D.cs):'없음 → 1일'} ~ 당월 실사일 ${D.ce?md(D.ce)+' 전날':'등록 전 → 말일'}`,`inventario anterior ${D.cs?md(D.cs):'no hay → día 1'} ~ ${D.ce?'día antes del inventario '+md(D.ce):'sin inventario del mes → fin de mes'}`);
 function xRender(){
   const T=$('xTbl');
   $('xCutL').title=tr('회로조회 서브리스트(회로 마스터)에 등록된 가공자재와 SAP 이관 내역이 있는 자재만 표시 — 끄면 30810에만 있는 조립·기타 자재도 표시','Solo materiales de corte (maestro de circuitos) y materiales con traspaso SAP — desactive para ver también los que solo están en 30810');
+  xAutoUi();
   if(!XD){T.style.cssText='width:100%';T.innerHTML=`<tbody><tr><td class="hint" style="padding:20px">${tr('조회 버튼을 누르세요','Presione Consultar')}</td></tr></tbody>`;
-    ['xkAll','xkOk','xkDiff','xkSap','xkMes','xkEdge'].forEach(i=>$(i).textContent='-');$('xCutN').textContent='';$('xHs').style.display='none';if(XVW==='cmp')$('xInfo').textContent='';return}
+    ['xkAll','xkOk','xkDiff','xkSap','xkMes'].forEach(i=>$(i).textContent='-');$('xCutN').textContent='';$('xHs').style.display='none';if(XVW==='cmp')$('xInfo').textContent='';return}
   const D=XD,f=$('xF').value,q=$('xQ').value.trim().toUpperCase(),ty=xTypes(),scoped=D.rows.filter(xScope);
   TYPES.forEach(t=>{const e=document.querySelector(`#xType b[data-tc="${t}"]`);if(e)e.textContent=scoped.filter(r=>r.type===t&&xFilt(r,f,q)).length});
   const all=scoped.filter(r=>ty.has(r.type)),nst=s=>all.filter(r=>r.st===s).length,hid=D.rows.length-scoped.length;
-  $('xkAll').textContent=all.length;$('xkOk').textContent=nst('ok');$('xkDiff').textContent=nst('diff');$('xkSap').textContent=nst('sap');$('xkMes').textContent=nst('mes');$('xkEdge').textContent=nst('edge');
+  $('xkAll').textContent=all.length;$('xkOk').textContent=nst('ok');$('xkDiff').textContent=nst('diff');$('xkSap').textContent=nst('sap');$('xkMes').textContent=nst('mes');
   $('xCutN').textContent=hid?'−'+hid:'';
   const l=xView();let days=XDAY?xDaysOf(l):[];const over=days.length>XMAXD;if(over)days=[];
   if(XVW==='cmp'){
-    $('xInfo').textContent=[tr(`기간 ${D.f} ~ ${D.t}`,`Periodo ${D.f} ~ ${D.t}`),
-      tr(`MES 30810: ${fmt(D.nMes)}건 · ${D.mDays}일${D.mLast?' · 최종 스캔 '+D.mLast:''}`,`MES 30810: ${fmt(D.nMes)} filas · ${D.mDays} días${D.mLast?' · último escaneo '+D.mLast:''}`),
-      tr(`SAP ZMMR0330: ${fmt(D.nSap)}건 · ${D.sDays}일${D.sLast?' · 최종 전기 '+D.sLast:''}${D.sUpd?' · 업로드 '+xStamp(D.sUpd):''}`,`SAP ZMMR0330: ${fmt(D.nSap)} filas · ${D.sDays} días${D.sLast?' · última contab. '+D.sLast:''}${D.sUpd?' · carga '+xStamp(D.sUpd):''}`),
+    $('xInfo').textContent=[
+      tr(`SAP 전기일 ${md(D.sf)} ~ ${md(D.st)}: ${fmt(D.nSap)}건 · ${D.sDays}일${D.sLast?' · 최종 전기 '+md(D.sLast):''}${D.sUpd?' · 업로드 '+xStamp(D.sUpd):''}`,`SAP contab. ${md(D.sf)} ~ ${md(D.st)}: ${fmt(D.nSap)} filas · ${D.sDays} días${D.sLast?' · última '+md(D.sLast):''}${D.sUpd?' · carga '+xStamp(D.sUpd):''}`),
+      tr(`MES 입고일 ${md(D.mf)} ~ ${md(D.mt)} (${xMesNote(D)}): ${fmt(D.nMes)}건 · ${D.mDays}일${D.mLast?' · 최종 스캔 '+md(D.mLast):''}`,`MES entrada ${md(D.mf)} ~ ${md(D.mt)} (${xMesNote(D)}): ${fmt(D.nMes)} filas · ${D.mDays} días${D.mLast?' · último escaneo '+md(D.mLast):''}`),
       hid?tr(`30810에만 있는 비가공 자재 ${hid}종 숨김`,`${hid} materiales solo en 30810 (no de corte) ocultos`):''].filter(Boolean).join(' ｜ ');
     const warn=[];
     if(!D.nSap)warn.push(tr('⚠ 이 기간의 SAP 입고 데이터가 없습니다 — 「SAP 입고 등록 (ZMMR0330)」에서 붙여넣으세요','⚠ Sin datos SAP en este periodo — péguelos en «Registrar entrada SAP»'));
@@ -1925,25 +1957,29 @@ function xRender(){
     if(warn.length){const w=document.createElement('div');w.style.cssText='margin-top:6px;color:var(--amb);font-weight:700';w.textContent=warn.join(' · ');$('xInfo').appendChild(w)}
   }
   const ar=k=>XSK===k?(XSD>0?' ▲':' ▼'):'',S=XL.map(x=>` style="left:${x}px"`),nd=days.length,tot=!nd;
+  /* 날짜가 한쪽 기간에만 들어가면: 'm' = MES 기간에만(SAP는 다른 달), 's' = SAP 기간에만(MES는 다른 달) */
+  const only=days.map(d=>!(d>=D.sf&&d<=D.st)?'m':!(d>=D.mf&&d<=D.mt)?'s':''),
+    onlyTip={m:tr('MES 입고 기간에만 들어가는 날짜 — SAP 전기일 기준으로는 다른 달','Solo dentro del periodo MES — para SAP es otro mes'),s:tr('SAP 전기일 기간에만 들어가는 날짜 — MES는 실사일 기준으로 다른 달 입고','Solo dentro del periodo SAP — para MES es entrada de otro mes')};
   const sth=(i,k,h,c)=>`<th class="sx c${i}${c||''}" rowspan="2" data-k="${k}"${S[i]}>${h}${ar(k)}</th>`;
   const h1='<tr>'+sth(0,'type',tr('구분','Tipo'))+sth(1,'code',tr('자재코드','Código'))+sth(2,'name',tr('업체품명','Nombre'),' l')+sth(3,'unit',tr('단위','Unid.'))+
     `<th class="sx c4 tg" colspan="3"${S[4]}>TOTAL</th>`+sth(7,'st',tr('판정','Estado'))+
     (tot?`<th class="l" rowspan="2" data-k="sname">${tr('자재명 (SAP)','Nombre SAP')}${ar('sname')}</th><th class="n" rowspan="2" data-k="nm">${tr('MES 스캔','Escaneos')}${ar('nm')}</th><th class="n" rowspan="2" data-k="ns">${tr('SAP 전표','Doc. SAP')}${ar('ns')}</th>`:
-      days.map(d=>{const w=new Date(d+'T12:00:00').getDay();return`<th class="dg d0${w===0||w===6?' we':''}" colspan="3" title="${d}">${md(d)}<small>${xWk(d)}</small></th>`}).join(''))+'</tr>';
+      days.map((d,i)=>{const w=new Date(d+'T12:00:00').getDay(),o=only[i];return`<th class="dg d0${w===0||w===6?' we':''}" colspan="3" title="${d}${o?' · '+onlyTip[o]:''}">${md(d)}<small>${xWk(d)}</small>${o?`<em class="${o}">${o==='m'?tr('MES 기간','solo MES'):tr('SAP 기간','solo SAP')}</em>`:''}</th>`}).join(''))+'</tr>';
   const h2='<tr class="h2">'+[['mes','MES'],['sap','SAP'],['diff','MES−SAP']].map(([k,h],i)=>`<th class="sx c${4+i}" data-k="${k}"${S[4+i]}>${h}${ar(k)}</th>`).join('')+
-    days.map(()=>`<th class="dh d0">MES</th><th class="dh">SAP</th><th class="dh">${tr('차이','Dif.')}</th>`).join('')+'</tr>';
+    days.map((d,i)=>`<th class="dh d0${only[i]==='s'?' na':''}">MES</th><th class="dh${only[i]==='m'?' na':''}">SAP</th><th class="dh">${tr('차이','Dif.')}</th>`).join('')+'</tr>';
   const cg='<colgroup>'+XCW.map((w,i)=>`<col style="width:${w}px">`).join('')+(tot?`<col><col style="width:86px"><col style="width:86px">`:`<col style="width:${XDW}px">`.repeat(nd*3))+'</colgroup>';
-  const lab=XLAB(),tcl=XTCL,rcl={ok:'',diff:'short',sap:'care',mes:'',edge:''};
-  const dcl=v=>v<-XEPS?' neg':v>XEPS?' pos':'',qv=v=>Math.abs(v)<XEPS?'':fmt(xr3(v)),E3='<td class="d0"></td><td></td><td></td>';
-  const tip=tr('눌러서 일자별·전표별 상세 보기','Toque para ver el detalle'),etip=tr(`기간 합계는 다르지만 앞뒤 ${XWIN}일을 포함하면 일치`,`El total difiere, pero coincide incluyendo ± ${XWIN} días`);
+  const lab=XLAB(),tcl=XTCL,rcl={ok:'',diff:'short',sap:'care',mes:''};
+  const dcl=v=>v<-XEPS?' neg':v>XEPS?' pos':'',qv=v=>Math.abs(v)<XEPS?'':fmt(xr3(v)),
+    nM=only.map(o=>o==='s'?' na':''),nS=only.map(o=>o==='m'?' na':''),E3=only.map((o,i)=>`<td class="d0${nM[i]}"></td><td${nS[i]?' class="na"':''}></td><td></td>`);
+  const tip=tr('눌러서 일자별·전표별 상세 보기','Toque para ver el detalle');
   const body=l.map(r=>{
     let s=`<tr class="${rcl[r.st]}" data-code="${esc(r.code)}"><td class="sx c0"${S[0]}>${r.type}</td><td class="sx c1 codelink"${S[1]} title="${tip}">${esc(r.code)}</td>`+
       `<td class="sx c2"${S[2]} title="${esc(r.name+(r.sname?' · '+r.sname:''))}">${esc(r.name)}</td><td class="sx c3"${S[3]}>${esc(r.unit)}</td>`+
       `<td class="sx c4 n${r.nm?'':' zr'}"${S[4]}>${r.nm?fmt(r.mes):'-'}</td><td class="sx c5 n${r.ns?'':' zr'}${r.conv?' cv':''}"${S[5]}${r.conv?` title="${esc(r.cvTip)}"`:''}>${r.ns?fmt(r.sap):'-'}</td>`+
-      `<td class="sx c6 n${dcl(r.diff)}"${S[6]}>${fmt(r.diff)}</td><td class="sx c7"${S[7]}><span class="tag ${tcl[r.st]}"${r.st==='edge'?` title="${etip}"`:''}>${lab[r.st]}</span></td>`;
+      `<td class="sx c6 n${dcl(r.diff)}"${S[6]}>${fmt(r.diff)}</td><td class="sx c7"${S[7]}><span class="tag ${tcl[r.st]}">${lab[r.st]}</span></td>`;
     if(tot)s+=`<td title="${esc(r.sname)}">${esc(r.sname)}</td><td class="n">${r.nm||''}</td><td class="n">${r.ns||''}</td>`;
-    else for(let i=0;i<nd;i++){const v=r.d[days[i]];if(!v){s+=E3;continue}const df=v[0]-v[1];
-      s+=`<td class="n d0">${qv(v[0])}</td><td class="n">${qv(v[1])}</td><td class="n dd${dcl(df)}">${qv(df)}</td>`}
+    else for(let i=0;i<nd;i++){const v=r.d[days[i]];if(!v){s+=E3[i];continue}const df=v[0]-v[1];
+      s+=`<td class="n d0${nM[i]}">${qv(v[0])}</td><td class="n${nS[i]}">${qv(v[1])}</td><td class="n dd${dcl(df)}">${qv(df)}</td>`}
     return s+'</tr>'}).join('');
   const sum=XCW.reduce((a,b)=>a+b,0)+nd*3*XDW;
   T.style.cssText=tot?'width:100%':`width:${sum}px;min-width:100%`;
@@ -1966,18 +2002,26 @@ document.querySelectorAll('#xType input').forEach(i=>i.addEventListener('change'
 document.querySelectorAll('#xCmp .kpi').forEach(k=>k.onclick=()=>{$('xF').value=k.dataset.xf;xRender()});
 document.querySelectorAll('#xDayVm button').forEach(b=>b.onclick=()=>{XDAY=b.dataset.v==='1';document.querySelectorAll('#xDayVm button').forEach(x=>x.classList.toggle('on',x===b));$('xTw').scrollLeft=0;xRender()});
 $('xRun').onclick=()=>xRun();
-$('xMon').onchange=()=>{const r=xMonRange($('xMon').value);if(!r)return;$('xFrom').value=r[0];$('xTo').value=r[1];xRun()};
-['xFrom','xTo'].forEach(i=>$(i).onchange=()=>{const f=$('xFrom').value,t=$('xTo').value;$('xMon').value=f&&t&&f.slice(0,7)===t.slice(0,7)?f.slice(0,7):''});
+/* 기준월 선택 → SAP = 그 달 1일~말일, MES = 전월 실사일 ~ 당월 실사일 전날 (조회 때 실사일을 새로 읽어 다시 맞춤) */
+function xApplyMonth(m){const r=xMonRange(m);if(!r)return false;$('xMon').value=m;$('xFrom').value=r[0];$('xTo').value=r[1];const g=xMesRange(m);$('xMFrom').value=g.mf;$('xMTo').value=g.mt;XMAUTO=true;xAutoUi();return true}
+/* MES 기간을 직접 고친 상태면 「↺ 실사일 기준」 버튼을 보여 준다 */
+function xAutoUi(){const man=!XMAUTO||!$('xMon').value,b=$('xMRst');b.style.display=man?'':'none';$('xMesG').classList.toggle('man',man);
+  b.title=tr('MES 입고 기간을 실사일 기준(전월 실사일 ~ 당월 실사일 전날)으로 되돌리기','Volver al periodo MES según el inventario físico');
+  $('xMesG').title=tr('전월 실사일부터 당월 실사일 전날까지 스캔된 입고 — 실사일 당일부터의 입고는 다음 달 입고로 계산합니다. 기준월을 고르면 「실사」 탭에 등록된 실사일로 자동 설정되고, 직접 고칠 수도 있습니다(↺ = 실사일 기준으로 되돌리기).','Entradas escaneadas desde el inventario físico del mes anterior hasta el día anterior al inventario de este mes — lo recibido desde el día del inventario cuenta para el mes siguiente. Se ajusta solo al elegir el mes; también puede editarse (↺ = volver al periodo según inventario).')}
+$('xMRst').onclick=()=>{if(xApplyMonth($('xMon').value||String($('xFrom').value).slice(0,7)))xRun()};
+$('xMon').onchange=()=>{if(xApplyMonth($('xMon').value))xRun()};
+['xFrom','xTo'].forEach(i=>$(i).onchange=()=>{const f=$('xFrom').value,t=$('xTo').value,r=f?xMonRange(f.slice(0,7)):null;$('xMon').value=r&&r[0]===f&&r[1]===t?f.slice(0,7):'';xAutoUi()});
+['xMFrom','xMTo'].forEach(i=>$(i).onchange=()=>{XMAUTO=false;xAutoUi()});
 function xSetView(v){XVW=v;document.querySelectorAll('#xVm button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
   $('xCtl').style.display=v==='cmp'?'contents':'none';$('xCmp').style.display=v==='cmp'?'':'none';$('xReg').style.display=v==='reg'?'':'none';
   if(v==='reg'){$('xInfo').textContent='';xRenderDates()}else if(!XD)xRun();else xRender()}
 document.querySelectorAll('#xVm button').forEach(b=>b.onclick=()=>xSetView(b.dataset.v));
-/* 탭을 열 때마다 저장 현황을 새로 읽고 비교를 다시 조회 (기본 기간 = SAP 데이터가 있는 가장 최근 달, 없으면 이번 달) */
+/* 탭을 열 때마다 저장 현황·실사일을 새로 읽고 비교를 다시 조회 (기본 기준월 = SAP 데이터가 있는 가장 최근 달, 없으면 이번 달) */
 async function xOpen(){
   if(XOPEN)return;XOPEN=1;
   try{
-    await xLoadDates();
-    if(!$('xFrom').value||!$('xTo').value){const m=(XDATES[0]&&String(XDATES[0].d).slice(0,7))||today().slice(0,7),r=xMonRange(m);$('xMon').value=m;$('xFrom').value=r[0];$('xTo').value=r[1];
+    await Promise.all([xLoadDates(),xLoadCounts()]);
+    if(!$('xFrom').value||!$('xTo').value){xApplyMonth((XDATES[0]&&String(XDATES[0].d).slice(0,7))||today().slice(0,7));
       if(!XDATES.length){XOPEN=null;return xSetView('reg')}}
     if(XVW==='cmp')await xRun();
   }catch(e){alert(tr('불러오기 오류: ','Error: ')+e.message)}
@@ -1985,26 +2029,28 @@ async function xOpen(){
 }
 document.querySelector('#nav button[data-tab="sap"]').addEventListener('click',xOpen);
 
-/* ----- 자재별 상세 (일자별 누계 · MES 스캔 · SAP 전표) — 기간 앞뒤 7일 포함 ----- */
+/* ----- 자재별 상세 (일자별 누계 · MES 스캔 · SAP 전표) — 각 기간 앞뒤 7일은 「기간 외」로 함께 표시 ----- */
 function xDetail(code){
   const D=XD,r=D&&D.rows.find(x=>x.code===code);if(!r)return;
-  const inP=d=>d>=D.f&&d<=D.t,lab=XLAB(),tcl=XTCL,dc=v=>v<-XEPS?'neg':v>XEPS?'pos':'';
-  const M={},g=d=>M[d]||(M[d]={d,m:0,s:0});
-  r.mr.forEach(x=>{g(x.rdate).m+=Number(x.qty)||0});r.sr.forEach(x=>{g(x.pdate).s+=x._q});
+  const inM=d=>d>=D.mf&&d<=D.mt,inS=d=>d>=D.sf&&d<=D.st,lab=XLAB(),tcl=XTCL,dc=v=>v<-XEPS?'neg':v>XEPS?'pos':'';
+  /* m·s = 기간 안(합계에 포함), mo·so = 기간 밖(참고) */
+  const M={},g=d=>M[d]||(M[d]={d,m:0,s:0,mo:0,so:0});
+  r.mr.forEach(x=>{const q=Number(x.qty)||0,o=g(x.rdate);if(inM(x.rdate))o.m+=q;else o.mo+=q});
+  r.sr.forEach(x=>{const o=g(x.pdate);if(inS(x.pdate))o.s+=x._q;else o.so+=x._q});
   let acc=0;const days=Object.values(M).sort((a,b)=>a.d.localeCompare(b.d)).map(o=>{acc=xr3(acc+o.m-o.s);return{...o,acc}});
-  const out=`<span class="tag none">${tr('기간 외','Fuera')}</span>`;
+  /* 기간 밖 표시: 기간보다 앞이면 이전 달 입고분, 뒤면 다음 달 입고분 */
+  const out=(d,f)=>`<span class="tag none">${d<f?tr('이전 달','Mes anterior'):tr('다음 달','Mes siguiente')}</span>`,xo=v=>Math.abs(v)<XEPS?'':`<span class="xo">(${fmt(xr3(v))})</span>`;
   $('xMT').innerHTML=`<span style="font-family:var(--code);font-size:20px;color:var(--ac);letter-spacing:.02em">${esc(r.code)}</span> <span style="font-weight:400;color:var(--ink2);font-size:14px;margin-left:6px">${esc(r.name)}${r.sname&&r.sname!==r.name?' · '+esc(r.sname):''}</span>`;
-  let h=`<div class="adjbox"><div>${tr('기간','Periodo')}<b style="font-size:16px">${md(D.f)} ~ ${md(D.t)}</b></div><div>MES 30810<b>${fmt(r.mes)}</b></div><div>SAP ZMMR0330<b>${fmt(r.sap)}</b></div>`+
+  let h=`<div class="adjbox"><div>${tr('MES 입고일','MES entrada')}<b style="font-size:16px">${md(D.mf)} ~ ${md(D.mt)}</b></div><div>${tr('SAP 전기일','SAP contab.')}<b style="font-size:16px">${md(D.sf)} ~ ${md(D.st)}</b></div><div>MES 30810<b>${fmt(r.mes)}</b></div><div>SAP ZMMR0330<b>${fmt(r.sap)}</b></div>`+
     `<div>MES−SAP<b style="color:${r.diff<-XEPS?'var(--red)':r.diff>XEPS?'var(--amb)':'#fff'}">${fmt(r.diff)}</b></div><div>${tr('판정','Estado')}<b style="font-size:15px;margin-top:8px"><span class="tag ${tcl[r.st]}">${lab[r.st]}</span> <span class="hint">${esc(r.unit)}</span></b></div></div>`;
-  if(r.st==='edge')h+=`<div class="xnote">${tr(`기간 앞뒤 ${XWIN}일을 포함하면 MES와 SAP가 일치합니다 — 스캔일과 전기일이 기간 경계(월초·월말)에 걸친 건입니다.`,`Incluyendo ${XWIN} días antes y después del periodo, MES y SAP coinciden — el escaneo y la contabilización caen en distinto lado del límite del periodo.`)}</div>`;
   if(r.conv)h+=`<div class="xnote">${esc(r.cvTip)} — ${tr('MES 단위 기준으로 비교','comparado en la unidad de MES')}</div>`;
-  h+=`<h4>${tr('일자별 (기간 앞뒤 '+XWIN+'일 포함)','Por fecha (± '+XWIN+' días)')}</h4><div class="tw m" style="max-height:30vh"><table><tr><th>${tr('날짜','Fecha')}</th><th class="n">MES</th><th class="n">SAP</th><th class="n">MES−SAP</th><th class="n">${tr('누계 차이','Dif. acumulada')}</th><th></th></tr>`+
-    days.map(o=>{const df=xr3(o.m-o.s);return`<tr class="${inP(o.d)?'':'xout'}"><td>${o.d} <small style="color:var(--mute)">${xWk(o.d)}</small></td><td class="n">${o.m?fmt(xr3(o.m)):''}</td><td class="n">${o.s?fmt(xr3(o.s)):''}</td><td class="n ${dc(df)}">${Math.abs(df)<XEPS?'':fmt(df)}</td><td class="n ${dc(o.acc)}">${fmt(o.acc)}</td><td>${inP(o.d)?'':out}</td></tr>`}).join('')+'</table></div>';
+  h+=`<h4>${tr('일자별','Por fecha')} <span class="hint" style="letter-spacing:0;text-transform:none;font-family:var(--body)">${tr('(괄호) = 이 달 비교 기간 밖이라 합계에서 제외한 수량 (이전 달·다음 달 입고분)','(paréntesis) = fuera del periodo de este mes, no se suma (entrada del mes anterior o siguiente)')}</span></h4><div class="tw m" style="max-height:30vh"><table><tr><th>${tr('날짜','Fecha')}</th><th class="n">MES</th><th class="n">SAP</th><th class="n">MES−SAP</th><th class="n">${tr('누계 차이','Dif. acumulada')}</th></tr>`+
+    days.map(o=>{const df=xr3(o.m-o.s),act=Math.abs(o.m)>XEPS||Math.abs(o.s)>XEPS;return`<tr class="${act?'':'xout'}"><td>${o.d} <small style="color:var(--mute)">${xWk(o.d)}</small></td><td class="n">${o.m?fmt(xr3(o.m)):''} ${xo(o.mo)}</td><td class="n">${o.s?fmt(xr3(o.s)):''} ${xo(o.so)}</td><td class="n ${dc(df)}">${Math.abs(df)<XEPS?'':fmt(df)}</td><td class="n ${act?dc(o.acc):''}">${act?fmt(o.acc):''}</td></tr>`}).join('')+'</table></div>';
   const mr=r.mr.slice().sort((a,b)=>a.rdate.localeCompare(b.rdate)||(a.id-b.id)),sr=r.sr.slice().sort((a,b)=>a.pdate.localeCompare(b.pdate)||String(a.doc).localeCompare(String(b.doc))||a.item-b.item);
-  h+=`<div class="grid3" style="margin-top:4px"><div><h4>${tr('MES 30810 스캔','Escaneos MES 30810')} <span class="hint">${mr.filter(x=>inP(x.rdate)).length}${tr('건','')}</span></h4><div class="tw m"><table><tr><th>#</th><th>${tr('실사일자','Fecha')}</th><th class="n">${tr('수량','Cant.')}</th><th>${tr('단위','Unid.')}</th><th>${tr('바코드','Cód. barras')}</th><th></th></tr>`+
-    (mr.map((x,i)=>`<tr class="${inP(x.rdate)?'':'xout'}"><td class="mute">${i+1}</td><td>${esc(x.rdate)}</td><td class="n b">${fmt(x.qty)}</td><td>${esc(x.unit||'')}</td><td>${esc(x.barcode||'')}</td><td>${inP(x.rdate)?'':out}</td></tr>`).join('')||`<tr><td class="empty" colspan="6">${tr('스캔 내역 없음','Sin escaneos')}</td></tr>`)+'</table></div></div>'+
-    `<div><h4>${tr('SAP ZMMR0330 전기','Contabilización SAP ZMMR0330')} <span class="hint">${sr.filter(x=>inP(x.pdate)).length}${tr('건','')}</span></h4><div class="tw m"><table><tr><th>#</th><th>${tr('전기일','Contab.')}</th><th class="n">${tr('수량','Cant.')}</th><th>${tr('단위','Unid.')}</th><th>${tr('자재 전표-항목','Documento')}</th><th>${tr('전표 헤더','Cabecera')}</th><th></th></tr>`+
-    (sr.map((x,i)=>`<tr class="${inP(x.pdate)?'':'xout'}"><td class="mute">${i+1}</td><td>${esc(x.pdate)}</td><td class="n b">${fmt(x.qty)}${x._cv||x._q!==Number(x.qty)?` <span class="hint">→ ${fmt(x._q)}</span>`:''}</td><td>${esc(x.unit||'')}</td><td>${esc(x.doc)}-${x.item}${x.mvt&&x.mvt!=='311'?` <span class="tag none">${esc(x.mvt)}</span>`:''}</td><td>${esc(x.htext||'')}</td><td>${inP(x.pdate)?'':out}</td></tr>`).join('')||`<tr><td class="empty" colspan="7">${tr('SAP 이관 내역 없음','Sin traspasos SAP')}</td></tr>`)+'</table></div></div></div>';
+  h+=`<div class="grid3" style="margin-top:4px"><div><h4>${tr('MES 30810 스캔','Escaneos MES 30810')} <span class="hint">${mr.filter(x=>inM(x.rdate)).length}${tr('건','')}</span></h4><div class="tw m"><table><tr><th>#</th><th>${tr('입고일(스캔)','Fecha escaneo')}</th><th class="n">${tr('수량','Cant.')}</th><th>${tr('단위','Unid.')}</th><th>${tr('바코드','Cód. barras')}</th><th></th></tr>`+
+    (mr.map((x,i)=>`<tr class="${inM(x.rdate)?'':'xout'}"><td class="mute">${i+1}</td><td>${esc(x.rdate)}</td><td class="n b">${fmt(x.qty)}</td><td>${esc(x.unit||'')}</td><td>${esc(x.barcode||'')}</td><td>${inM(x.rdate)?'':out(x.rdate,D.mf)}</td></tr>`).join('')||`<tr><td class="empty" colspan="6">${tr('스캔 내역 없음','Sin escaneos')}</td></tr>`)+'</table></div></div>'+
+    `<div><h4>${tr('SAP ZMMR0330 전기','Contabilización SAP ZMMR0330')} <span class="hint">${sr.filter(x=>inS(x.pdate)).length}${tr('건','')}</span></h4><div class="tw m"><table><tr><th>#</th><th>${tr('전기일','Contab.')}</th><th class="n">${tr('수량','Cant.')}</th><th>${tr('단위','Unid.')}</th><th>${tr('자재 전표-항목','Documento')}</th><th>${tr('전표 헤더','Cabecera')}</th><th></th></tr>`+
+    (sr.map((x,i)=>`<tr class="${inS(x.pdate)?'':'xout'}"><td class="mute">${i+1}</td><td>${esc(x.pdate)}</td><td class="n b">${fmt(x.qty)}${x._cv||x._q!==Number(x.qty)?` <span class="hint">→ ${fmt(x._q)}</span>`:''}</td><td>${esc(x.unit||'')}</td><td>${esc(x.doc)}-${x.item}${x.mvt&&x.mvt!=='311'?` <span class="tag none">${esc(x.mvt)}</span>`:''}</td><td>${esc(x.htext||'')}</td><td>${inS(x.pdate)?'':out(x.pdate,D.sf)}</td></tr>`).join('')||`<tr><td class="empty" colspan="7">${tr('SAP 이관 내역 없음','Sin traspasos SAP')}</td></tr>`)+'</table></div></div></div>';
   $('xMB').innerHTML=h;$('xMdl').dataset.code=code;$('xMdl').classList.add('on');$('xMdl').scrollTop=0;
 }
 const xClose=()=>$('xMdl').classList.remove('on');
@@ -2012,7 +2058,7 @@ $('xMX').onclick=xClose;$('xMdl').addEventListener('click',e=>{if(e.target===$('
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('xMdl').classList.contains('on'))xClose()});
 
 /* ----- 복사 · 엑셀 ----- */
-function xExportRows(l){const days=xDaysOf(l),lab={...XLAB(),edge:tr('기간경계','Límite de periodo')};
+function xExportRows(l){const days=xDaysOf(l),lab=XLAB();
   return[[tr('구분','Tipo'),'YURA_CODE',tr('업체품명','Nombre prov.'),tr('자재명 (SAP)','Nombre SAP'),tr('단위','Unid.'),'TOTAL MES','TOTAL SAP','TOTAL MES-SAP',tr('판정','Estado')].concat(days.flatMap(d=>[d+' MES',d+' SAP',d+' MES-SAP']))]
     .concat(l.map(r=>[r.type,r.code,r.name,r.sname,r.unit,r.mes,r.sap,r.diff,lab[r.st]].concat(days.flatMap(d=>{const v=r.d[d];return v?[xr3(v[0]),xr3(v[1]),xr3(v[0]-v[1])]:[0,0,0]}))))}
 $('xCopy').onclick=async()=>{if(!XD)return toast(tr('먼저 조회하세요','Consulte primero'));const t=xExportRows(xView()).map(r=>r.join('\t')).join('\n');
@@ -2026,9 +2072,10 @@ async function xBuildXlsx(L){
   const hb={top:{style:'thin',color:{argb:'FF3A3A3A'}},bottom:{style:'thin',color:{argb:'FF3A3A3A'}},left:{style:'thin',color:{argb:'FF3A3A3A'}},right:{style:'thin',color:{argb:'FF3A3A3A'}}};
   const hcell=(c,v,bg,fg,sz)=>{c.value=v;c.fill=fill(bg);c.font={name:FONT,size:sz||10,bold:true,color:{argb:fg}};c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border=hb};
   const colL=n=>{let s='';while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-1-m)/26}return s};
-  const days=xDaysOf(L),nd=days.length,lab={...XLAB(),edge:tr('기간경계','Límite de periodo')},inP=d=>d>=D.f&&d<=D.t;
+  const days=xDaysOf(L),nd=days.length,lab=XLAB(),inM=d=>d>=D.mf&&d<=D.mt,inS=d=>d>=D.sf&&d<=D.st;
   const nst=s=>L.filter(r=>r.st===s).length,fl=$('xF').value!=='all'?$('xF').selectedOptions[0].textContent:'',q=$('xQ').value.trim();
-  const sub='YURA HARNESS MÉXICO · '+PL+'   |   '+tr(`기간 ${D.f} ~ ${D.t}`,`Periodo ${D.f} ~ ${D.t}`)+'   |   '+tr(`자재 ${L.length} · 일치 ${nst('ok')} · 수량 불일치 ${nst('diff')} · SAP만 ${nst('sap')} · MES만 ${nst('mes')} · 기간경계 ${nst('edge')}`,`Materiales ${L.length} · coincide ${nst('ok')} · distinta ${nst('diff')} · solo SAP ${nst('sap')} · solo MES ${nst('mes')} · límite ${nst('edge')}`)+
+  const pS=tr(`SAP 전기일 ${D.sf} ~ ${D.st}`,`SAP contab. ${D.sf} ~ ${D.st}`),pM=tr(`MES 입고일 ${D.mf} ~ ${D.mt} (${xMesNote(D)})`,`MES entrada ${D.mf} ~ ${D.mt} (${xMesNote(D)})`);
+  const sub='YURA HARNESS MÉXICO · '+PL+'   |   '+pS+'   |   '+pM+'   |   '+tr(`자재 ${L.length} · 일치 ${nst('ok')} · 수량 불일치 ${nst('diff')} · SAP만 ${nst('sap')} · MES만 ${nst('mes')}`,`Materiales ${L.length} · coincide ${nst('ok')} · distinta ${nst('diff')} · solo SAP ${nst('sap')} · solo MES ${nst('mes')}`)+
     (fl||q?'   |   '+[fl,q&&tr('검색 ','Buscar ')+q].filter(Boolean).join(' / '):'')+(D.sUpd?'   |   '+tr('SAP 업로드 ','Carga SAP ')+xStamp(D.sUpd):'');
   const wb=new ExcelJS.Workbook();wb.creator='YURA HARNESS MÉXICO';wb.created=new Date();
   const titleRows=(ws,n,title,s)=>{
@@ -2042,11 +2089,12 @@ async function xBuildXlsx(L){
   B.forEach((h,i)=>{ws.mergeCells(4,i+1,5,i+1);hcell(ws.getCell(4,i+1),h,INK,GOLD)});
   ws.mergeCells(4,cM,4,cD);hcell(ws.getCell(4,cM),'TOTAL',INK,GOLD,11);['MES','SAP','MES-SAP'].forEach((h,i)=>hcell(ws.getCell(5,cM+i),h,'FF2B2B2B',GOLD,9));
   ws.mergeCells(4,cJ,5,cJ);hcell(ws.getCell(4,cJ),tr('판정','Estado'),INK,GOLD);
-  days.forEach((d,i)=>{const c=c0+i*3,w=new Date(d+'T12:00:00').getDay();ws.mergeCells(4,c,4,c+2);hcell(ws.getCell(4,c),d+' ('+xWk(d)+')',i%2?'FF2C5F8A':'FF1F4E79',w===0||w===6?'FFFFD479':WH,10);
+  days.forEach((d,i)=>{const c=c0+i*3,w=new Date(d+'T12:00:00').getDay(),o=!inS(d)?'m':!inM(d)?'s':'';ws.mergeCells(4,c,4,c+2);
+    hcell(ws.getCell(4,c),d+' ('+xWk(d)+')'+(o==='m'?tr(' · MES 기간',' · solo MES'):o==='s'?tr(' · SAP 기간',' · solo SAP'):''),o==='m'?'FF1E6B4F':o==='s'?'FF7A5A14':i%2?'FF2C5F8A':'FF1F4E79',w===0||w===6?'FFFFD479':WH,10);
     ['MES','SAP','MES-SAP'].forEach((h,j)=>hcell(ws.getCell(5,c+j),h,'FF2B2B2B',WH,9))});
   ws.getRow(4).height=22;ws.getRow(5).height=20;
   const R0=6,cLast=colL(nC),cFirst=colL(c0),lM=colL(cM),lS=colL(cS);
-  L.forEach((r,ri)=>{const rn=R0+ri,R=ws.getRow(rn),bg=r.st==='diff'?'FFFDECEC':r.st==='sap'?'FFFFF6E0':r.st==='mes'?'FFEAF4FB':r.st==='edge'?'FFF3EEFA':(ri%2?'FFF8F8F8':WH);
+  L.forEach((r,ri)=>{const rn=R0+ri,R=ws.getRow(rn),bg=r.st==='diff'?'FFFDECEC':r.st==='sap'?'FFFFF6E0':r.st==='mes'?'FFEAF4FB':(ri%2?'FFF8F8F8':WH);
     const dec=xFrac(r.mes)||xFrac(r.sap)||Object.values(r.d).some(v=>xFrac(v[0])||xFrac(v[1])),nf=dec?'#,##0.00':'#,##0';
     const base=(c,bold)=>{c.fill=fill(bg);c.border=bd;c.font={name:FONT,size:10,bold:!!bold,color:{argb:INK}};c.alignment={vertical:'middle'}};
     [r.type,r.code,r.name,r.sname,r.unit].forEach((v,i)=>{const c=R.getCell(i+1);base(c,i===1);c.value=v==null?'':String(v);if(i===0||i===4)c.alignment={horizontal:'center',vertical:'middle'}});
@@ -2058,7 +2106,6 @@ async function xBuildXlsx(L){
     if(r.st==='diff'){j.fill=fill('FFC0392B');j.font={name:FONT,size:10,bold:true,color:{argb:WH}}}
     else if(r.st==='sap'){j.fill=fill('FFE0A526');j.font={name:FONT,size:10,bold:true,color:{argb:WH}}}
     else if(r.st==='mes'){j.fill=fill('FF2E86C1');j.font={name:FONT,size:10,bold:true,color:{argb:WH}}}
-    else if(r.st==='edge'){j.fill=fill('FF7C5CBF');j.font={name:FONT,size:10,bold:true,color:{argb:WH}}}
     else j.font={name:FONT,size:10,bold:true,color:{argb:'FF1E8449'}};
     for(let i=0;i<nd;i++){const v=r.d[days[i]],c=c0+i*3,a=R.getCell(c),b=R.getCell(c+1),d=R.getCell(c+2);
       base(a);base(b);base(d);a.border={...bd,left:{style:'thin',color:{argb:'FFCFCFCF'}}};
@@ -2068,23 +2115,23 @@ async function xBuildXlsx(L){
   [9,17,22,28,7,13,13,13,10].forEach((w,i)=>ws.getColumn(i+1).width=w);for(let i=c0;i<=nC;i++)ws.getColumn(i).width=10.5;
   ws.autoFilter={from:{row:5,column:1},to:{row:5+L.length,column:nC}};
   ws.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9,printTitlesRow:'4:5',margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}};
-  /* ===== 시트2·3: 원본 내역 (시트1에 있는 자재, 조회기간) ===== */
-  const list=(name,color,title,H_,W,rows_,numCols)=>{const w=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:4,showGridLines:false}],properties:{tabColor:{argb:color}}});
-    titleRows(w,H_.length,title,'YURA HARNESS MÉXICO · '+PL+'   |   '+tr(`기간 ${D.f} ~ ${D.t}`,`Periodo ${D.f} ~ ${D.t}`)+'   |   '+tr(`${rows_.length}행 (시트 「MES-SAP」의 자재)`,`${rows_.length} filas (materiales de la hoja «MES-SAP»)`));
+  /* ===== 시트2·3: 원본 내역 (시트1에 있는 자재, 각자의 비교 기간) ===== */
+  const list=(name,color,title,per,H_,W,rows_,numCols)=>{const w=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:4,showGridLines:false}],properties:{tabColor:{argb:color}}});
+    titleRows(w,H_.length,title,'YURA HARNESS MÉXICO · '+PL+'   |   '+per+'   |   '+tr(`${rows_.length}행 (시트 「MES-SAP」의 자재)`,`${rows_.length} filas (materiales de la hoja «MES-SAP»)`));
     H_.forEach((h,i)=>hcell(w.getCell(4,i+1),h,INK,GOLD));w.getRow(4).height=24;
     rows_.forEach((v,ri)=>{const R=w.getRow(5+ri),bg=ri%2?'FFF8F8F8':WH;v.forEach((x,i)=>{const c=R.getCell(i+1);c.fill=fill(bg);c.border=bd;c.font={name:FONT,size:10,color:{argb:INK}};
       if(numCols.has(i)){if(x!=null&&x!==''){c.value=Number(x);c.numFmt=xFrac(Number(x))?'#,##0.00':'#,##0'}c.alignment={horizontal:'right',vertical:'middle'}}else{c.value=x==null?'':String(x);c.alignment={vertical:'middle'}}});R.height=18});
     W.forEach((x,i)=>w.getColumn(i+1).width=x);if(rows_.length)w.autoFilter={from:{row:4,column:1},to:{row:4+rows_.length,column:H_.length}}};
-  const SR=[],MR=[];L.forEach(r=>{r.sr.forEach(x=>{if(inP(x.pdate))SR.push(x)});r.mr.forEach(x=>{if(inP(x.rdate))MR.push(x)})});
+  const SR=[],MR=[];L.forEach(r=>{r.sr.forEach(x=>{if(inS(x.pdate))SR.push(x)});r.mr.forEach(x=>{if(inM(x.rdate))MR.push(x)})});
   SR.sort((a,b)=>a.pdate.localeCompare(b.pdate)||String(a.doc).localeCompare(String(b.doc))||a.item-b.item);MR.sort((a,b)=>a.rdate.localeCompare(b.rdate)||String(a.code).localeCompare(String(b.code))||a.id-b.id);
-  list('SAP ZMMR0330','FF1F4E79',tr(`SAP [ZMMR0330] 현장입고 이관 내역 (${PL})`,`SAP [ZMMR0330] traspasos a piso (${PL})`),
+  list('SAP ZMMR0330','FF1F4E79',tr(`SAP [ZMMR0330] 현장입고 이관 내역 (${PL})`,`SAP [ZMMR0330] traspasos a piso (${PL})`),pS,
     [tr('전기일','Contab.'),tr('자재','Material'),tr('자재명','Nombre'),tr('공급업체 자재 번호','No. proveedor'),tr('수량','Cantidad'),tr('단위','Unid.'),tr('오더 환산 수량','Cant. convertida'),tr('구매단위','Unid. compra'),tr('변환규칙','Regla'),tr('비교 수량','Cant. comparada'),tr('자재 전표','Documento'),tr('항목','Pos.'),tr('연도','Año'),tr('이동 유형','Mov.'),tr('전표 헤더 텍스트','Texto cabecera'),tr('출고 저장위치','Alm. origen'),tr('입고 저장위치','Alm. destino')],
     [12,17,30,22,12,7,14,10,14,12,14,7,7,9,22,12,12],SR.map(x=>[x.pdate,x.code,x.name,x.vcode,x.qty,x.unit,x.cqty,x.cunit,x.conv,x._q,x.doc,x.item,x.yr,x.mvt,x.htext,x.from_sloc,x.sloc]),new Set([4,6,9]));
-  list('MES 30810','FF1E6B4F',tr(`MES [30810] 현장입고 스캔 내역 (${PL})`,`MES [30810] entradas a piso escaneadas (${PL})`),
-    [tr('실사일자','Fecha'),tr('유라코드','Código'),tr('업체품명','Nombre'),tr('단위','Unid.'),tr('실사수량','Cantidad'),tr('바코드','Cód. barras')],[12,17,26,7,12,24],MR.map(x=>[x.rdate,xUp(x.code),x.name,x.unit,x.qty,x.barcode]),new Set([4]));
-  const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');
+  list('MES 30810','FF1E6B4F',tr(`MES [30810] 현장입고 스캔 내역 (${PL})`,`MES [30810] entradas a piso escaneadas (${PL})`),pM,
+    [tr('입고일 (30810 실사일자)','Fecha de entrada (30810)'),tr('유라코드','Código'),tr('업체품명','Nombre'),tr('단위','Unid.'),tr('수량','Cantidad'),tr('바코드','Cód. barras')],[24,17,26,7,12,24],MR.map(x=>[x.rdate,xUp(x.code),x.name,x.unit,x.qty,x.barcode]),new Set([4]));
+  const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a'),mr_=xMonRange(D.sf.slice(0,7)),per=mr_&&mr_[0]===D.sf&&mr_[1]===D.st?D.sf.slice(0,7):D.sf+'_'+D.st;
   a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-  a.download=`${tr('현장입고_MES-SAP_비교','Entrada_MES-SAP')}_${PL}_${D.f}_${D.t}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+  a.download=`${tr('현장입고_MES-SAP_비교','Entrada_MES-SAP')}_${PL}_${per}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 document.getElementById('langBtn').addEventListener('click',()=>{xRender();xRenderDates();if(XCUR&&XVW==='reg')xViewDate(XCUR);if($('xMdl').classList.contains('on'))xDetail($('xMdl').dataset.code)});
 
 /* ---------- init ---------- */
