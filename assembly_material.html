@@ -111,7 +111,7 @@ td.empty{text-align:center;color:var(--mute);padding:24px}
 td.nm{max-width:270px;overflow:hidden;text-overflow:ellipsis}td.vp{max-width:150px;overflow:hidden;text-overflow:ellipsis}#rTbl td.nm{max-width:220px}#rTbl td.vp{max-width:130px}#rTbl td.by{max-width:180px;overflow:hidden;text-overflow:ellipsis}td.gp{font-size:12.5px;line-height:1.5;color:#e6dcc0;padding-top:6px;padding-bottom:6px}td.gp div{white-space:nowrap}td.gp.car{color:var(--ac2);font-weight:700}
 table.gtbl td{padding:5px 10px}table.gtbl input{height:32px;width:100%;min-width:120px}table.gtbl tr.dirty td{background:rgba(201,168,76,.08)}table.gtbl tr.miss td:first-child b{color:var(--amb)}
 tr.click{cursor:default}td.lnk{cursor:pointer;text-decoration:underline dotted var(--dim);text-underline-offset:3px}td.lnk:hover{color:var(--ac2)}
-tr.short td{background:var(--redbg)}tr.care td{background:var(--ambbg)}tr.ex td{color:var(--dim);text-decoration:line-through}
+tr.short td{background:var(--redbg)}tr.care td{background:var(--ambbg)}tr.ex td{color:var(--dim);text-decoration:line-through}tr.old td{color:var(--dim)}
 tr.mutedr td{color:var(--dim)}
 .neg{color:var(--red);font-weight:700}
 .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;border:1px solid transparent;letter-spacing:.03em}
@@ -386,7 +386,7 @@ table.cfg input{width:17px;height:17px}
     <div class="kpi a" data-f="moved"><span data-t="k_last">최근 처리</span><b id="kLast" class="s">-</b></div>
   </div>
   <div class="tw"><table id="sTbl"></table></div>
-  <p class="hint" data-t="stk_formula">재고는 아이템(MAIN·FLOOR·FRDR_DRI… = 차종·품명 마스터의 품명)별로 관리됩니다. 「아이템」을 고르면 그 아이템의 재고만, 전체(합계)를 고르면 아이템 합계와 아이템별 내역이 표시됩니다. 현재고 = 기초재고(실사) + 입고 − SUB 차감 − 조립 차감 ± 조정 · 현재고 숫자를 누르면 재고조정, 자재코드를 누르면 품목 입출 이력이 열립니다. 나머지 칸은 드래그해서 복사할 수 있습니다. MM·M 자재 중 롤당 길이가 설정된 품목(단위 ROLL)은 모든 수량을 롤 개수로 표시·입력합니다 (BOM 마스터 → 롤 환산계수).</p>
+  <p class="hint" data-t="stk_formula">재고는 아이템(MAIN·FLOOR·FRDR_DRI… = 차종·품명 마스터의 품명)별로 관리됩니다. 「아이템」을 고르면 그 아이템의 재고만, 전체(합계)를 고르면 아이템 합계와 아이템별 내역이 표시됩니다. 기초재고는 가장 최근 실사수량이고, 입고·차감·조정 열은 그 실사 이후에 등록한 것만 보여줍니다(실사 이전 내역은 자재코드를 눌러 품목 이력에서 확인). 현재고 = 기초재고(최근 실사) + 입고 − SUB 차감 − 조립 차감 ± 조정 · 현재고 숫자를 누르면 재고조정, 자재코드를 누르면 품목 입출 이력이 열립니다. 나머지 칸은 드래그해서 복사할 수 있습니다. MM·M 자재 중 롤당 길이가 설정된 품목(단위 ROLL)은 모든 수량을 롤 개수로 표시·입력합니다 (BOM 마스터 → 롤 환산계수).</p>
 </section>
 
 <!-- ===== 기초재고 ===== -->
@@ -401,7 +401,7 @@ table.cfg input{width:17px;height:17px}
         <label class="f" style="flex:1;min-width:140px"><span data-t="memo">메모</span><input id="iMemo"></label>
       </div>
       <div class="row" style="margin:0 0 10px">
-        <label class="chkl"><input type="checkbox" id="iZero"><span data-t="init_zero">붙여넣은 아이템에서 목록에 없는 자재는 0으로 (월말 실사 전체 반영)</span></label>
+        <label class="chkl"><input type="checkbox" id="iZero" checked><span data-t="init_zero">붙여넣은 아이템에서 목록에 없는 자재는 0으로 (실사 전체 반영 — 실사 이전 입고·차감 잔량 정리 · 같은 기준일자에 이미 등록한 자재는 유지)</span></label>
         <label class="chkl"><input type="checkbox" id="iCreate"><span data-t="create_new">목록에 없는 코드는 신규 품목으로 추가</span></label>
       </div>
       <textarea id="iPaste"></textarea><div class="prev" id="iInfo"></div>
@@ -656,12 +656,12 @@ sel_all:'Seleccionar todo',del_sel:'Eliminar seleccionados',log_hint:'Historial 
 p_search:'Código/nombre/proveedor',p_search2:'Código/nombre/nota',p_search3:'LOT / No. parte',p_search_p:'Buscar parte/producto',p_search_c:'Buscar componente',p_adj_memo:'Ej.: medición en piso'};
 let LANG='ko';try{LANG=localStorage.getItem('binv_lang')||'ko'}catch(e){}
 const KO={};
-Object.assign(ES,{mv_h:'Traspaso entre ítems',mv_hint:'Mueve el mismo material de un ítem a otro (ej. 콜게이트 → MAIN). Baja el stock del ítem origen y sube el del destino; el total del material no cambia.',mv_from:'Ítem origen',mv_to:'Ítem destino',mv_qty:'Cantidad',mv_all:'Todo',mv_save:'Traspasar',mvb_h:'Traspaso masivo (pegar)',mvb_hint:'Pegue 4 columnas: código · ítem origen · ítem destino · cantidad (sin encabezado OK).',p_mv_memo:'Ej.: traslado de línea',p_mvb:'A0119-201B0\t콜게이트\tMAIN\t5',kind_MOVE:'Traspaso',in_alloc:'Resto (tras solicitudes)',al_req:'A común (콜게이트)',al_bom:'Por proporción BOM a cada ítem (exclusivos a su ítem)',cfg_procs:'Procesos solicitantes a registrar (24110, coma)',cfg_shared:'Ítem común (faltantes · resto de entradas)',item:'Ítem',in_item:'Ítem de entrada (por defecto)',init_zero:'Materiales no listados del ítem pegado → 0 (inventario mensual completo)',cfg_extra:'Ítems extra (áreas de conteo, coma)',p_cfg_extra:'콜게이트',
+Object.assign(ES,{mv_h:'Traspaso entre ítems',mv_hint:'Mueve el mismo material de un ítem a otro (ej. 콜게이트 → MAIN). Baja el stock del ítem origen y sube el del destino; el total del material no cambia.',mv_from:'Ítem origen',mv_to:'Ítem destino',mv_qty:'Cantidad',mv_all:'Todo',mv_save:'Traspasar',mvb_h:'Traspaso masivo (pegar)',mvb_hint:'Pegue 4 columnas: código · ítem origen · ítem destino · cantidad (sin encabezado OK).',p_mv_memo:'Ej.: traslado de línea',p_mvb:'A0119-201B0\t콜게이트\tMAIN\t5',kind_MOVE:'Traspaso',in_alloc:'Resto (tras solicitudes)',al_req:'A común (콜게이트)',al_bom:'Por proporción BOM a cada ítem (exclusivos a su ítem)',cfg_procs:'Procesos solicitantes a registrar (24110, coma)',cfg_shared:'Ítem común (faltantes · resto de entradas)',item:'Ítem',in_item:'Ítem de entrada (por defecto)',init_zero:'Materiales no listados del ítem pegado → 0 (conteo completo: limpia saldos anteriores al conteo · se conservan los ya registrados con la misma fecha)',cfg_extra:'Ítems extra (áreas de conteo, coma)',p_cfg_extra:'콜게이트',
   ph_auto:'Leer de encabezado / columna',ph_all:'Todos (total)',ph_pick:'— Elija ítem —',ph_allit:'Todos los ítems',
   init_h:'Pegar stock inicial (conteo) — por ítem',init_hint:'Pegue con encabezado como la hoja «종합» del conteo mensual (componente · … · MAIN · FLOOR · M_ABAG · F_ABAG · DR_DRI · DR_ASS · DR_LH · DR_RH · 콜게이트 …): las columnas de ítem se reconocen solas y se registra por material × ítem. Sin encabezado pegue «código · cantidad» y elija el ítem (o «código · ítem · cantidad»). La cantidad pasa a ser el stock de ese material·ítem (sobrescribe). ROLL en rollos; las celdas vacías se omiten (0 registra 0).',
   tpl:'Plantilla (Excel · columnas por ítem)',adjb_hint:'Mismo formato que el stock inicial: con columnas de ítem en el encabezado se lee material × ítem; si no, «código · cantidad» (elija ítem) o «código · ítem · cantidad».',
   adj_hint:'Elija código e ítem e ingrese la cantidad física; se guarda la diferencia para que el stock de ese ítem quede en esa cantidad. Con «Sumar / restar» se suma o resta.',
-  stk_formula:'El stock se maneja por ítem (MAIN·FLOOR·FRDR_DRI… = producto del maestro modelo/producto). Elija un ítem para ver solo su stock; «Todos» muestra el total y el detalle por ítem. Stock = inicial + entradas − consumo SUB − consumo ensamble ± ajustes · toque el número para ajustar y el código para ver el historial.',
+  stk_formula:'El stock se maneja por ítem (MAIN·FLOOR·FRDR_DRI… = producto del maestro modelo/producto). Elija un ítem para ver solo su stock; «Todos» muestra el total y el detalle por ítem. «Inicial» es el último conteo físico; entradas, consumos y ajustes muestran solo lo registrado después de ese conteo (lo anterior queda en el historial del material). Stock = inicial (último conteo) + entradas − consumo SUB − consumo ensamble ± ajustes · toque el número para ajustar y el código para ver el historial.',
   pl_formula:'La necesidad se calcula por ítem (producto del No. parte: MAIN·FLOOR…) × material. Necesidad = Σ(plan × consumo/u) · A solicitar = necesidad − stock del ítem − ya solicitado (mín. 0) · «Stock total» = suma de todos los ítems (referencia para traspasos).'});
 Object.assign(ES,{grp_h:'Modelo / producto (prefijo de No. parte)',grp_add:'+ Agregar prefijo',grp_save:'Guardar modelo/producto',p_grp_new:'91500-FC',
   grp_hint:'Ingrese modelo y producto por prefijo del No. de parte terminado (ej.: 91500-FC, 91100-GG) y guarde. En Inventario se muestran junto a check el modelo y producto donde se usa cada material. Es el mismo maestro que la consulta de circuitos de maquinado; se actualiza en ambos.'});
@@ -926,9 +926,11 @@ function renderDates(k){const el=$(DATE_EL[k]);if(!el)return;const list=DATES[k]
 
 /* ================= 로딩 ================= */
 async function loadSettings(){const r=await sel('binv_setting?select=key,value');SET={};r.forEach(x=>SET[x.key]=x.value);$('sThr').value=SET.threshold||'';renderCfg()}
-async function loadItems(){const [its,ist]=await Promise.all([sel('binv_stock_v?select=*&order=code'),sel('binv_stock_item_v?select=code,item,stock,q_init,q_in,q_sub,q_assy,q_adj,q_move,last_at&order=code,item')]);
+let CNT_DATE='';   // 가장 최근 실사(기초재고) 기준일 — 재고현황의 입고·차감·조정 열은 그 실사 이후분만
+async function loadItems(){const [its,ist]=await Promise.all([sel('binv_stock_v?select=*&order=code'),sel('binv_stock_item_v?select=code,item,stock,q_init,q_in,q_sub,q_assy,q_adj,q_move,last_at,init_date&order=code,item').catch(()=>sel('binv_stock_item_v?select=code,item,stock,q_init,q_in,q_sub,q_assy,q_adj,q_move,last_at&order=code,item'))]);
   ITEMS=its;RL={};ITEMS.forEach(it=>{if(Number(it.roll_len)>0)RL[it.code]=Number(it.roll_len)});
   ISTK={};(ist||[]).forEach(r=>{['stock','q_init','q_in','q_sub','q_assy','q_adj','q_move'].forEach(k=>r[k]=toR(r.code,Number(r[k])||0));(ISTK[r.code]=ISTK[r.code]||{})[r.item]=r});
+  CNT_DATE=(ist||[]).reduce((m,r)=>r.init_date&&r.init_date>m?r.init_date:m,'');
   ITEMS.forEach(it=>{['stock','q_init','q_in','q_sub','q_assy','q_adj'].forEach(k=>it[k]=toR(it.code,Number(it[k])||0));it.unit_raw=it.unit;if(rl(it.code))it.unit=RU;applyGrp(it)});Object.keys(PRODBOM).forEach(k=>delete PRODBOM[k]);
   buildIndex();buildItems();renderStock();renderAdjBox();renderMoveBox();renderBomKpi();renderRl()}
 async function loadProducts(){PRODS=await rpc('binv_bom_products',{});buildProdIdx();renderProdSel();renderPlanProdSel();renderBomKpi();renderProds();await loadGroups()}
@@ -1026,7 +1028,8 @@ function renderStock(){
   tbl('sTbl',stkCols(),rows,{sortable:1,rerender:renderStock,rowCls:r=>'click'+(r.stock<0?' short':isCare(r.stock)?' care':''),rowAttr:r=>`data-k="${esc(r.code)}"`,onRow:openItem,onAdj:c=>goAdj(c,SITEM())});
   const p=SPROD?PRODS.find(x=>x.top_code+'|'+x.rev===SPROD):null;
   $('sInfo').textContent=tr(`표시 ${rows.length.toLocaleString()} / 전체 ${ITEMS.length.toLocaleString()} 품목`,`Mostrando ${rows.length.toLocaleString()} de ${ITEMS.length.toLocaleString()} materiales`)+(SITEM()?` · ${tr('아이템','Ítem')} ${SITEM()}`:` · ${tr('아이템','Ítems')} ${AITEMS.length}`)+
-    (p?` · ${tr('완제품','Producto')} ${p.top_code}-${p.rev} (${p.name||''})`:'')+` · ${tr('차감 공정','Descuento')}: SUB→${SET.map_SUB||'-'}, ${tr('조립','Ens.')}→${SET.map_ASSY||'-'}`+(SET.bom_updated_at?` · BOM ${SET.bom_updated_at}`:'');
+    (p?` · ${tr('완제품','Producto')} ${p.top_code}-${p.rev} (${p.name||''})`:'')+` · ${tr('차감 공정','Descuento')}: SUB→${SET.map_SUB||'-'}, ${tr('조립','Ens.')}→${SET.map_ASSY||'-'}`+(SET.bom_updated_at?` · BOM ${SET.bom_updated_at}`:'')+
+    (CNT_DATE?` · ${tr('실사 기준일','Conteo base')} ${CNT_DATE} — ${tr('입고·차감·조정은 실사 이후분만 표시','entradas/consumos/ajustes solo posteriores al conteo')}`:'');
 }
 function renderProdSel(){
   const opts=`<option value="">${tr('전체 자재','Todos los materiales')}</option>`+PRODS.map(p=>`<option value="${esc(p.top_code+'|'+p.rev)}">${esc(p.top_code+'-'+p.rev)} · ${esc(p.name||'')}</option>`).join('');
@@ -1132,7 +1135,7 @@ async function openItem(code){
     <div>${tr('SUB 차감','Consumo SUB')}<b>${fmt(-it.q_sub)}</b></div><div>${tr('조립 차감','Consumo ens.')}<b>${fmt(-it.q_assy)}</b></div>
     <div>${tr('조정','Ajuste')}<b>${fmt(it.q_adj)}</b></div><div>${tr('현재고 (아이템 합계)','Stock (total ítems)')}<b class="${it.stock<0?'neg':''}">${fmt(it.stock)}</b></div></div>
     <h4 style="margin:10px 0 4px">${tr('아이템별 재고','Stock por ítem')}</h4><div class="tw m"><table id="mItems"></table></div>
-    <div class="row hd"><h4 style="margin:4px 0">${tr('입출 이력','Movimientos')} <span class="hint">(${tr('최근 500건','últimos 500')})</span></h4><button class="btn sec sm" id="mAdj">${tr('재고조정','Ajustar')}</button></div>
+    <div class="row hd"><h4 style="margin:4px 0">${tr('입출 이력','Movimientos')} <span class="hint">(${tr('최근 500건','últimos 500')})</span></h4><span><button class="btn sec sm" id="mOld" hidden></button> <button class="btn sec sm" id="mAdj">${tr('재고조정','Ajustar')}</button></span></div>
     <div class="tw m"><table id="mHist"><tr><td class="empty">…</td></tr></table></div>`;
   $('mClose2').textContent=tr('닫기','Cerrar');$('mdl').classList.add('on');
   const irows=Object.values(ISTK[code]||{}).filter(r=>r.stock||r.q_init||r.q_in||r.q_sub||r.q_assy||r.q_adj||r.q_move).sort((a,b)=>itemCmp(a.item,b.item));
@@ -1144,11 +1147,17 @@ async function openItem(code){
   $('mItems').querySelectorAll('button[data-mv]').forEach(b=>b.onclick=e=>{e.stopPropagation();closeModal();goMove(code,b.dataset.mv)});
   try{
     const rows=ledR(await sel(`binv_ledger?select=id,batch_id,kind,work_date,item,qty,input_qty,mode,stock_after,memo,cancelled,created_at,src_name,src_vendor,binv_batch(worker)&code=eq.${enc(code)}&order=id.desc&limit=500`),code);
-    tbl('mHist',[{h:['일자','Fecha'],k:'work_date'},{h:['구분','Tipo'],v:r=>kindL(r.kind),html:r=>kindTag(r.kind)},{h:['아이템','Ítem'],k:'item',cls:'b'},
+    /* 아이템별 최근 실사(기초재고) 이전 이력은 기본 숨김 */
+    const base={};rows.forEach(r=>{if(r.kind==='INIT'&&!r.cancelled&&!(base[r.item]>r.id))base[r.item]=r.id});
+    const isOld=r=>!!base[r.item]&&r.id<base[r.item],nOld=rows.filter(isOld).length;let showOld=false;
+    const draw=()=>{
+      tbl('mHist',[{h:['일자','Fecha'],k:'work_date'},{h:['구분','Tipo'],v:r=>kindL(r.kind),html:r=>kindTag(r.kind)},{h:['아이템','Ítem'],k:'item',cls:'b'},
       {h:['변동','Movimiento'],k:'qty',t:'n',neg:1,cls:'b'},{h:['반영 후 재고','Stock después'],k:'stock_after',t:'n',neg:1},
       {h:['입력값','Valor ingresado'],v:r=>r.mode==='set'||r.mode==='zero'?r.input_qty:'',t:'n'},{h:['메모','Nota'],v:r=>r.memo||[r.src_name,r.src_vendor].filter(Boolean).join(' / '),cls:'mute'},
       {h:['작업자','Operador'],v:r=>r.binv_batch?r.binv_batch.worker:''},{h:['배치','Lote'],v:r=>'#'+r.batch_id},{h:['등록시각','Registrado'],v:r=>dt(r.created_at),cls:'mute'},
-      {h:['상태','Estado'],html:r=>r.cancelled?`<span class="tag short">${tr('취소','Cancelado')}</span>`:''}],rows,{rowCls:r=>r.cancelled?'ex':''});
+      {h:['상태','Estado'],html:r=>r.cancelled?`<span class="tag short">${tr('취소','Cancelado')}</span>`:''}],showOld?rows:rows.filter(r=>!isOld(r)),{rowCls:r=>r.cancelled?'ex':isOld(r)?'old':''});
+      const b=$('mOld');if(b){b.hidden=!nOld;b.textContent=showOld?tr('실사 이전 이력 숨기기','Ocultar anteriores al conteo'):tr(`실사 이전 이력 ${nOld}건 보기`,`Ver ${nOld} anteriores al conteo`)}};
+    draw();if($('mOld'))$('mOld').onclick=()=>{showOld=!showOld;draw()};
   }catch(e){$('mHist').innerHTML=`<tr><td class="empty">${esc(errMsg(e))}</td></tr>`}
 }
 function closeModal(){$('mdl').classList.remove('on')}
@@ -1229,8 +1238,10 @@ async function initSave(){
   const P=IP;if(!P)return;const cr=$('iCreate').checked;
   const lines=P.rows.filter(r=>r.item&&(r.it||cr)).map(r=>({code:r.code,item:r.item,qty:r.qty,mode:'set',create:!r.it&&cr,name:r.name||''}));
   if(!lines.length)return;const zero=$('iZero').checked?P.items.slice():null;
-  if(!confirm(tr(`${$('iDate').value} 기준 ${lines.length}건(자재×아이템 · 아이템 ${P.items.join(', ')})의 현재고를 입력값으로 저장합니다.`+(zero?` 이 아이템들에서 목록에 없는 자재의 재고는 0으로 처리됩니다.`:'')+' 진행할까요?',
-    `¿Guardar ${lines.length} filas (material × ítem: ${P.items.join(', ')}) con fecha ${$('iDate').value}?`+(zero?' Los materiales no listados de esos ítems quedan en 0.':''))))return;
+  const zc=zero?(()=>{const d=$('iDate').value,ks=new Set(lines.map(l=>l.code+'|'+l.item));let n=0;
+    Object.keys(ISTK).forEach(c=>zero.forEach(i=>{const r=ISTK[c][i];if(r&&!ks.has(c+'|'+i)&&r.init_date!==d&&(r.stock||r.q_init||r.q_in||r.q_sub||r.q_assy||r.q_adj||r.q_move))n++}));return n})():0;
+  if(!confirm(tr(`${$('iDate').value} 기준 ${lines.length}건(자재×아이템 · 아이템 ${P.items.join(', ')})의 현재고를 입력값으로 저장합니다.`+(zero?` 이 아이템들에서 목록에 없는 자재 ${zc.toLocaleString()}건의 재고는 0으로 처리됩니다(같은 기준일자에 이미 등록한 자재는 유지).`:'')+' 진행할까요?',
+    `¿Guardar ${lines.length} filas (material × ítem: ${P.items.join(', ')}) con fecha ${$('iDate').value}?`+(zero?` ${zc.toLocaleString()} materiales no listados de esos ítems quedan en 0 (se conservan los ya registrados con la misma fecha).`:''))))return;
   const r=await postStock('INIT',$('iDate').value,lines,$('iMemo').value.trim(),cr,zero);
   if(r){await saveAlias();clearPaste('iPaste');IP=null;initRender();histLoad('INIT')}
 }
