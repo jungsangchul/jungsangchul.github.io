@@ -647,7 +647,7 @@ function judgeLocal(r){
   if(w.prof>0&&prof==null)ok=false;
   return{total,passed:ok,prof};
 }
-// ════ ⑦ 평가기준 탭: 현재 설정(배점·과락·숙련도·등급·실습항목)을 읽기 전용으로 표시 — ⑧ 관리자에서 변경하면 즉시 반영 ════
+// ════ ⑦ 평가기준 탭: 현재 설정(배점·과락·숙련도·등급·실습항목)을 읽기 전용으로 표시 — ⑨ 관리자에서 변경하면 즉시 반영 ════
 function renderCriteria(){
   const el=document.getElementById('criteriaRoot');if(!el)return;
   try{if(typeof SPEED!=='undefined'&&!SPEED.loaded&&!renderCriteria._spWait){renderCriteria._spWait=true;SPEED.load().then(()=>{renderCriteria._spWait=false;try{renderCriteria();}catch(e){}});}}catch(e){}
@@ -666,7 +666,7 @@ function renderCriteria(){
   el.innerHTML=`
   <div class="info-box" style="display:flex;gap:.8rem;flex-wrap:wrap;align-items:center">
     <span>📌 ${T('현재 평가구분','Evaluación actual')}: <b style="color:var(--text)">${_perfEsc(roundName(activeRound))}</b></span> ${badge(ct)}
-    <span style="margin-left:auto">${T('기준 변경은 ⑧ 관리자 모드에서 — 변경 즉시 이 화면·채점·판정에 반영','Los cambios se hacen en ⑧ Admin y se reflejan de inmediato')}</span>
+    <span style="margin-left:auto">${T('기준 변경은 ⑨ 관리자 모드에서 — 변경 즉시 이 화면·채점·판정에 반영','Los cambios se hacen en ⑨ Admin y se reflejan de inmediato')}</span>
   </div>
   <div class="card"><div class="card-title">🧭 ${T('평가 체계','Sistema de evaluación')}</div>
     <div class="crit-grid">
@@ -4608,7 +4608,8 @@ document.addEventListener('DOMContentLoaded', renderExamQr);
     <button class="tab-btn" onclick="switchTab('stats',this)"><span data-kr="⑤ 통계 분석" data-es="⑤ Estadísticas">⑤ 통계 분석</span></button>
     <button class="tab-btn" onclick="switchTab('skills',this)"><span data-kr="⑥ 숙련도·다기능" data-es="⑥ Habilidades">⑥ 숙련도·다기능</span></button>
     <button class="tab-btn" onclick="switchTab('criteria',this)"><span data-kr="⑦ 평가기준" data-es="⑦ Criterios">⑦ 평가기준</span></button>
-    <button class="tab-btn" id="tabAdminBtn" onclick="switchTab('admin',this)" style="border-color:rgba(201,168,76,.5);display:none"><span data-kr="⑧ 관리자" data-es="⑧ Admin">⑧ 관리자</span></button>
+    <button class="tab-btn" onclick="switchTab('train',this)"><span data-kr="⑧ 교육·Skill Matrix" data-es="⑧ Capacitación">⑧ 교육·Skill Matrix</span></button>
+    <button class="tab-btn" id="tabAdminBtn" onclick="switchTab('admin',this)" style="border-color:rgba(201,168,76,.5);display:none"><span data-kr="⑨ 관리자" data-es="⑨ Admin">⑨ 관리자</span></button>
   </nav>
   <div style="display:flex;align-items:center;gap:0.5rem;flex-shrink:0;padding-left:0.5rem">
     <button type="button" onclick="syncImagesToSupabase()" style="padding:5px 11px;background:#c0392b;color:#fff;border:none;border-radius:5px;cursor:pointer;font-family:inherit;font-size:0.75rem;font-weight:700;white-space:nowrap" title="로컬 이미지를 Supabase에 재업로드">🖼️ 이미지 복구</button>
@@ -4714,6 +4715,17 @@ document.addEventListener('DOMContentLoaded', renderExamQr);
         <li><strong>숙련도 등급 결과:</strong> 응시 공정명이 별도 표시되며, 합격 공정만 등급 부여</li>
         <li><strong>다기능 현황:</strong> 2개 이상 공정 합격자 자동 집계 → 다기능 등급 표시</li>
         <li>📊 엑셀 저장: 숙련도등급·다기능현황 시트로 내보내기</li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin:0">
+      <div class="card-title blue">⑧ 교육·Skill Matrix <span style="font-size:0.75rem;font-weight:400;color:var(--text2)">(Capacitación)</span></div>
+      <ul class="manual-list">
+        <li><strong>🧩 Skill Matrix:</strong> 작업자×공정 수준표 — 현재 수준은 자격인증 결과가 자동 반영, 칸을 눌러 목표 등급·목표일 지정, 공정별 필요인원 대비 보유인원 확인</li>
+        <li><strong>📅 교육계획·실적:</strong> 연간 교육계획 수립 → 월 칸을 눌러 실시 등록(참석자 선택) → 계획 대비 실시율 자동 집계</li>
+        <li><strong>🪜 단계별 평가·사후관리 기준:</strong> 신입·기존 작업자의 교육 단계별 평가·승급 기준과 미달 시 조치 기준 (관리자 수정, 개정번호 기록)</li>
+        <li><strong>🔁 사후관리:</strong> 불합격·등급 하락·평가 기한 초과·목표 미달 인원 자동 추출 → 조치 등록 → 완료까지 추적</li>
+        <li>이름을 누르면 개인별 육성 카드(평가·교육·사후관리 이력) — 각 화면 엑셀·인쇄(결재란 포함) 지원</li>
       </ul>
     </div>
 
@@ -5966,7 +5978,115 @@ document.addEventListener('DOMContentLoaded', renderExamQr);
   </div>
 </div>
 
-<!-- ===== PAGE 7: 평가기준 (읽기 전용 — ⑧ 관리자에서 변경) ===== -->
+<!-- ===== PAGE 8: 교육·Skill Matrix — 교육계획 · Skill Matrix · 단계별 평가/사후관리 기준 (2026-12-07) ===== -->
+<style>
+#page-train .tr-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.6rem;margin-bottom:1rem}
+#page-train .tr-kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.7rem .85rem;min-width:0}
+#page-train .tr-kpi .k{font-size:.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page-train .tr-kpi .v{font-size:1.4rem;font-weight:800;margin-top:.1rem;line-height:1.2}
+#page-train .tr-kpi .s{font-size:.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page-train .tr-bar{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.8rem}
+#page-train .tr-bar input[type=text],#page-train .tr-bar select,#trModal .tr-bar input[type=text],#trModal .tr-bar select{width:auto;font-size:.8rem;padding:.32rem .6rem}
+#page-train .tr-bar label,#trModal .tr-bar label{font-family:inherit;letter-spacing:0;text-transform:none;font-size:.78rem;color:var(--text2);display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;white-space:nowrap;margin:0}
+#page-train .tr-bar label input,#trModal .tr-bar label input{width:auto}
+#trModal .tr-bar{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+#page-train .tr-legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.75rem;color:var(--text2);margin-bottom:.7rem;align-items:center}
+/* Skill Matrix */
+.smx-wrap{max-height:72vh;overflow-y:auto;overflow-x:hidden;border:1px solid var(--border);border-radius:8px}
+.smx{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.smx th,.smx td{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:0;text-align:center;font-size:.75rem;overflow:hidden}
+.smx thead th{position:sticky;top:0;z-index:4;background:#1b1b1b;color:var(--sky);font-weight:700;vertical-align:bottom;height:132px}
+.smx thead th.fx{vertical-align:middle;font-size:.75rem}
+.smx .vh{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;max-height:124px;overflow:hidden;text-overflow:ellipsis;margin:0 auto;padding:.3rem 0;font-size:.75rem;line-height:1.15;text-align:left}
+.smx .vh small{color:var(--text2);font-weight:400}
+.smx tbody td{height:30px;cursor:pointer}
+.smx tbody td:hover{background:rgba(255,255,255,.05)}
+.smx td.no{color:var(--text2);cursor:default;font-size:.7rem}
+.smx td.who{text-align:left;padding:.15rem .45rem}
+.smx td.who .nm{font-weight:700;font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smx td.who .sb{font-size:.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smx td.main{background:rgba(201,168,76,.11);box-shadow:inset 0 0 0 1px rgba(201,168,76,.4)}
+.smx tr.sum td{background:#161616;font-weight:700;height:26px;cursor:pointer}
+.smx tr.sum td.lb{text-align:right;padding-right:.5rem;color:var(--text2);font-size:.75rem;cursor:default}
+.smx .lv{display:inline-block;min-width:22px;padding:0 2px;border-radius:4px;border:1px solid transparent;font-weight:800;font-size:.75rem;line-height:1.35}
+.smx .lv.fail{color:var(--red);border-color:rgba(224,82,82,.5);background:rgba(224,82,82,.12)}
+.smx .lv.ing{color:var(--orange);border-color:rgba(232,122,42,.45);background:rgba(232,122,42,.1);font-weight:400}
+.smx .lv.none{color:var(--orange);border:1px dashed rgba(232,122,42,.55)}
+.smx .tg{display:block;font-size:.75rem;line-height:1.1;color:var(--text2);border-top:1px dashed #555;margin:1px 3px 0}
+.smx .tg.on{color:var(--teal);border-top-color:var(--teal)}
+.smx .tg.late{color:var(--red);border-top-color:var(--red)}
+.smx td.cnt{font-weight:800;cursor:default}
+.tr-neg{color:var(--red)}.tr-pos{color:var(--green)}
+/* 연간 교육계획 */
+.tpl{width:100%;border-collapse:collapse;table-layout:fixed}
+.tpl th,.tpl td{border:1px solid var(--border);padding:.35rem .3rem;text-align:center;font-size:.76rem}
+.tpl thead th{background:var(--surface2);color:var(--sky);font-size:.75rem}
+.tpl td.ti{text-align:left;padding:.4rem .6rem;cursor:pointer}
+.tpl td.ti:hover{background:rgba(255,255,255,.04)}
+.tpl td.ti b{font-size:.8rem}
+.tpl td.ti .meta{font-size:.75rem;color:var(--text2);margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl td.mc{cursor:pointer;font-size:.95rem;padding:.2rem 0}
+.tpl td.mc:hover{background:rgba(255,255,255,.06)}
+.tpl td.cur{background:rgba(201,168,76,.07)}
+.tr-cat{display:inline-block;border-radius:999px;padding:.05rem .5rem;font-size:.75rem;font-weight:700;border:1px solid;white-space:nowrap}
+.tr-st{display:inline-block;border-radius:5px;padding:.05rem .45rem;font-size:.75rem;font-weight:700;border:1px solid;white-space:nowrap}
+.tr-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+.tr-tbl th,.tr-tbl td{border-bottom:1px solid var(--border);padding:.45rem .5rem;font-size:.78rem;text-align:left;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.tr-tbl th{background:var(--surface2);color:var(--sky);font-size:.75rem;white-space:nowrap}
+.tr-tbl td.c,.tr-tbl th.c{text-align:center}
+.tr-tbl td.wrap{white-space:normal;word-break:break-word}
+.tr-tbl .btn{padding:.18rem .5rem;font-size:.75rem}
+.tr-scroll{max-height:60vh;overflow-y:auto;overflow-x:hidden}
+/* 단계 기준 */
+.stg-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.stg{display:flex;gap:.7rem;padding:.75rem 0;border-bottom:1px dashed var(--border)}
+.stg:last-child{border-bottom:none}
+.stg .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#111;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.stg .b{min-width:0;flex:1}
+.stg .t{font-weight:700;font-size:.9rem}
+.stg .w{display:inline-block;margin-left:.4rem;font-size:.75rem;color:var(--gold);border:1px solid rgba(201,168,76,.45);border-radius:999px;padding:.02rem .5rem;font-weight:600}
+.stg dl{display:grid;grid-template-columns:86px 1fr;gap:.2rem .6rem;margin-top:.4rem;font-size:.78rem}
+.stg dt{color:var(--text2)}.stg dd{color:var(--text);margin:0}
+.stg dd.act{color:var(--orange)}
+.tr-flow{display:flex;align-items:stretch;gap:.35rem;flex-wrap:wrap;margin-bottom:1rem}
+.tr-flow div{flex:1;min-width:120px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.55rem .6rem;font-size:.76rem;text-align:center}
+.tr-flow div b{display:block;font-size:.8rem;color:var(--sky);margin-bottom:.15rem}
+.tr-flow i{align-self:center;color:var(--text2);font-style:normal}
+/* 모달 */
+#trModal .modal{max-width:720px}
+#trModal .fg{display:grid;grid-template-columns:1fr 1fr;gap:.6rem .8rem;margin-bottom:.8rem}
+#trModal .fg .full{grid-column:1/-1}
+#trModal label.l{display:block;font-family:inherit;letter-spacing:0;text-transform:none;font-size:.76rem;color:var(--text2);margin-bottom:.2rem}
+#trModal .mbtns{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap}
+#trModal .months{display:grid;grid-template-columns:repeat(12,1fr);gap:.25rem}
+#trModal .months label{font-family:inherit;letter-spacing:0;text-transform:none;color:var(--text);margin:0;border:1px solid var(--border);border-radius:6px;padding:.3rem 0;text-align:center;font-size:.78rem;cursor:pointer}
+#trModal .months input{display:none}
+#trModal .months label.on{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
+#trModal .att-list{max-height:230px;overflow-y:auto;border:1px solid var(--border);border-radius:6px}
+#trModal .att-list label{font-family:inherit;letter-spacing:0;text-transform:none;color:var(--text);margin:0;display:flex;gap:.5rem;align-items:center;padding:.25rem .6rem;font-size:.78rem;border-bottom:1px solid #1e1e1e;cursor:pointer}
+#trModal .att-list label input{width:auto}
+#trModal .att-list label span.p{color:var(--text2);font-size:.75rem;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+#trModal .sec{font-size:.76rem;font-weight:700;color:var(--sky);margin:1rem 0 .4rem;letter-spacing:.04em}
+#trToast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a8a7c;color:#fff;padding:.6rem 1.2rem;border-radius:8px;font-size:.84rem;font-weight:600;z-index:100000;display:none;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+/* 탭이 9개가 되어 좁은 화면에서 가려지지 않도록 헤더 탭을 두 줄로 접음 */
+@media(min-width:901px){header .tab-nav{flex-wrap:wrap;overflow-x:visible;row-gap:2px;padding:6px 0;min-width:0}}
+@media(max-width:900px){#page-train .tr-kpis{grid-template-columns:repeat(3,1fr)}.stg-grid{grid-template-columns:1fr}}
+</style>
+<div id="page-train" class="page">
+  <div class="subtab-nav" id="trSubnav">
+    <button class="subtab-btn active" data-s="matrix" onclick="TRAIN.go('matrix')"><span data-kr="🧩 Skill Matrix" data-es="🧩 Matriz de habilidades">🧩 Skill Matrix</span></button>
+    <button class="subtab-btn" data-s="plan" onclick="TRAIN.go('plan')"><span data-kr="📅 교육계획·실적" data-es="📅 Plan de capacitación">📅 교육계획·실적</span></button>
+    <button class="subtab-btn" data-s="stage" onclick="TRAIN.go('stage')"><span data-kr="🪜 단계별 평가·사후관리 기준" data-es="🪜 Criterios por etapa">🪜 단계별 평가·사후관리 기준</span></button>
+    <button class="subtab-btn" data-s="follow" onclick="TRAIN.go('follow')"><span data-kr="🔁 사후관리" data-es="🔁 Seguimiento">🔁 사후관리</span></button>
+    <button class="btn btn-secondary btn-sm" style="margin-left:auto" onclick="TRAIN.reload()"><span data-kr="↻ 새로고침" data-es="↻ Actualizar">↻ 새로고침</span></button>
+  </div>
+  <div id="trNotice"></div>
+  <div id="trRoot"><div class="empty-state"><div class="empty-icon">🧩</div>…</div></div>
+</div>
+<div class="modal-bg" id="trModal" onclick="if(event.target===this)TRAIN.close()"><div class="modal" id="trModalBox"></div></div>
+<div id="trToast"></div>
+
+<!-- ===== PAGE 7: 평가기준 (읽기 전용 — ⑨ 관리자에서 변경) ===== -->
 <div id="page-criteria" class="page">
   <div id="criteriaRoot"><div class="info-box">불러오는 중…</div></div>
 </div>
@@ -7938,7 +8058,7 @@ function renderGradeDist(){
   const el=document.getElementById('gradeDistContainer');if(!el)return;
   _distFillSelects();
   if(!results.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">🎖️</div>결과 데이터가 없습니다</div>';return;}
-  if(!gradeConfig.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">⚙️</div>등급 기준이 설정되지 않았습니다. ⑦ 평가기준 / ⑧ 관리자에서 등급을 먼저 설정하세요.</div>';return;}
+  if(!gradeConfig.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">⚙️</div>등급 기준이 설정되지 않았습니다. ⑦ 평가기준 / ⑨ 관리자에서 등급을 먼저 설정하세요.</div>';return;}
   const es=currentLang==='es';const L=(k,e)=>es?e:k;
   const opts={round:document.getElementById('distRoundSel')?.value||'__all__',proc:document.getElementById('distProcSel')?.value||'',activeOnly:!!document.getElementById('distActiveOnly')?.checked};
   const d=computeGradeDist(opts);const {labels,cats,count,total,byProc,workers}=d;
@@ -10933,7 +11053,7 @@ window.QA={goSpeed,goSpeedMaster,speedScore,speedJudge,addBand,cfgSet,dApply,dIn
 // ════ 포털 계정 세션 게이트 (2026-10-30) ════
 //  · index.html 로그인 세션(yura_session_v3, localStorage=자동로그인 / sessionStorage=일반)을 확인해 유효할 때만 화면 표시
 //  · 새 창(noopener)으로 열리면 sessionStorage가 넘어오지 않으므로 같은 계정으로 다시 로그인하는 폼 제공
-//  · role==='admin' 인 계정만 ⑧ 관리자 탭 표시 (일반 사용자는 탭 자체가 안 보임)
+//  · role==='admin' 인 계정만 ⑨ 관리자 탭 표시 (일반 사용자는 탭 자체가 안 보임)
 (function(){
   const KEY='yura_session_v3';
   const LS=window.__realLS||window.localStorage;   // 앱이 https 모드에서 localStorage를 noop으로 바꾸므로 원본 참조 사용
@@ -11523,6 +11643,993 @@ var BADGE=(function(){
     _showSaveToast(`🪪 명찰 ${list.length}명 × ${opts().copies}매 인쇄`);
   }
   return {open,openOne,close,pick,setOn,set,setTitle,toggleAll,addFromInput,render,print,titleOf,TITLES};
+})();
+</script>
+<script>
+// ════ ⑧ 교육·Skill Matrix (2026-12-07) ════
+//  · 🧩 Skill Matrix : 작업자×공정 수준(자격인증 결과 자동 반영) + 목표 등급·목표일(exam_skill_plan_2) + 공정별 필요인원 대비 보유인원
+//  · 📅 교육계획·실적 : 연간 교육계획(exam_train_plan_2) + 실시 기록·참석자(exam_train_log_2) → 계획 대비 실시율
+//  · 🪜 단계별 기준   : 신입/기존 작업자 교육 단계별 평가·승급·사후관리 기준 (exam_config_2.trainStages / trainRule)
+//  · 🔁 사후관리      : 불합격·등급 하락·평가 기한 초과·목표 미달 자동 추출 → 조치 등록·완료 추적(exam_followup_2)
+//  · 설정: exam_config_2.smxCfg {hide:[공정], order:[공정], need:{공정:필요인원}, alias:{옛 공정명:현재 공정명}}
+//  · 현재 수준은 자격인증 평가 결과로만 표시 (수동 입력 없음) — 테이블이 없으면 qualification_train.sql 실행 안내
+window.TRAIN=(function(){
+'use strict';
+const TB={plan:'exam_train_plan_2',log:'exam_train_log_2',skill:'exam_skill_plan_2',fu:'exam_followup_2',cfg:'exam_config_2'};
+const PLANT_KO='2공장',PLANT_ES='Planta 2';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isEs=()=>{try{return currentLang==='es';}catch(e){return false;}};
+const T=(k,e)=>isEs()?e:k;
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>fmt(new Date());
+const pd=s=>{const d=new Date(String(s).slice(0,10)+'T00:00:00');return isNaN(d)?null:d;};
+const addDays=(s,n)=>{const d=pd(s);if(!d)return'';d.setDate(d.getDate()+n);return fmt(d);};
+const addMonths=(s,n)=>{const d=pd(s);if(!d)return'';d.setMonth(d.getMonth()+n);return fmt(d);};
+const dayDiff=(a,b)=>{const x=pd(a),y=pd(b);return(x&&y)?Math.round((y-x)/86400000):null;};
+const isAdmin=()=>{try{return !!(window.PORTAL_USER&&window.PORTAL_USER.role==='admin');}catch(e){return false;}};
+const userName=()=>{try{const u=window.PORTAL_USER;return u?(u.name||u.id||''):'';}catch(e){return'';}};
+const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n;};
+function toast(m,ms){const t=$('trToast');if(!t)return;t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',ms||2600);}
+
+const S={sub:'matrix',loaded:false,loading:null,missing:[],err:'',plans:[],logs:[],skill:[],fu:[],
+  stages:null,stagesSaved:false,rule:null,mx:null,year:new Date().getFullYear(),
+  f:{proc:'',kw:'',multi:false,tg:false},ff:{kind:'',st:'open'},_w:[],_c:[],_auto:[],_att:null};
+
+// ── 기본값 (초안) ─────────────────────────────────────────────
+const DEF_RULE={newEvalDay:17,graceDays:10,reEvalDays:30,regularMonths:6,follow1:30,follow2:90};
+function defStages(){
+  let pass=60;try{pass=getConfig().passingScore||60;}catch(e){}
+  return {rev:0,date:'',by:'',
+  new:[
+   {name:'입문교육',nameEs:'Inducción',when:'입사 1~2일',whenEs:'Día 1–2',
+    edu:'회사 소개·취업규칙, 안전보건, 품질 기본(불량 유형·식별표), 가공 공정 개요, 작업표준서 보는 법',eduEs:'Presentación de la empresa y reglamento, seguridad, calidad básica (tipos de defecto, identificación), panorama del proceso de maquinado, lectura del estándar de trabajo',
+    ev:'교육 이수 확인 (참석자 명단·서명)',evEs:'Confirmación de asistencia (lista y firma)',
+    pass:'전 과정 이수',passEs:'Curso completo',
+    act:'미이수자는 현장 투입 보류 → 보충교육 후 투입',actEs:'Sin curso completo no entra a línea → capacitación de reposición'},
+   {name:'OJT (현장 실습)',nameEs:'OJT (práctica en piso)',when:'입사 3~14일',whenEs:'Día 3–14',
+    edu:'교육조장 1:1 지도 — 배치 공정 작업표준, 설비 조작, 자주검사(압착고·외관), 이상 발생 시 보고 절차',eduEs:'Tutoría 1:1 del líder de capacitación — estándar del proceso asignado, operación del equipo, autoinspección (altura de crimpado, apariencia), reporte de anomalías',
+    ev:'OJT 체크시트 (교육조장 평가)',evEs:'Hoja de verificación OJT (evalúa el líder de capacitación)',
+    pass:'필수 항목 전부 「수행 가능」',passEs:'Todos los puntos obligatorios «puede realizar»',
+    act:'미달 항목 재지도, OJT 최대 1주 연장',actEs:'Reinstrucción de los puntos pendientes; OJT se extiende máx. 1 semana'},
+   {name:'신입사원 자격인증평가',nameEs:'Evaluación de calificación (nuevo ingreso)',when:'입사 15~17일',whenEs:'Día 15–17',
+    edu:'평가 전 취약 항목 보충 지도',eduEs:'Refuerzo de puntos débiles antes de evaluar',
+    ev:'이론 + 작업수행능력 + 압착고 측정 + 불량판별 + 숙련도(신속성) — ⑦ 평가기준의 신입 배점 적용',evEs:'Teoría + desempeño + medición de altura + identificación de defectos + habilidad (rapidez) — pesos de ⑦ Criterios',
+    pass:`총점 ${pass}점 이상 · 과락 없음 · MSA 조 결과 합격 → 등급 부여, 단독작업 인정`,passEs:`Total ≥ ${pass} · sin mínimo reprobado · MSA de grupo aprobado → se asigna nivel y trabaja solo`,
+    act:'불합격 시 1개월 내 재교육 후 재평가 · 재평가 불합격 시 공정 재배치 검토',actEs:'Si reprueba: reentrenamiento y reevaluación en 1 mes · si vuelve a reprobar, revisar reubicación'},
+   {name:'단독작업 정착',nameEs:'Consolidación del trabajo independiente',when:'합격 후 3개월',whenEs:'3 meses tras aprobar',
+    edu:'교육조장 수시 지도, 불량사례 교육',eduEs:'Seguimiento del líder de capacitación, casos de defectos',
+    ev:'합격 후 1개월·3개월 추적 확인 (불량 발생, 작업표준 준수, 생산성)',evEs:'Verificación a 1 y 3 meses (defectos, cumplimiento del estándar, productividad)',
+    pass:'중대 불량·표준 미준수 없음',passEs:'Sin defectos graves ni incumplimientos',
+    act:'문제 발생 시 사후관리 등록 → 재교육, 필요 시 재평가',actEs:'Si hay problema: registrar seguimiento → reentrenar y, si aplica, reevaluar'}
+  ],
+  exist:[
+   {name:'정기 자격인증평가',nameEs:'Evaluación periódica',when:'반기 1회',whenEs:'Una vez por semestre',
+    edu:'평가 전 품질·불량사례 교육, 압착고 측정·MSA 교육',eduEs:'Antes de evaluar: calidad y casos de defectos, medición de altura y MSA',
+    ev:'이론 + 작업수행능력 + 압착고 측정 + 불량판별 + 숙련도(신속성) — ⑦ 평가기준의 정기 배점 적용',evEs:'Teoría + desempeño + altura + defectos + habilidad (rapidez) — pesos periódicos de ⑦ Criterios',
+    pass:`총점 ${pass}점 이상 · 과락 없음 → 등급 갱신`,passEs:`Total ≥ ${pass} · sin mínimo reprobado → se actualiza el nivel`,
+    act:'불합격 시 1개월 내 재교육 후 재평가',actEs:'Si reprueba: reentrenamiento y reevaluación en 1 mes'},
+   {name:'등급 유지·향상',nameEs:'Mantener / subir de nivel',when:'상시 (정기평가 사이)',whenEs:'Continuo (entre evaluaciones)',
+    edu:'개인별 취약 항목(⑤ 통계 분석) 보완 교육, 교육조장 지도',eduEs:'Refuerzo de puntos débiles individuales (⑤ Estadísticas), tutoría',
+    ev:'직전 평가 대비 등급 비교',evEs:'Comparación de nivel contra la evaluación anterior',
+    pass:'등급 유지 또는 상승',passEs:'Nivel se mantiene o sube',
+    act:'등급 하락 시 원인 확인 → 취약 항목 재교육 → 사후관리 등록 후 재평가',actEs:'Si baja de nivel: analizar causa → reentrenar → registrar seguimiento y reevaluar'},
+   {name:'다기능 육성',nameEs:'Desarrollo multi-habilidad',when:'분기별 대상자 선정',whenEs:'Selección trimestral',
+    edu:'Skill Matrix에서 목표 공정·목표 등급·목표일 지정 → 해당 공정 교차 OJT',eduEs:'Definir proceso, nivel y fecha objetivo en la matriz → OJT cruzado en ese proceso',
+    ev:'목표 공정 자격인증평가 (이론·실습·숙련도)',evEs:'Evaluación de calificación en el proceso objetivo',
+    pass:'목표 공정 합격 → Skill Matrix 반영, 2공정 이상 합격 = 다기능',passEs:'Aprobar el proceso objetivo → se refleja en la matriz; 2+ procesos = multi-habilidad',
+    act:'목표일 경과·미달 시 추가 OJT 후 목표일 재설정',actEs:'Si vence la fecha sin lograrlo: OJT adicional y nueva fecha objetivo'},
+   {name:'교육조장·리더 양성',nameEs:'Formación de líderes de capacitación',when:'반기 1회',whenEs:'Una vez por semestre',
+    edu:'지도 방법, 평가 방법(체크시트·초시계), 작업표준 개정 사항',eduEs:'Método de instrucción, método de evaluación (hoja de verificación, cronómetro), cambios del estándar',
+    ev:'현 공정 등급 및 지도 실적 확인',evEs:'Nivel en su proceso y resultados de tutoría',
+    pass:'현 공정 상위 등급 유지 + 다기능 2공정 이상 (권장)',passEs:'Nivel alto en su proceso + 2 o más procesos (recomendado)',
+    act:'기준 미달 시 육성 목표 지정 후 재확인',actEs:'Si no cumple: fijar objetivo de desarrollo y volver a verificar'}
+  ]};
+}
+const CAT={new:['신입 입문','Inducción','#5ba3e8'],ojt:['OJT','OJT','#2ab8a8'],eval:['자격평가','Evaluación','#c9a84c'],quality:['품질·기능','Calidad / técnica','#9b7ee8'],multi:['다기능','Multi-habilidad','#2ecc7a'],re:['재교육','Reentrenamiento','#e87a2a'],leader:['리더 양성','Líderes','#e2c46a'],etc:['기타','Otros','#8a8a8a']};
+const catChip=c=>{const x=CAT[c]||CAT.etc;return `<span class="tr-cat" style="color:${x[2]};border-color:${x[2]}70">${T(x[0],x[1])}</span>`;};
+const KIND={fail:['불합격','Reprobado','#e05252'],down:['등급 하락','Baja de nivel','#e87a2a'],noeval:['평가 미실시','Sin evaluar','#e2c46a'],overdue:['정기평가 기한','Periódica vencida','#9b7ee8'],target:['목표 미달','Objetivo vencido','#2ab8a8'],etc:['기타','Otros','#8a8a8a']};
+const kindChip=k=>{const x=KIND[k]||KIND.etc;return `<span class="tr-st" style="color:${x[2]};border-color:${x[2]}70">${T(x[0],x[1])}</span>`;};
+const ACTIONS=[['재교육 (이론)','Reentrenamiento (teoría)'],['OJT 재실시','Repetir OJT'],['재평가','Reevaluación'],['교육조장 1:1 지도','Tutoría 1:1'],['공정 재배치','Reubicación de proceso'],['면담','Entrevista']];
+
+// ── 로드 / 저장 ────────────────────────────────────────────────
+async function load(force){
+  if(S.loading)return S.loading;
+  if(S.loaded&&!force)return;
+  S.loading=(async()=>{
+    S.missing=[];S.err='';
+    const get=async(k,path)=>{try{return await sbFetch(path);}catch(e){
+      if(/HTTP 404|PGRST205|42P01|does not exist|Could not find the table/i.test(e.message)){S.missing.push(TB[k]);return[];}
+      S.err=e.message;return[];}};
+    const [plans,logs,skill,fu,cfg]=await Promise.all([
+      get('plan',`${TB.plan}?select=*&order=sort_order.asc,created_at.asc`),
+      get('log',`${TB.log}?select=*&order=date.desc,created_at.desc`),
+      get('skill',`${TB.skill}?select=*`),
+      get('fu',`${TB.fu}?select=*&order=created_at.desc`),
+      sbFetch(`${TB.cfg}?select=key,value&key=in.(trainStages,trainRule,smxCfg)`).catch(()=>[])
+    ]);
+    S.plans=plans||[];S.logs=logs||[];S.skill=skill||[];S.fu=fu||[];
+    const c={};(cfg||[]).forEach(r=>c[r.key]=r.value);
+    S.stages=null;S.stagesSaved=false;S.rule=Object.assign({},DEF_RULE);S.mx={};
+    try{if(c.trainStages){const s=JSON.parse(c.trainStages);if(s&&Array.isArray(s.new)&&Array.isArray(s.exist)){S.stages=s;S.stagesSaved=true;}}}catch(e){}
+    try{if(c.trainRule)Object.assign(S.rule,JSON.parse(c.trainRule));}catch(e){}
+    try{if(c.smxCfg){const m=JSON.parse(c.smxCfg);if(m&&typeof m==='object')S.mx=m;}}catch(e){}
+    if(!S.stages)S.stages=defStages();
+    S.loaded=true;
+  })();
+  try{await S.loading;}finally{S.loading=null;}
+}
+async function saveCfg(key,obj){
+  const value=JSON.stringify(obj);
+  const r=await sbFetch(`${TB.cfg}?key=eq.${key}`,{method:'PATCH',body:JSON.stringify({value})});
+  if(!r||!r.length)await sbFetch(TB.cfg,{method:'POST',body:JSON.stringify({key,value})});
+}
+function guard(){if(S.missing.length){toast(T('먼저 qualification_train.sql 을 실행해 주세요','Ejecute primero qualification_train.sql'),3600);return false;}return true;}
+
+// ── 공통 데이터 ────────────────────────────────────────────────
+const keyOf=w=>String(w.empId||w.name||'').trim();
+function workers(){try{return (students||[]).filter(s=>s&&(s.name||s.empId));}catch(e){return[];}}
+function wByKey(k){return workers().find(w=>keyOf(w)===k)||null;}
+function procEsMap(){const m={};workers().forEach(w=>{if(w.process&&w.processEs&&!m[w.process])m[w.process]=w.processEs;});return m;}
+let _pes=null;
+const pName=p=>{if(!p)return'';if(!isEs())return p;if(!_pes)_pes=procEsMap();return _pes[p]||p;};
+function grades(){try{return [...gradeConfig].sort((a,b)=>b.minScore-a.minScore);}catch(e){return[];}}   // 상위 등급 먼저
+const rank=lb=>{const i=grades().findIndex(g=>g.label===lb);return i<0?99:i;};
+const gColor=lb=>{try{return gradeColorOf(lb);}catch(e){return'#888';}};
+function stOf(r){let s='';try{s=_distStOf(r);}catch(e){s=r.passed?'최종합격':'불합격';}
+  if(s==='평가중')return'ing';if(s==='최종합격')return'pass';if(s==='퇴사')return'out';return'fail';}
+function gradeOfRec(r){let lb='';try{lb=gradeLabelOf({passed:true,totalScore:r.totalScore});}catch(e){}
+  if(!lb||lb==='미달'){const g=grades();lb=g.length?g[g.length-1].label:'P';}return lb;}
+// 작업자→공정→{st,lb,color,r}  (다른 화면과 같은 「최근 결과」 기준)
+function latest(){
+  let lt={};try{lt=buildLatestWorkerProcess();}catch(e){}
+  const out={};
+  const al=aliasMap();
+  Object.keys(lt).forEach(k=>{const o={};Object.entries(lt[k].processes||{}).forEach(([p0,r])=>{
+    if(!p0||p0==='미분류')return;const st=stOf(r);if(st==='out')return;const p=al[p0]||p0;
+    const x={st,r};if(st==='pass'){x.lb=gradeOfRec(r);x.color=gColor(x.lb);}
+    const c=o[p];   // 이름만 바뀐 같은 공정이 겹치면: 합격 기록 우선, 같으면 최근 평가일
+    if(!c||(x.st==='pass'&&c.st!=='pass')||((x.st==='pass')===(c.st==='pass')&&String(r.date||'')>String(c.r.date||'')))o[p]=x;});out[k]=o;});
+  return out;
+}
+function skillMap(){const m={};S.skill.forEach(s=>m[s.emp_id+'|'+s.process]=s);return m;}
+const reached=(x,target)=>!!(x&&x.st==='pass'&&target&&rank(x.lb)<=rank(target));
+const ROLE_RE=/조장|반장|관리|리더|l[ií]der|교육|supervisor/i;
+// raw=true: 이름 그대로(설정 화면용) / 기본: 「같은 공정」 설정(alias)을 적용한 공정 목록
+function procInfo(raw){
+  const m=new Map();const ws=workers(),al=raw?{}:aliasMap();
+  ws.forEach(w=>{let p=(w.process||'').trim();if(!p)return;p=al[p]||p;const o=m.get(p)||{p,n:0};o.n++;m.set(p,o);});
+  const act=new Set(ws.map(keyOf));
+  try{(results||[]).forEach(r=>{let p=(r.process||'').trim();if(!p||p==='미분류')return;if(!act.has(String(r.empId||r.name||'').trim()))return;p=al[p]||p;if(!m.has(p))m.set(p,{p,n:0});});}catch(e){}
+  return [...m.values()].sort((a,b)=>b.n-a.n||a.p.localeCompare(b.p,'ko'));
+}
+// 평가 이력에 남은 옛 공정명 → 현재 공정명 (미설정 시: 「이름+공정」이 현재 명단에 있으면 같은 공정으로 봄)
+function aliasMap(){
+  const mx=S.mx||{};if(mx.alias&&typeof mx.alias==='object')return mx.alias;
+  let rn=0;try{rn=results.length;}catch(e){}
+  const ck=workers().length+'|'+rn;if(S._al&&S._alN===ck)return S._al;
+  const cur=new Set(workers().map(w=>(w.process||'').trim()).filter(Boolean)),a={};
+  try{(results||[]).forEach(r=>{const p=(r.process||'').trim();if(p&&!cur.has(p)&&cur.has(p+'공정'))a[p]=p+'공정';});}catch(e){}
+  S._al=a;S._alN=ck;return a;
+}
+const canon=p=>{p=String(p||'').trim();return aliasMap()[p]||p;};
+function hiddenSet(all){const mx=S.mx||{};return new Set(Array.isArray(mx.hide)?mx.hide:all.filter(o=>ROLE_RE.test(o.p)).map(o=>o.p));}
+function cols(){
+  const all=procInfo(),mx=S.mx||{},hide=hiddenSet(all);
+  const list=all.filter(o=>!hide.has(o.p));
+  if(Array.isArray(mx.order)&&mx.order.length){const ix=p=>{const i=mx.order.indexOf(p);return i<0?999:i;};list.sort((a,b)=>ix(a.p)-ix(b.p)||b.n-a.n);}
+  return list;
+}
+const need=p=>num((S.mx&&S.mx.need||{})[p]);
+
+// ── 화면 전환 ─────────────────────────────────────────────────
+async function enter(){
+  const root=$('trRoot');if(!root)return;
+  if(!S.loaded)root.innerHTML=`<div class="empty-state"><div class="empty-icon">⏳</div>${T('불러오는 중…','Cargando…')}</div>`;
+  await load(false);render();
+}
+async function reload(){await load(true);render();toast(T('새로고침 완료','Actualizado'));}
+function go(sub){S.sub=sub;document.querySelectorAll('#trSubnav .subtab-btn').forEach(b=>b.classList.toggle('active',b.dataset.s===sub));render();}
+function notice(){
+  const el=$('trNotice');if(!el)return;let h='';
+  if(S.missing.length)h+=`<div class="info-box" style="border-color:var(--orange);color:var(--text)">⚠️ ${T('저장용 테이블이 아직 없습니다. Supabase SQL Editor에서 <b>qualification_train.sql</b> 을 한 번 실행한 뒤 「새로고침」을 눌러 주세요. (실행 전에는 조회만 되고 저장은 되지 않습니다)','Aún no existen las tablas. Ejecute <b>qualification_train.sql</b> en el SQL Editor de Supabase y pulse «Actualizar». (Sin ello solo se puede consultar)')}<div style="font-size:.75rem;color:var(--text2);margin-top:.3rem">${esc(S.missing.join(', '))}</div></div>`;
+  else if(S.err)h+=`<div class="info-box" style="border-color:var(--red)">⚠️ ${esc(S.err)}</div>`;
+  el.innerHTML=h;
+}
+function render(){
+  _pes=null;notice();
+  const root=$('trRoot');if(!root)return;
+  try{
+    if(S.sub==='matrix')renderMatrix();else if(S.sub==='plan')renderPlan();else if(S.sub==='stage')renderStage();else renderFollow();
+  }catch(e){console.warn('[TRAIN] render',e);root.innerHTML=`<div class="info-box" style="border-color:var(--red)">⚠️ ${esc(e.message)}</div>`;}
+}
+function open(html,maxw){const b=$('trModalBox');b.style.maxWidth=(maxw||720)+'px';b.innerHTML=html;$('trModal').classList.add('open');b.scrollTop=0;}
+function close(){$('trModal').classList.remove('open');$('trModalBox').innerHTML='';S._att=null;}
+const mhead=t=>`<div class="modal-title"><button class="modal-close" onclick="TRAIN.close()">✕</button>${t}</div>`;
+const kpi=(k,v,s,color)=>`<div class="tr-kpi"><div class="k">${k}</div><div class="v" style="color:${color||'var(--text)'}">${v}</div><div class="s">${s||'&nbsp;'}</div></div>`;
+const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
+
+// ── 인쇄 / 엑셀 공통 ───────────────────────────────────────────
+const signBox=()=>`<table class="sign"><tr><th>${T('작성','Elaboró')}</th><th>${T('검토','Revisó')}</th><th>${T('승인','Aprobó')}</th></tr><tr><td></td><td></td><td></td></tr></table>`;
+const docHead=(title,sub)=>`<div class="hd"><div><div class="co">YURA HARNESS MÉXICO · ${T('가공생산팀 '+PLANT_KO,'Producción Maquinado · '+PLANT_ES)}</div><h1>${esc(title)}</h1><div class="sub">${esc(sub||'')}</div></div>${signBox()}</div>`;
+function printDoc(title,body,page){
+  const w=window.open('','_blank');if(!w){toast(T('팝업 차단을 해제해 주세요','Permita las ventanas emergentes'),3500);return;}
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+@page{size:${page||'A4 portrait'};margin:9mm}*{box-sizing:border-box}
+body{font-family:'Malgun Gothic','Noto Sans KR',Arial,Helvetica,sans-serif;color:#111;font-size:10px;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{font-size:17px;margin:2px 0}h2{font-size:12px;margin:10px 0 4px;border-left:4px solid #b8860b;padding-left:6px}
+.co{font-size:9px;letter-spacing:1.5px;color:#555}.sub{color:#444}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px;border-bottom:2px solid #111;padding-bottom:6px}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #666;padding:2px 3px;text-align:center;vertical-align:middle}
+th{background:#e8e8e8;font-weight:700}td.l{text-align:left}
+table.sign{width:auto}table.sign th{font-size:9px;padding:1px 0;width:22mm}table.sign td{height:13mm}
+.vh{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;text-align:left;margin:0 auto;font-size:9px;max-height:34mm}
+.lv{font-weight:800}.main{background:#fff3c4}.tg{font-size:8px;color:#444;display:block}
+.ft{margin-top:6px;color:#555;font-size:9px;display:flex;justify-content:space-between}
+tr{break-inside:avoid}thead{display:table-header-group}
+</style></head><body>${body}<div class="ft"><span>${T('출력일','Impreso')}: ${today()}</span><span>${T('작업자 기량관리 시스템','Sistema de gestión de habilidades')}</span></div><script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script></body></html>`);
+  w.document.close();
+}
+async function xl(){
+  if(window.ExcelJS)return window.ExcelJS;
+  await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=res;s.onerror=()=>rej(new Error('ExcelJS'));document.head.appendChild(s);});
+  return window.ExcelJS;
+}
+// sheets:[{name,title,sub,head:[..],rows:[[..]],widths:[..],freeze:n,style:(cell,v,ri,ci)=>{}}]
+async function exportXlsx(fn,sheets){
+  const bd={top:{style:'thin',color:{argb:'FFB5B5B5'}},left:{style:'thin',color:{argb:'FFB5B5B5'}},bottom:{style:'thin',color:{argb:'FFB5B5B5'}},right:{style:'thin',color:{argb:'FFB5B5B5'}}};
+  try{
+    const X=await xl();const wb=new X.Workbook();wb.creator='YURA HARNESS MÉXICO';
+    sheets.forEach(sh=>{
+      const ws=wb.addWorksheet(sh.name.slice(0,31),{views:[{state:'frozen',ySplit:4,xSplit:sh.freeze||0}]});
+      ws.addRow([sh.title]);ws.addRow([sh.sub||'']);ws.addRow([]);
+      const hr=ws.addRow(sh.head);hr.height=sh.headH||24;
+      hr.eachCell({includeEmpty:true},c=>{c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1F2937'}};c.font={bold:true,color:{argb:'FFFFFFFF'},size:10};c.alignment={horizontal:'center',vertical:'middle',wrapText:true,textRotation:sh.rot&&c.col>sh.freeze&&c.col<=sh.freeze+sh.rot?90:0};c.border=bd;});
+      sh.rows.forEach((r,ri)=>{const row=ws.addRow(r);
+        for(let ci=1;ci<=sh.head.length;ci++){const c=row.getCell(ci);c.border=bd;c.font={size:10};c.alignment={vertical:'middle',horizontal:(sh.left||[]).includes(ci-1)?'left':'center',wrapText:(sh.wrap||[]).includes(ci-1)};if(sh.style)sh.style(c,r[ci-1],ri,ci-1);}});
+      ws.getCell('A1').font={bold:true,size:14};ws.getCell('A2').font={size:10,color:{argb:'FF666666'}};
+      (sh.widths||[]).forEach((w,i)=>ws.getColumn(i+1).width=w);
+    });
+    const buf=await wb.xlsx.writeBuffer();
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  }catch(e){
+    console.warn('[TRAIN] ExcelJS 실패 → 기본 형식으로 저장',e);
+    const wb=XLSX.utils.book_new();
+    sheets.forEach(sh=>{const ws=XLSX.utils.aoa_to_sheet([[sh.title],[sh.sub||''],[],sh.head,...sh.rows]);ws['!cols']=(sh.widths||[]).map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,sh.name.slice(0,31));});
+    XLSX.writeFile(wb,fn);
+  }
+}
+const argb=hex=>'FF'+String(hex||'#888888').replace('#','').toUpperCase().padEnd(6,'0').slice(0,6);
+const tint=hex=>{const h=String(hex||'#888888').replace('#','');const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)||136).map(v=>Math.round(v+(255-v)*.72));return 'FF'+c.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();};
+// ── 🧩 Skill Matrix ────────────────────────────────────────────
+function matrixData(){
+  const C=cols(),lt=latest(),sk=skillMap(),td=today();
+  const rows=workers().map(w=>{const k=keyOf(w),mine=lt[k]||{};
+    const passed=Object.keys(mine).filter(p=>mine[p].st==='pass');
+    const plans=S.skill.filter(s=>s.emp_id===k&&s.target_level&&s.status!=='hold'&&!reached(mine[s.process],s.target_level));
+    return {w,k,mine,np:passed.length,plans};});
+  const colStat=C.map(c=>{let have=0,ing=0,fail=0,tg=0,assigned=0;const by={};
+    rows.forEach(r=>{const x=r.mine[c.p];if(canon(r.w.process)===c.p)assigned++;
+      if(x){if(x.st==='pass'){have++;by[x.lb]=(by[x.lb]||0)+1;}else if(x.st==='ing')ing++;else fail++;}
+      if(r.plans.some(s=>s.process===c.p))tg++;});
+    return {p:c.p,have,ing,fail,tg,assigned,by,need:need(c.p)};});
+  return {C,rows,sk,colStat,td};
+}
+function renderMatrix(){
+  const root=$('trRoot'),D=matrixData(),{C,rows,colStat,td}=D,f=S.f;
+  S._c=C;
+  if(!rows.length){root.innerHTML=`<div class="empty-state"><div class="empty-icon">🧩</div>${T('응시자 명단(② 배포)이 비어 있습니다','La lista de personal está vacía')}</div>`;return;}
+  const total=rows.length,qual=rows.filter(r=>r.np>=1).length,multi=rows.filter(r=>r.np>=2).length;
+  const tgAll=S.skill.filter(s=>s.target_level&&wByKey(s.emp_id));
+  const tgDone=tgAll.filter(s=>reached((rows.find(r=>r.k===s.emp_id)||{mine:{}}).mine[s.process],s.target_level)).length;
+  const tgLate=tgAll.filter(s=>s.status!=='hold'&&s.target_date&&s.target_date<td&&!reached((rows.find(r=>r.k===s.emp_id)||{mine:{}}).mine[s.process],s.target_level)).length;
+  const short=colStat.filter(c=>c.need>0&&c.have<c.need).length,needSet=colStat.filter(c=>c.need>0).length;
+  const list=mxList(D);
+  const G=grades();
+  const legend=`<div class="tr-legend">${G.map(g=>`<span><span class="lv" style="display:inline-block;min-width:24px;text-align:center;border-radius:4px;border:1px solid ${g.color}80;background:${g.color}26;color:${g.color};font-weight:800;padding:0 3px">${esc(g.label)}</span> ${esc(isEs()?(g.descEs||g.desc||''):(g.desc||''))} (${g.minScore}+)</span>`).join('')}
+    <span><b style="color:var(--red)">✕</b> ${T('불합격','Reprobado')}</span><span>⏳ ${T('평가중','En evaluación')}</span>
+    <span><b style="color:var(--orange)">–</b> ${T('현 공정 미평가','Proceso actual sin evaluar')}</span>
+    <span><span style="border-top:1px dashed var(--teal);color:var(--teal);padding-top:1px">▸L3</span> ${T('목표 등급 (빨강 = 목표일 경과)','Nivel objetivo (rojo = vencido)')}</span>
+    <span><span style="display:inline-block;width:14px;height:12px;background:rgba(201,168,76,.2);box-shadow:inset 0 0 0 1px rgba(201,168,76,.6);vertical-align:-2px"></span> ${T('현재 배치 공정','Proceso asignado')}</span></div>`;
+  const procOpt=procInfo().map(o=>`<option value="${esc(o.p)}" ${o.p===f.proc?'selected':''}>${esc(pName(o.p))} (${o.n})</option>`).join('');
+  root.innerHTML=`
+  <div class="tr-kpis">
+    ${kpi(T('재직 인원','Personal activo'),total,T('응시자 명단(TRESS 연동) 기준','Según lista TRESS'))}
+    ${kpi(T('자격 보유 인원','Con calificación'),qual,`${pct(qual,total)}% · ${T('1공정 이상 합격','1+ proceso aprobado')}`,'var(--green)')}
+    ${kpi(T('다기능 인원','Multi-habilidad'),multi,`${T('다기능률','Tasa')} ${pct(multi,total)}% · ${T('2공정 이상','2+ procesos')}`,'var(--teal)')}
+    ${kpi(T('자격 미보유','Sin calificación'),total-qual,T('미평가·평가중·불합격','Sin evaluar / en evaluación / reprobado'),total-qual?'var(--orange)':'var(--text)')}
+    ${kpi(T('육성 목표','Objetivos'),tgAll.length,`${T('달성','Logrados')} ${tgDone} · ${T('기한 경과','Vencidos')} ${tgLate}`,tgLate?'var(--red)':'var(--gold)')}
+    ${kpi(T('필요인원 부족 공정','Procesos con déficit'),needSet?short:'-',needSet?`${T('필요인원 설정','Definidos')} ${needSet}/${C.length} ${T('공정','proc.')}`:T('필요인원 미설정','Requeridos sin definir'),short?'var(--red)':'var(--text)')}
+  </div>
+  <div class="card">
+    <div class="tr-bar">
+      <div class="card-title" style="margin:0;border:none;padding:0">🧩 ${T('숙련도·다기능 평가표','Matriz de habilidades')}</div>
+      <span style="margin-left:auto"></span>
+      <input type="text" id="smxKw" placeholder="${T('이름·사번 검색','Buscar nombre / N°')}" value="${esc(f.kw)}" oninput="TRAIN.filt('kw',this.value)" style="width:150px">
+      <select onchange="TRAIN.filt('proc',this.value)"><option value="">${T('전체 공정','Todos los procesos')}</option>${procOpt}</select>
+      <label><input type="checkbox" ${f.multi?'checked':''} onchange="TRAIN.filt('multi',this.checked)">${T('다기능만','Solo multi')}</label>
+      <label><input type="checkbox" ${f.tg?'checked':''} onchange="TRAIN.filt('tg',this.checked)">${T('목표 있는 인원만','Solo con objetivo')}</label>
+      <button class="btn btn-secondary btn-sm" onclick="TRAIN.mxCfg()">⚙️ ${T('공정·필요인원 설정','Procesos y requeridos')}</button>
+      <button class="btn btn-secondary btn-sm" onclick="TRAIN.mxExcel()">📊 ${T('엑셀','Excel')}</button>
+      <button class="btn btn-secondary btn-sm" onclick="TRAIN.mxPrint()">🖨 ${T('인쇄 (현장 게시용)','Imprimir')}</button>
+    </div>
+    ${legend}
+    <div class="info-box" style="margin-bottom:.7rem">${T('현재 수준은 <b class="hl">자격인증 평가 결과</b>(④ 결과 이력의 최근 결과)가 자동 반영됩니다. 칸을 누르면 <b class="hl">목표 등급·목표일</b>을 지정할 수 있고, 이름을 누르면 개인별 육성 카드(평가·교육·사후관리 이력)가 열립니다.','El nivel actual viene de los <b class="hl">resultados de calificación</b>. Haga clic en una celda para definir <b class="hl">nivel y fecha objetivo</b>; clic en el nombre para ver la ficha individual.')}
+      <span style="float:right">${T('표시','Mostrando')} <b style="color:var(--text)" id="smxCnt">${list.length}</b> / ${total}${T('명','')} · ${C.length} ${T('공정','procesos')}</span></div>
+    <div class="smx-wrap" id="smxWrap">${mxTable(D,list)}</div>
+  </div>`;
+}
+function mxList(D){
+  const {C,rows,sk}=D,f=S.f;
+  const ci0=p=>{const i=C.findIndex(c=>c.p===p);return i<0?999:i;};
+  let list=rows.slice().sort((a,b)=>ci0(canon(a.w.process))-ci0(canon(b.w.process))||String(a.w.process||'').localeCompare(String(b.w.process||''),'ko')||String(a.w.hireDate||'9').localeCompare(String(b.w.hireDate||'9'))||String(a.k).localeCompare(String(b.k),undefined,{numeric:true}));
+  const kw=f.kw.toLowerCase().trim();
+  if(kw)list=list.filter(r=>String(r.w.name||'').toLowerCase().includes(kw)||String(r.w.empId||'').toLowerCase().includes(kw));
+  if(f.proc)list=list.filter(r=>canon(r.w.process)===f.proc||(r.mine[f.proc]&&r.mine[f.proc].st==='pass')||sk[r.k+'|'+f.proc]);
+  if(f.multi)list=list.filter(r=>r.np>=2);
+  if(f.tg)list=list.filter(r=>r.plans.length);
+  S._w=list.map(r=>r.w);
+  return list;
+}
+function mxTable(D,list){
+  const {C,sk,colStat,td}=D;
+  const colg=`<colgroup><col style="width:34px"><col style="width:178px">${C.map(()=>'<col>').join('')}<col style="width:44px"></colgroup>`;
+  const head=`<tr><th class="fx">No</th><th class="fx">${T('작업자','Operador')}<div style="font-weight:400;color:var(--text2);font-size:.75rem">${T('사번 · 현 공정','N° · proceso')}</div></th>${C.map(c=>`<th title="${esc(c.p)}"><div class="vh">${esc(pName(c.p))} <small>(${c.n})</small></div></th>`).join('')}<th class="fx" title="${T('합격 공정 수 (2 이상 = 다기능)','Procesos aprobados (2+ = multi)')}">${T('공정수','N° proc.')}</th></tr>`;
+  const sumRow=(lb,fn,cls)=>`<tr class="sum"><td class="lb" colspan="2">${lb}</td>${colStat.map((c,i)=>`<td onclick="TRAIN.mxCfg()" class="${cls?cls(c):''}">${fn(c,i)}</td>`).join('')}<td class="cnt"></td></tr>`;
+  const sums=sumRow(T('필요인원 (클릭해 설정)','Requeridos (clic para definir)'),c=>c.need||'<span style="color:#555">·</span>')
+    +sumRow(T('자격 보유','Calificados'),c=>c.have||'<span style="color:#555">0</span>')
+    +sumRow(T('과부족','Balance'),c=>c.need?((c.have-c.need>0?'+':'')+(c.have-c.need)):'',c=>c.need?(c.have<c.need?'tr-neg':'tr-pos'):'')
+    +sumRow(T('육성 중 (목표)','En desarrollo'),c=>c.tg||'');
+  const body=list.map((r,wi)=>{const w=r.w;
+    const tds=C.map((c,ci)=>{const x=r.mine[c.p],pl=sk[r.k+'|'+c.p],isMain=canon(w.process)===c.p;let inner='',tip=w.name+' · '+c.p;
+      if(x){if(x.st==='pass'){inner=`<span class="lv" style="background:${x.color}26;color:${x.color};border-color:${x.color}80">${esc(x.lb)}</span>`;tip+=` : ${x.lb} (${x.r.totalScore}${T('점','pts')}, ${x.r.date||''})`;}
+        else if(x.st==='ing'){inner='<span class="lv ing">⏳</span>';tip+=' : '+T('평가중','en evaluación');}
+        else{inner='<span class="lv fail">✕</span>';tip+=` : ${T('불합격','reprobado')} (${x.r.totalScore}${T('점','pts')}, ${x.r.date||''})`;}}
+      else if(isMain){inner='<span class="lv none">–</span>';tip+=' : '+T('평가 이력 없음','sin evaluación');}
+      if(pl&&pl.target_level&&!reached(x,pl.target_level)){const late=pl.status!=='hold'&&pl.target_date&&pl.target_date<td;
+        inner+=`<span class="tg${pl.status==='training'?' on':''}${late?' late':''}">▸${esc(pl.target_level)}</span>`;tip+=` | ${T('목표','objetivo')} ${pl.target_level}${pl.target_date?' ~'+pl.target_date:''}`;}
+      return `<td class="${isMain?'main':''}" title="${esc(tip)}" onclick="TRAIN.cell(${wi},${ci})">${inner}</td>`;}).join('');
+    return `<tr><td class="no">${wi+1}</td><td class="who" onclick="TRAIN.card(${wi})" title="${T('개인별 육성 카드 보기','Ver ficha individual')}"><div class="nm">${esc(w.name||'-')}</div><div class="sb">${esc(w.empId||'-')} · ${esc(pName(w.process)||'-')}</div></td>${tds}<td class="cnt" style="color:${r.np>=2?'var(--teal)':r.np?'var(--text)':'var(--text2)'}">${r.np||'-'}</td></tr>`;}).join('');
+  return `<table class="smx">${colg}<thead>${head}</thead><tbody>${sums}${body||`<tr><td colspan="${C.length+3}" style="padding:1.5rem;color:var(--text2);cursor:default">${T('조건에 맞는 인원이 없습니다','Sin resultados')}</td></tr>`}</tbody></table>`;
+}
+// 검색어는 표만 다시 그림 (입력칸 유지 — 한글 조합 끊김 방지)
+function filt(k,v){S.f[k]=v;if(k==='kw'){const D=matrixData();S._c=D.C;const list=mxList(D);const w=$('smxWrap');if(w)w.innerHTML=mxTable(D,list);const c=$('smxCnt');if(c)c.textContent=list.length;return;}renderMatrix();}
+
+// 칸 클릭 → 목표 등급/목표일
+function cell(wi,ci){
+  const w=S._w[wi],c=S._c[ci];if(!w||!c)return;
+  const k=keyOf(w),x=(latest()[k]||{})[c.p],pl=skillMap()[k+'|'+c.p]||{};
+  const cur=x?(x.st==='pass'?`<span style="color:${x.color};font-weight:800">${esc(x.lb)}</span> · ${x.r.totalScore}${T('점','pts')} · ${esc(x.r.date||'')}`:x.st==='ing'?`⏳ ${T('평가중','En evaluación')}`:`<span style="color:var(--red);font-weight:700">✕ ${T('불합격','Reprobado')}</span> · ${x.r.totalScore}${T('점','pts')} · ${esc(x.r.date||'')}`):`<span style="color:var(--text2)">${T('평가 이력 없음','Sin evaluación')}</span>`;
+  const G=grades().slice().reverse();
+  open(`${mhead('🎯 '+T('목표 등급 지정','Definir nivel objetivo'))}
+   <div class="info-box" style="margin-bottom:.9rem"><b style="color:var(--text)">${esc(w.name||'')}</b> (${esc(w.empId||'-')}) · ${T('현 공정','Proceso actual')}: ${esc(pName(w.process)||'-')}<br>
+    ${T('대상 공정','Proceso')}: <b class="hl">${esc(pName(c.p))}</b> · ${T('현재 수준','Nivel actual')}: ${cur}</div>
+   <div class="fg">
+    <div><label class="l">${T('목표 등급','Nivel objetivo')}</label><select id="spLv"><option value="">${T('— 목표 없음 —','— Sin objetivo —')}</option>${G.map(g=>`<option value="${esc(g.label)}" ${pl.target_level===g.label?'selected':''}>${esc(g.label)} · ${esc(isEs()?(g.descEs||g.desc||''):(g.desc||''))} (${g.minScore}+)</option>`).join('')}</select></div>
+    <div><label class="l">${T('목표일','Fecha objetivo')}</label><input type="date" id="spDt" value="${esc(pl.target_date||'')}"></div>
+    <div><label class="l">${T('진행 상태','Estado')}</label><select id="spSt">${[['plan',T('계획','Planeado')],['training',T('교육중 (OJT)','En capacitación (OJT)')],['hold',T('보류','En pausa')]].map(o=>`<option value="${o[0]}" ${(pl.status||'plan')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+    <div><label class="l">${T('교육 담당','Instructor')}</label><input type="text" id="spOw" value="${esc(pl.owner||'')}" placeholder="${T('교육조장 이름','Líder de capacitación')}"></div>
+    <div class="full"><label class="l">${T('메모','Nota')}</label><input type="text" id="spNt" value="${esc(pl.note||'')}"></div>
+   </div>
+   <div style="font-size:.75rem;color:var(--text2)">${T('현재 수준은 자격인증 평가 결과로만 바뀝니다. 목표 공정을 평가해 합격하면 자동으로 「달성」 처리됩니다.','El nivel actual solo cambia con una evaluación de calificación. Al aprobar el proceso objetivo se marca como logrado.')}</div>
+   <div class="mbtns">${pl.id?`<button class="btn btn-danger btn-sm" onclick="TRAIN.cellDel('${esc(pl.id)}')">${T('목표 삭제','Eliminar objetivo')}</button>`:''}<span style="flex:1"></span>
+    <button class="btn btn-secondary" onclick="TRAIN.close()">${T('닫기','Cerrar')}</button><button class="btn btn-primary" onclick="TRAIN.cellSave(${wi},${ci})">${T('저장','Guardar')}</button></div>`,620);
+}
+async function cellSave(wi,ci){
+  if(!guard())return;const w=S._w[wi],c=S._c[ci],k=keyOf(w);
+  const lv=$('spLv').value;if(!lv){toast(T('목표 등급을 선택하세요 (없애려면 「목표 삭제」)','Seleccione el nivel objetivo'));return;}
+  const row={emp_id:k,process:c.p,target_level:lv,target_date:$('spDt').value||null,status:$('spSt').value,owner:$('spOw').value.trim(),note:$('spNt').value.trim(),updated_by:userName(),updated_at:new Date().toISOString()};
+  try{const r=await sbFetch(`${TB.skill}?on_conflict=emp_id,process`,{method:'POST',body:JSON.stringify(row),headers:{'Prefer':'resolution=merge-duplicates,return=representation'}});
+    const sv=(r&&r[0])||row;S.skill=S.skill.filter(s=>!(s.emp_id===k&&s.process===c.p));S.skill.push(sv);close();renderMatrix();toast(T('목표를 저장했습니다','Objetivo guardado'));
+  }catch(e){toast(T('저장 실패: ','Error: ')+e.message,4000);}
+}
+async function cellDel(id){
+  if(!confirm(T('이 목표를 삭제할까요?','¿Eliminar este objetivo?')))return;
+  try{await sbFetch(`${TB.skill}?id=eq.${id}`,{method:'DELETE',headers:{'Prefer':''}});S.skill=S.skill.filter(s=>s.id!==id);close();render();toast(T('삭제했습니다','Eliminado'));}catch(e){toast(T('삭제 실패: ','Error: ')+e.message,4000);}
+}
+// 공정 표시·순서·필요인원 설정
+function mxCfg(){
+  const all=procInfo(true),hide=hiddenSet(all),mx=S.mx||{},al=aliasMap();S._pc=all;
+  const ord=p=>{const i=(mx.order||[]).indexOf(p);return i<0?'':i+1;};
+  const st=matrixData().colStat;const have=p=>{const c=st.find(x=>x.p===p);return c?c.have:'';};
+  open(`${mhead('⚙️ '+T('Skill Matrix 공정·필요인원 설정','Procesos y personal requerido'))}
+   <div class="info-box">${T('표에 보일 공정을 고르고, 공정별 <b class="hl">필요인원</b>(자격 보유자가 몇 명 있어야 하는지)을 입력하세요. 순서를 비우면 배치 인원이 많은 공정부터 표시됩니다. 조장·관리 직무는 기본으로 숨겨져 있습니다.<br>평가 이력에 <b class="hl">옛 공정명</b>이 남아 있으면(배치 0명) 「같은 공정」에서 현재 공정명을 골라 한 칸으로 합칠 수 있습니다 — 평가 이력 자체는 바뀌지 않습니다.','Elija los procesos visibles e ingrese el <b class="hl">personal requerido</b>. Si el historial conserva un <b class="hl">nombre antiguo</b> (0 asignados), elija en «Mismo proceso» el nombre actual para unirlos — el historial no se modifica.')}</div>
+   <div class="tr-scroll" style="max-height:52vh"><table class="tr-tbl"><colgroup><col style="width:48px"><col><col style="width:54px"><col style="width:54px"><col style="width:80px"><col style="width:64px"><col style="width:30%"></colgroup>
+   <thead><tr><th class="c">${T('표시','Ver')}</th><th>${T('공정','Proceso')}</th><th class="c">${T('배치','Asign.')}</th><th class="c">${T('보유','Calif.')}</th><th class="c">${T('필요인원','Requeridos')}</th><th class="c">${T('순서','Orden')}</th><th>${T('같은 공정 (합쳐 보기)','Mismo proceso (unir)')}</th></tr></thead>
+   <tbody>${all.map((o,i)=>`<tr><td class="c"><input type="checkbox" id="pcV${i}" ${hide.has(o.p)?'':'checked'} style="width:auto"></td><td>${esc(pName(o.p))}</td><td class="c">${o.n}</td><td class="c">${al[o.p]?'→':have(o.p)}</td>
+     <td class="c"><input type="number" min="0" id="pcN${i}" value="${need(o.p)||''}" style="padding:.2rem .3rem;text-align:center"></td><td class="c"><input type="number" min="1" id="pcO${i}" value="${ord(o.p)}" style="padding:.2rem .3rem;text-align:center"></td>
+     <td><select id="pcA${i}" style="padding:.2rem .3rem;font-size:.76rem"><option value="">${T('— 별도 공정 —','— Proceso propio —')}</option>${all.filter(x=>x.p!==o.p&&x.n>0).map(x=>`<option value="${esc(x.p)}" ${al[o.p]===x.p?'selected':''}>${esc(pName(x.p))}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
+   <div class="mbtns"><button class="btn btn-secondary" onclick="TRAIN.close()">${T('닫기','Cerrar')}</button><button class="btn btn-primary" onclick="TRAIN.mxCfgSave()">${T('저장','Guardar')}</button></div>`,760);
+}
+async function mxCfgSave(){
+  const all=S._pc||[],hide=[],nd={},ord=[],alias={};
+  all.forEach((o,i)=>{const a=$('pcA'+i).value;if(a){alias[o.p]=a;return;}if(!$('pcV'+i).checked)hide.push(o.p);const n=num($('pcN'+i).value);if(n>0)nd[o.p]=n;const od=num($('pcO'+i).value);if(od>0)ord.push([od,o.p]);});
+  Object.keys(alias).forEach(k=>{if(alias[alias[k]])delete alias[k];});   // 연쇄 지정 방지
+  const mx={hide,need:nd,order:ord.sort((a,b)=>a[0]-b[0]).map(x=>x[1]),alias};
+  try{await saveCfg('smxCfg',mx);S.mx=mx;close();renderMatrix();toast(T('설정을 저장했습니다','Configuración guardada'));}catch(e){toast(T('저장 실패: ','Error: ')+e.message,4000);}
+}
+function mxTitle(){return T(`작업자 숙련도·다기능 평가표 (Skill Matrix) — 가공생산팀 ${PLANT_KO}`,`Matriz de habilidades — Producción Maquinado ${PLANT_ES}`);}
+async function mxExcel(){
+  const {C,rows,sk,colStat,td}=matrixData(),G=grades();
+  const ci0=p=>{const i=C.findIndex(c=>c.p===p);return i<0?999:i;};
+  const list=rows.slice().sort((a,b)=>ci0(canon(a.w.process))-ci0(canon(b.w.process))||String(a.k).localeCompare(String(b.k),undefined,{numeric:true}));
+  const txt=(r,c)=>{const x=r.mine[c.p],pl=sk[r.k+'|'+c.p];let s=x?(x.st==='pass'?x.lb:x.st==='ing'?T('평가중','Eval.'):'X'):'';if(pl&&pl.target_level&&!reached(x,pl.target_level))s+=(s?' ':'')+'→'+pl.target_level;return s;};
+  const head=['No',T('사번','N° Emp.'),T('이름','Nombre'),T('입사일','Ingreso'),T('현 공정','Proceso actual'),...C.map(c=>pName(c.p)),T('합격 공정수','Proc. aprobados'),T('다기능','Multi')];
+  const pre=[['','','','',T('필요인원','Requeridos'),...colStat.map(c=>c.need||''),'',''],['','','','',T('자격 보유','Calificados'),...colStat.map(c=>c.have),'',''],['','','','',T('과부족','Balance'),...colStat.map(c=>c.need?c.have-c.need:''),'','']];
+  const data=list.map((r,i)=>[i+1,r.w.empId||'',r.w.name||'',r.w.hireDate||'',pName(r.w.process)||'',...C.map(c=>txt(r,c)),r.np,r.np>=2?'●':'']);
+  const gmap={};G.forEach(g=>gmap[g.label]=g.color);
+  const s1={name:'Skill Matrix',title:mxTitle(),sub:`${T('기준일','Fecha')}: ${td} · ${T('인원','Personal')} ${list.length} · L = ${T('자격인증 등급','nivel de calificación')}, X = ${T('불합격','reprobado')}, → = ${T('목표 등급','nivel objetivo')}`,
+    head,rows:[...pre,...data],widths:[5,13,30,11,24,...C.map(()=>6),8,7],freeze:5,rot:C.length,headH:120,left:[2,4],
+    style:(c,v,ri,ci)=>{if(ri<3){c.font={bold:true,size:10,color:{argb:(ri===2&&typeof v==='number'&&v<0)?'FFC0392B':'FF111111'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF3F4F6'}};return;}
+      if(ci>=5&&ci<5+C.length&&v){const lb=String(v).split(' ')[0].replace('→','');const base=String(v).startsWith('→')?null:String(v).split(' ')[0];
+        if(base&&gmap[base]){c.fill={type:'pattern',pattern:'solid',fgColor:{argb:tint(gmap[base])}};c.font={bold:true,size:10};}
+        else if(base==='X'){c.font={bold:true,size:10,color:{argb:'FFC0392B'}};}
+        else if(!base&&gmap[lb]){c.font={italic:true,size:9,color:{argb:'FF666666'}};}}
+      if(ci>=5&&ci<5+C.length&&list[ri-3]&&canon(list[ri-3].w.process)===C[ci-5].p&&!v){c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF3C4'}};}}};
+  const s2={name:T('공정별 현황','Por proceso'),title:T('공정별 자격 보유 현황','Calificados por proceso'),sub:`${T('기준일','Fecha')}: ${td}`,
+    head:[T('공정','Proceso'),T('배치인원','Asignados'),T('필요인원','Requeridos'),T('자격 보유','Calificados'),T('과부족','Balance'),...G.map(g=>g.label),T('불합격','Reprobados'),T('평가중','En eval.'),T('육성 중','En desarrollo')],
+    rows:colStat.map(c=>[pName(c.p),c.assigned,c.need||'',c.have,c.need?c.have-c.need:'',...G.map(g=>c.by[g.label]||0),c.fail,c.ing,c.tg]),widths:[30,10,10,10,10,...G.map(()=>7),10,10,10],left:[0],
+    style:(c,v,ri,ci)=>{if(ci===4&&typeof v==='number'&&v<0)c.font={bold:true,size:10,color:{argb:'FFC0392B'}};}};
+  const lt=latest();
+  const s3={name:T('육성 목표','Objetivos'),title:T('다기능·등급 향상 육성 목표','Objetivos de desarrollo'),sub:`${T('기준일','Fecha')}: ${td}`,
+    head:[T('사번','N° Emp.'),T('이름','Nombre'),T('현 공정','Proceso actual'),T('목표 공정','Proceso objetivo'),T('현재 수준','Nivel actual'),T('목표 등급','Nivel objetivo'),T('목표일','Fecha objetivo'),T('상태','Estado'),T('교육 담당','Instructor'),T('메모','Nota')],
+    rows:S.skill.filter(s=>s.target_level).map(s=>{const w=wByKey(s.emp_id)||{},x=(lt[s.emp_id]||{})[s.process];const ok=reached(x,s.target_level);
+      return [s.emp_id,w.name||'',pName(w.process)||'',pName(s.process),x?(x.st==='pass'?x.lb:x.st==='ing'?T('평가중','Eval.'):'X'):'-',s.target_level,s.target_date||'',ok?T('달성','Logrado'):s.status==='hold'?T('보류','Pausa'):(s.target_date&&s.target_date<td)?T('기한 경과','Vencido'):s.status==='training'?T('교육중','En capacitación'):T('계획','Planeado'),s.owner||'',s.note||''];}),
+    widths:[13,30,24,24,10,10,12,12,16,30],left:[1,2,3,9]};
+  await exportXlsx(`SkillMatrix_${PLANT_KO}_${td}.xlsx`,[s1,s2,s3]);
+}
+function mxPrint(){
+  const {C,rows,sk,colStat,td}=matrixData();
+  const list=S._w.length?S._w.map(w=>rows.find(r=>r.w===w)).filter(Boolean):rows;
+  const cellT=(r,c)=>{const x=r.mine[c.p],pl=sk[r.k+'|'+c.p];let s=x?(x.st==='pass'?`<span class="lv">${esc(x.lb)}</span>`:x.st==='ing'?'…':'✕'):'';if(pl&&pl.target_level&&!reached(x,pl.target_level))s+=`<span class="tg">▸${esc(pl.target_level)}</span>`;return `<td class="${canon(r.w.process)===c.p?'main':''}">${s}</td>`;};
+  const body=docHead(mxTitle(),`${T('기준일','Fecha')}: ${td} · ${T('인원','Personal')} ${list.length}${S.f.proc?' · '+pName(S.f.proc):''}`)
+   +`<table><thead><tr><th style="width:7mm">No</th><th style="width:20mm">${T('사번','N°')}</th><th style="width:48mm">${T('이름','Nombre')}</th>${C.map(c=>`<th><div class="vh">${esc(pName(c.p))}</div></th>`).join('')}<th style="width:9mm">${T('공정수','N°')}</th></tr>
+    <tr><th colspan="3" style="text-align:right">${T('필요인원 / 자격 보유','Requeridos / Calificados')}</th>${colStat.map(c=>`<th style="${c.need&&c.have<c.need?'color:#c0392b':''}">${c.need||'-'}/${c.have}</th>`).join('')}<th></th></tr></thead>
+    <tbody>${list.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.w.empId||'')}</td><td class="l">${esc(r.w.name||'')}</td>${C.map(c=>cellT(r,c)).join('')}<td><b>${r.np||''}</b></td></tr>`).join('')}</tbody></table>
+    <div style="margin-top:5px;font-size:9px">${grades().map(g=>`<b>${esc(g.label)}</b> ${esc(isEs()?(g.descEs||g.desc||''):(g.desc||''))}(${g.minScore}+)`).join(' · ')} · ✕ ${T('불합격','reprobado')} · … ${T('평가중','en evaluación')} · ▸ ${T('목표 등급','nivel objetivo')} · <span class="main" style="padding:0 6px;border:1px solid #999">&nbsp;</span> ${T('현재 배치 공정','proceso asignado')}</div>`;
+  printDoc('Skill Matrix',body,'A3 landscape');
+}
+// ── 📅 교육계획·실적 ───────────────────────────────────────────
+const yPlans=()=>S.plans.filter(p=>+p.year===+S.year);
+const yLogs=()=>S.logs.filter(l=>l.date&&+String(l.date).slice(0,4)===+S.year);
+const logsAt=(planId,m)=>yLogs().filter(l=>l.plan_id===planId&&+String(l.date).slice(5,7)===m);
+function cellState(p,m){
+  const L=logsAt(p.id,m),planned=(p.months||[]).includes(m),done=L.filter(l=>!l.skipped).length,skip=L.length>0&&!done;
+  const now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1,past=(+S.year<cy)||(+S.year===cy&&m<cm),cur=(+S.year===cy&&m===cm);
+  let st='';
+  if(planned){st=done?'done':skip?'skip':past?'late':cur?'due':'plan';}else if(done)st='extra';else if(skip)st='skip';
+  return {st,L,done,planned,cur};
+}
+const ST_ICON={done:['●','var(--green)'],skip:['–','var(--text2)'],late:['▲','var(--red)'],due:['○','var(--gold)'],plan:['○','#666'],extra:['◎','var(--teal)']};
+function planStats(){
+  let plan=0,due=0,done=0,late=0;const now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1;
+  yPlans().forEach(p=>(p.months||[]).forEach(m=>{plan++;const s=cellState(p,m).st;const isDue=(+S.year<cy)||(+S.year===cy&&m<=cm);if(isDue)due++;if(s==='done'||s==='skip'){done++;if(!isDue)due++;}if(s==='late')late++;}));
+  const L=yLogs().filter(l=>!l.skipped);
+  return {plan,due,done,late,sessions:L.length,people:L.reduce((a,l)=>a+num(l.attend_count),0),hours:L.reduce((a,l)=>a+num(l.hours),0),extra:L.filter(l=>!l.plan_id).length};
+}
+function renderPlan(){
+  const root=$('trRoot'),P=yPlans(),st=planStats(),cy=new Date().getFullYear();
+  const years=[...new Set([cy-1,cy,cy+1,...S.plans.map(p=>+p.year)])].sort();
+  const rows=P.map((p,i)=>{const pi=S.plans.indexOf(p);let pc=0,dc=0;
+    const cells=[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>{const c=cellState(p,m);if(c.planned)pc++;if(c.planned&&(c.st==='done'||c.st==='skip'))dc++;const ic=ST_ICON[c.st];
+      return `<td class="mc${c.cur?' cur':''}" onclick="TRAIN.planCell(${pi},${m})" title="${m}${T('월','')}">${ic?`<span style="color:${ic[1]}">${ic[0]}</span>${c.done>1?`<sup style="font-size:.75rem;color:var(--text2)">${c.done}</sup>`:''}`:''}</td>`;}).join('');
+    const meta=[p.target,p.method,p.hours?p.hours+'h':'',p.instructor].filter(Boolean).map(esc).join(' · ');
+    return `<tr><td>${i+1}</td><td>${catChip(p.category)}</td><td class="ti" onclick="TRAIN.planEdit(${pi})" title="${T('눌러서 수정','Clic para editar')}"><b>${esc(isEs()?(p.title_es||p.title):p.title)}</b><div class="meta">${meta||'&nbsp;'}${(p.months||[]).length?'':` · <span style="color:var(--orange)">${T('수시','Según necesidad')}</span>`}</div></td>${cells}<td>${pc?`${dc}/${pc}`:'-'}</td></tr>`;}).join('');
+  const logs=yLogs();
+  const planOf=id=>S.plans.find(p=>p.id===id);
+  const logRows=logs.map(l=>{const li=S.logs.indexOf(l),p=planOf(l.plan_id);
+    return `<tr><td>${esc(l.date)}</td><td>${catChip(l.category||(p&&p.category)||'etc')}</td><td class="wrap"><b>${esc(l.title||(p&&p.title)||'')}</b>${l.plan_id?'':` <span style="color:var(--teal);font-size:.75rem">${T('계획 외','Fuera de plan')}</span>`}</td>
+     <td class="c">${l.skipped?'-':(num(l.hours)||'-')}</td><td>${esc(l.instructor||'')}</td><td class="c">${l.skipped?`<span style="color:var(--text2)">${T('대상 없음','Sin personal')}</span>`:`<b>${num(l.attend_count)}</b>`}</td><td class="wrap">${esc(l.result||'')}</td>
+     <td class="c"><button class="btn btn-secondary" onclick="TRAIN.logEdit(${li})">${T('보기·수정','Ver / editar')}</button></td></tr>`;}).join('');
+  root.innerHTML=`
+  <div class="tr-kpis">
+    ${kpi(T('연간 계획','Plan anual'),st.plan,`${P.length} ${T('과정','cursos')}`)}
+    ${kpi(T('누계 대상','Programados a la fecha'),st.due,T('이번 달까지 계획분','Hasta este mes'))}
+    ${kpi(T('실시','Realizados'),st.done,`${T('실시율','Cumplimiento')} ${pct(st.done,st.due)}%`,'var(--green)')}
+    ${kpi(T('지연','Atrasados'),st.late,T('계획 월 경과·미실시','Mes vencido sin realizar'),st.late?'var(--red)':'var(--text)')}
+    ${kpi(T('교육 연인원','Participantes'),st.people,`${st.sessions} ${T('회 실시','sesiones')}${st.extra?` · ${T('계획 외','extra')} ${st.extra}`:''}`,'var(--teal)')}
+    ${kpi(T('교육 시간','Horas'),Math.round(st.hours*10)/10,T('회당 시간 합계','Suma por sesión'),'var(--gold)')}
+  </div>
+  <div class="card">
+    <div class="tr-bar">
+      <div class="card-title" style="margin:0;border:none;padding:0">📅 ${T('연간 교육계획','Plan anual de capacitación')}</div>
+      <select onchange="TRAIN.setYear(this.value)">${years.map(y=>`<option value="${y}" ${y===+S.year?'selected':''}>${y}${T('년','')}</option>`).join('')}</select>
+      <span style="margin-left:auto"></span>
+      ${P.length?'':`<button class="btn btn-gold btn-sm" onclick="TRAIN.planDraft()">📋 ${T('기본 계획 초안 불러오기','Cargar plan base')}</button>`}
+      <button class="btn btn-primary btn-sm" onclick="TRAIN.planEdit(-1)">＋ ${T('교육과정 추가','Agregar curso')}</button>
+      <button class="btn btn-teal btn-sm" onclick="TRAIN.logEdit(-1)">＋ ${T('교육 실시 등록','Registrar sesión')}</button>
+      <button class="btn btn-secondary btn-sm" onclick="TRAIN.planExcel()">📊 ${T('엑셀','Excel')}</button>
+      <button class="btn btn-secondary btn-sm" onclick="TRAIN.planPrint()">🖨 ${T('인쇄','Imprimir')}</button>
+    </div>
+    <div class="tr-legend"><span><b style="color:#888">○</b> ${T('계획','Planeado')}</span><span><b style="color:var(--gold)">○</b> ${T('이번 달 예정','Este mes')}</span><span><b style="color:var(--green)">●</b> ${T('실시 완료','Realizado')}</span><span><b style="color:var(--red)">▲</b> ${T('지연 (미실시)','Atrasado')}</span><span><b style="color:var(--teal)">◎</b> ${T('계획 외 실시','Fuera de plan')}</span><span><b>–</b> ${T('대상자 없음','Sin personal')}</span>
+      <span style="margin-left:auto">${T('월 칸을 누르면 실시 등록·내역 확인, 과정명을 누르면 계획 수정','Clic en el mes: registrar / ver · clic en el curso: editar')}</span></div>
+    ${P.length?`<table class="tpl"><colgroup><col style="width:34px"><col style="width:96px"><col>${'<col style="width:44px">'.repeat(12)}<col style="width:74px"></colgroup>
+      <thead><tr><th>No</th><th>${T('구분','Tipo')}</th><th>${T('교육과정 (대상 · 방법 · 시간 · 강사)','Curso (dirigido a · método · horas · instructor)')}</th>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>`<th>${m}${T('월','')}</th>`).join('')}<th>${T('실시/계획','Real/Plan')}</th></tr></thead><tbody>${rows}</tbody></table>`
+     :`<div class="empty-state"><div class="empty-icon">📅</div>${S.year}${T('년 교육계획이 없습니다. 「기본 계획 초안 불러오기」로 시작한 뒤 수정하거나 「교육과정 추가」로 직접 입력하세요.',': sin plan. Use «Cargar plan base» y edítelo, o agregue cursos manualmente.')}</div>`}
+  </div>
+  <div class="card">
+    <div class="tr-bar"><div class="card-title" style="margin:0;border:none;padding:0">📝 ${T('교육 실시 기록','Registro de sesiones')} (${logs.length})</div></div>
+    ${logs.length?`<div class="tr-scroll"><table class="tr-tbl"><colgroup><col style="width:96px"><col style="width:100px"><col><col style="width:58px"><col style="width:130px"><col style="width:84px"><col style="width:24%"><col style="width:104px"></colgroup>
+      <thead><tr><th>${T('실시일','Fecha')}</th><th>${T('구분','Tipo')}</th><th>${T('교육과정','Curso')}</th><th class="c">${T('시간','Horas')}</th><th>${T('강사','Instructor')}</th><th class="c">${T('참석','Asist.')}</th><th>${T('평가·결과','Evaluación / resultado')}</th><th></th></tr></thead><tbody>${logRows}</tbody></table></div>`
+     :`<div class="empty-state" style="padding:1.2rem">${T('등록된 실시 기록이 없습니다','Sin sesiones registradas')}</div>`}
+  </div>`;
+}
+function setYear(y){S.year=+y;renderPlan();}
+
+// 계획(과정) 추가·수정
+function planEdit(pi){
+  const p=pi>=0?S.plans[pi]:{year:S.year,category:'quality',months:[]};S._pm=new Set(p.months||[]);
+  const mb=[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>`<label class="${S._pm.has(m)?'on':''}" onclick="TRAIN.pm(${m},this)">${m}</label>`).join('');
+  open(`${mhead('📅 '+(pi>=0?T('교육과정 수정','Editar curso'):T('교육과정 추가','Agregar curso'))+` · ${S.year}`)}
+   <div class="fg">
+    <div><label class="l">${T('구분','Tipo')}</label><select id="plCat">${Object.keys(CAT).map(k=>`<option value="${k}" ${p.category===k?'selected':''}>${T(CAT[k][0],CAT[k][1])}</option>`).join('')}</select></div>
+    <div><label class="l">${T('교육 방법','Método')}</label><input type="text" id="plMe" list="plMeL" value="${esc(p.method||'')}"><datalist id="plMeL"><option value="${T('이론','Teoría')}"><option value="OJT"><option value="${T('실습','Práctica')}"><option value="${T('이론+실습','Teoría + práctica')}"><option value="${T('평가','Evaluación')}"></datalist></div>
+    <div class="full"><label class="l">${T('교육과정명 (한국어)','Nombre del curso (coreano)')}</label><input type="text" id="plTi" value="${esc(p.title||'')}"></div>
+    <div class="full"><label class="l">${T('교육과정명 (스페인어)','Nombre del curso (español)')}</label><input type="text" id="plTe" value="${esc(p.title_es||'')}"></div>
+    <div><label class="l">${T('교육 대상','Dirigido a')}</label><input type="text" id="plTg" value="${esc(p.target||'')}" placeholder="${T('예: 신규 입사자 / 전 작업자','Ej.: nuevo ingreso / todos')}"></div>
+    <div><label class="l">${T('대상 공정 (비우면 전체)','Proceso (vacío = todos)')}</label><input type="text" id="plPr" list="plPrL" value="${esc(p.process||'')}"><datalist id="plPrL">${procInfo().map(o=>`<option value="${esc(o.p)}">`).join('')}</datalist></div>
+    <div><label class="l">${T('교육 시간 (h/회)','Horas por sesión')}</label><input type="number" min="0" step="0.5" id="plHr" value="${p.hours||''}"></div>
+    <div><label class="l">${T('강사·담당','Instructor')}</label><input type="text" id="plIn" value="${esc(p.instructor||'')}"></div>
+    <div class="full"><label class="l">${T('평가 방법 · 합격 기준','Método de evaluación · criterio')}</label><input type="text" id="plEv" value="${esc(p.eval_method||'')}"></div>
+    <div class="full"><label class="l">${T('계획 월 (누르면 선택 · 비우면 「수시」)','Meses planeados (vacío = según necesidad)')}
+      <span style="float:right"><a href="javascript:void 0" onclick="TRAIN.pmSet([1,2,3,4,5,6,7,8,9,10,11,12])" style="color:var(--sky)">${T('매월','Mensual')}</a> · <a href="javascript:void 0" onclick="TRAIN.pmSet([3,6,9,12])" style="color:var(--sky)">${T('분기','Trimestral')}</a> · <a href="javascript:void 0" onclick="TRAIN.pmSet([6,12])" style="color:var(--sky)">${T('반기','Semestral')}</a> · <a href="javascript:void 0" onclick="TRAIN.pmSet([])" style="color:var(--sky)">${T('지우기','Limpiar')}</a></span></label>
+      <div class="months" id="plMo">${mb}</div></div>
+    <div class="full"><label class="l">${T('비고','Notas')}</label><input type="text" id="plNt" value="${esc(p.note||'')}"></div>
+   </div>
+   <div class="mbtns">${pi>=0?`<button class="btn btn-danger btn-sm" onclick="TRAIN.planDel(${pi})">${T('과정 삭제','Eliminar curso')}</button>`:''}<span style="flex:1"></span>
+    <button class="btn btn-secondary" onclick="TRAIN.close()">${T('닫기','Cerrar')}</button><button class="btn btn-primary" onclick="TRAIN.planSave(${pi})">${T('저장','Guardar')}</button></div>`,760);
+}
+function pm(m,el){if(S._pm.has(m)){S._pm.delete(m);el.classList.remove('on');}else{S._pm.add(m);el.classList.add('on');}}
+function pmSet(a){S._pm=new Set(a);document.querySelectorAll('#plMo label').forEach((l,i)=>l.classList.toggle('on',S._pm.has(i+1)));}
+async function planSave(pi){
+  if(!guard())return;const ti=$('plTi').value.trim();if(!ti){toast(T('교육과정명을 입력하세요','Ingrese el nombre del curso'));return;}
+  const row={year:+S.year,category:$('plCat').value,title:ti,title_es:$('plTe').value.trim(),target:$('plTg').value.trim(),process:$('plPr').value.trim(),method:$('plMe').value.trim(),hours:num($('plHr').value),instructor:$('plIn').value.trim(),eval_method:$('plEv').value.trim(),months:[...S._pm].sort((a,b)=>a-b),note:$('plNt').value.trim(),updated_at:new Date().toISOString()};
+  try{
+    if(pi>=0){const r=await sbFetch(`${TB.plan}?id=eq.${S.plans[pi].id}`,{method:'PATCH',body:JSON.stringify(row)});S.plans[pi]=Object.assign({},S.plans[pi],(r&&r[0])||row);}
+    else{row.sort_order=yPlans().length;const r=await sbFetch(TB.plan,{method:'POST',body:JSON.stringify(row)});S.plans.push((r&&r[0])||row);}
+    close();renderPlan();toast(T('저장했습니다','Guardado'));
+  }catch(e){toast(T('저장 실패: ','Error: ')+e.message,4000);}
+}
+async function planDel(pi){
+  const p=S.plans[pi],n=S.logs.filter(l=>l.plan_id===p.id).length;
+  if(!confirm(T(`「${p.title}」 과정을 삭제할까요?`+(n?`\n(실시 기록 ${n}건은 「계획 외」로 남습니다)`:''),`¿Eliminar el curso «${p.title_es||p.title}»?`+(n?`\n(${n} sesiones quedarán como «fuera de plan»)`:''))))return;
+  try{await sbFetch(`${TB.plan}?id=eq.${p.id}`,{method:'DELETE',headers:{'Prefer':''}});S.plans.splice(pi,1);S.logs.forEach(l=>{if(l.plan_id===p.id)l.plan_id=null;});close();renderPlan();toast(T('삭제했습니다','Eliminado'));}catch(e){toast(T('삭제 실패: ','Error: ')+e.message,4000);}
+}
+// 기본 계획 초안 (올해는 이번 달부터, 다른 해는 1~12월)
+async function planDraft(){
+  if(!guard())return;
+  const cy=new Date().getFullYear(),cm=new Date().getMonth()+1,from=(+S.year===cy)?cm:1;
+  const mm=a=>a.filter(m=>m>=from),all=[1,2,3,4,5,6,7,8,9,10,11,12];
+  const D=[
+   ['new','신입사원 입문교육 (회사·안전·품질 기본, 작업표준)','Inducción de nuevo ingreso (empresa, seguridad, calidad básica, estándar de trabajo)','신규 입사자','','이론',8,'교육조장','이수 확인 (참석자 서명)',mm(all)],
+   ['ojt','신입 OJT (배치 공정 작업표준·설비 조작·자주검사)','OJT de nuevo ingreso (estándar del proceso, operación del equipo, autoinspección)','신규 입사자','','OJT',80,'교육조장','OJT 체크시트 — 필수 항목 전부 수행 가능',mm(all)],
+   ['eval','신입사원 자격인증평가 (입사 15~17일)','Evaluación de calificación — nuevo ingreso (día 15–17)','신규 입사자','','평가',2,'','⑦ 평가기준 — 신입 배점·합격 기준',mm(all)],
+   ['eval','정기 자격인증평가','Evaluación periódica de calificación','전 작업자','','평가',2,'','⑦ 평가기준 — 정기 배점·합격 기준',mm([6,12])],
+   ['quality','품질·불량사례 교육 (불량 유형·판별)','Calidad y casos de defectos (tipos e identificación)','전 작업자','','이론',1,'','교육 후 확인 문제',mm([3,6,9,12])],
+   ['quality','압착고 측정·MSA 교육','Medición de altura de crimpado y MSA','압착 공정 작업자','','이론+실습',2,'','MSA(GR&R) 조 평가',mm([5,11])],
+   ['multi','다기능 교차교육 (Skill Matrix 목표 공정 OJT)','Capacitación cruzada multi-habilidad (OJT del proceso objetivo)','다기능 육성 대상자','','OJT',40,'교육조장','목표 공정 자격인증평가',mm([2,5,8,11])],
+   ['leader','교육조장·리더 양성교육 (지도 방법·평가 방법)','Formación de líderes de capacitación (método de instrucción y evaluación)','교육조장·조장','','이론+실습',4,'','지도 실습 확인',mm([1,7])],
+   ['re','재교육 (불합격·등급 하락·목표 미달자)','Reentrenamiento (reprobados, baja de nivel, objetivo vencido)','사후관리 대상자','','이론+OJT',4,'교육조장','재평가',[]]
+  ];
+  const nD=D.filter(d=>d[0]==='re'||d[9].length).length;
+  if(!confirm(T(`${S.year}년 기본 교육계획 초안 ${nD}개 과정을 넣을까요?\n(넣은 뒤 과정명을 눌러 수정·삭제할 수 있습니다${from>1?` · 올해는 ${from}월 이후 계획분만`:''})`,`¿Cargar el plan base ${S.year} (${nD} cursos)?\n(Después puede editarlo o eliminarlo)`)))return;
+  const D2=D.filter(d=>d[0]==='re'||d[9].length);
+  const rows=D2.map((d,i)=>({year:+S.year,category:d[0],title:d[1],title_es:d[2],target:d[3],process:d[4],method:d[5],hours:d[6],instructor:d[7],eval_method:d[8],months:d[9],note:'',sort_order:i}));
+  try{const r=await sbFetch(TB.plan,{method:'POST',body:JSON.stringify(rows)});S.plans.push(...((r&&r.length)?r:rows));renderPlan();toast(T('초안을 넣었습니다 — 내용을 확인·수정하세요','Plan base cargado — revíselo'),3600);}catch(e){toast(T('저장 실패: ','Error: ')+e.message,4000);}
+}
+// 월 칸 → 해당 월 실시 내역 + 등록
+function planCell(pi,m){
+  const p=S.plans[pi],c=cellState(p,m);
+  const rows=c.L.map(l=>{const li=S.logs.indexOf(l);return `<tr><td>${esc(l.date)}</td><td class="c">${l.skipped?T('대상 없음','Sin personal'):num(l.attend_count)+T('명','')}</td><td>${esc(l.instructor||'')}</td><td class="wrap">${esc(l.result||'')}</td><td class="c"><button class="btn btn-secondary" onclick="TRAIN.logEdit(${li})">${T('보기·수정','Ver / editar')}</button></td></tr>`;}).join('');
+  open(`${mhead(`${catChip(p.category)} ${esc(isEs()?(p.title_es||p.title):p.title)} · ${S.year}-${String(m).padStart(2,'0')}`)}
+   <div class="info-box">${c.planned?T('이 달은 <b class="hl">계획된 달</b>입니다.','Mes <b class="hl">planeado</b>.'):T('이 달은 계획에 없습니다 (실시하면 「계획 외」로 표시).','Mes no planeado (se marcará «fuera de plan»).')} ${p.eval_method?`<br>${T('평가 방법','Evaluación')}: ${esc(p.eval_method)}`:''}</div>
+   ${rows?`<table class="tr-tbl"><colgroup><col style="width:96px"><col style="width:84px"><col style="width:120px"><col><col style="width:104px"></colgroup><thead><tr><th>${T('실시일','Fecha')}</th><th class="c">${T('참석','Asist.')}</th><th>${T('강사','Instructor')}</th><th>${T('평가·결과','Resultado')}</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:`<div class="empty-state" style="padding:1rem">${T('이 달 실시 기록이 없습니다','Sin sesiones este mes')}</div>`}
+   <div class="mbtns"><button class="btn btn-secondary" onclick="TRAIN.close()">${T('닫기','Cerrar')}</button>
+    <button class="btn btn-secondary" onclick="TRAIN.logSkip(${pi},${m})">${T('대상자 없음 처리','Marcar sin personal')}</button>
+    <button class="btn btn-teal" onclick="TRAIN.logEdit(-1,${pi},${m})">＋ ${T('교육 실시 등록','Registrar sesión')}</button></div>`,760);
+}
+async function logSkip(pi,m){
+  if(!guard())return;const p=S.plans[pi];
+  const last=new Date(S.year,m,0).getDate(),td=today(),d=`${S.year}-${String(m).padStart(2,'0')}-${String(last).padStart(2,'0')}`;
+  const row={plan_id:p.id,date:d>td&&td.slice(0,7)===d.slice(0,7)?td:d,title:p.title,category:p.category,hours:0,instructor:'',place:'',attendees:[],attend_count:0,result:T('대상자 없음','Sin personal'),note:'',skipped:true,created_by:userName()};
+  try{const r=await sbFetch(TB.log,{method:'POST',body:JSON.stringify(row)});S.logs.unshift((r&&r[0])||row);close();renderPlan();toast(T('대상자 없음으로 처리했습니다','Marcado sin personal'));}catch(e){toast(T('저장 실패: ','Error: ')+e.message,4000);}
+}
+// 실시 등록·수정 (참석자 선택)
+function logEdit(li,pi,m){
+  let l;
+  if(li>=0)l=S.logs[li];
+  else{const p=pi>=0?S.plans[pi]:null,td=today();let d=td;
+    if(p&&m){const ym=`${S.year}-${String(m).padStart(2,'0')}`;d=td.slice(0,7)===ym?td:ym+'-01';}
+    l={plan_id:p?p.id:null,date:d,title:p?p.title:'',category:p?p.category:'etc',hours:p?p.hours:'',instructor:p?p.instructor:'',place:'',attendees:[],result:'',note:''};}
+  S._att=new Map((l.attendees||[]).map(a=>[String(a.e),a.n||'']));S._attF={kw:'',proc:(S.plans.find(p=>p.id===l.plan_id)||{}).process||'',ym:''};
+  if(S._attF.proc&&!procInfo().some(o=>o.p===S._attF.proc))S._attF.proc='';
+  if(li>=0){S._attF.proc='';S._attF.only=S._att.size>0;}
+  const yms=[...new Set(workers().map(w=>String(w.hireDate||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort().reverse();
+  const P=S.plans.filter(p=>+p.year===+String(l.date||today()).slice(0,4)||p.id===l.plan_id);
+  open(`${mhead('📝 '+(li>=0?T('교육 실시 기록','Sesión de capacitación'):T('교육 실시 등록','Registrar sesión')))}
+   <div class="fg">
+    <div class="full"><label class="l">${T('교육과정 (계획)','Curso (plan)')}</label><select id="lgPl" onchange="TRAIN.logPlan(this.value)"><option value="">${T('— 계획 외 교육 —','— Fuera de plan —')}</option>${P.map(p=>`<option value="${esc(p.id)}" ${p.id===l.plan_id?'selected':''}>[${T(CAT[p.category]?CAT[p.category][0]:'',CAT[p.category]?CAT[p.category][1]:'')}] ${esc(isEs()?(p.title_es||p.title):p.title)}</option>`).join('')}</select></div>
+    <div class="full"><label class="l">${T('교육명','Nombre de la sesión')}</label><input type="text" id="lgTi" value="${esc(l.title||'')}"></div>
+    <div><label class="l">${T('구분','Tipo')}</label><select id="lgCat">${Object.keys(CAT).map(k=>`<option value="${k}" ${(l.category||'etc')===k?'selected':''}>${T(CAT[k][0],CAT[k][1])}</option>`).join('')}</select></div>
+    <div><label class="l">${T('실시일','Fecha')}</label><input type="date" id="lgDt" value="${esc(l.date||'')}"></div>
+    <div><label class="l">${T('교육 시간 (h)','Horas')}</label><input type="number" min="0" step="0.5" id="lgHr" value="${l.hours||''}"></div>
+    <div><label class="l">${T('강사','Instructor')}</label><input type="text" id="lgIn" value="${esc(l.instructor||'')}"></div>
+    <div><label class="l">${T('장소','Lugar')}</label><input type="text" id="lgPc" value="${esc(l.place||'')}"></div>
+    <div><label class="l">${T('평가·결과','Evaluación / resultado')}</label><input type="text" id="lgRs" value="${esc(l.result||'')}" placeholder="${T('예: 확인 문제 전원 합격','Ej.: todos aprobaron')}"></div>
+    <div class="full"><label class="l">${T('비고','Notas')}</label><input type="text" id="lgNt" value="${esc(l.note||'')}"></div>
+   </div>
+   <div class="sec">👥 ${T('참석자','Participantes')} — <span id="lgCnt" style="color:var(--text)">${S._att.size}</span>${T('명 선택','seleccionados')}</div>
+   <div class="tr-bar" style="margin-bottom:.4rem">
+    <input type="text" placeholder="${T('이름·사번 검색','Buscar')}" oninput="TRAIN.attF('kw',this.value)" style="width:140px">
+    <select id="lgFp" onchange="TRAIN.attF('proc',this.value)"><option value="">${T('전체 공정','Todos los procesos')}</option>${procInfo().map(o=>`<option value="${esc(o.p)}" ${o.p===S._attF.proc?'selected':''}>${esc(pName(o.p))} (${o.n})</option>`).join('')}</select>
+    <select onchange="TRAIN.attF('ym',this.value)"><option value="">${T('전체 입사월','Todo ingreso')}</option>${yms.map(y=>`<option value="${y}">${y} ${T('입사','ingreso')}</option>`).join('')}</select>
+    <button class="btn btn-secondary btn-sm" onclick="TRAIN.attAll(true)">${T('표시 인원 전체 선택','Seleccionar visibles')}</button>
+    <button class="btn btn-secondary btn-sm" onclick="TRAIN.attAll(false)">${T('표시 인원 해제','Quitar visibles')}</button>
+    <label><input type="checkbox" id="lgOnly" ${S._attF.only?'checked':''} onchange="TRAIN.attF('only',this.checked)">${T('선택된 인원만','Solo seleccionados')}</label>
+   </div>
+   <div class="att-list" id="lgList"></div>
+   <div style="display:flex;gap:.5rem;margin-top:.5rem;align-items:flex-start"><textarea id="lgPaste" rows="2" placeholder="${T('사번을 붙여넣어 한 번에 추가 (줄바꿈·쉼표·공백 구분)','Pegue N° de empleado para agregar (saltos de línea, comas o espacios)')}" style="font-size:.78rem"></textarea><button class="btn btn-secondary btn-sm" style="white-space:nowrap" onclick="TRAIN.attPaste()">${T('붙여넣기 추가','Agregar')}</button></div>
+   <div class="mbtns">${li>=0?`<button class="btn btn-danger btn-sm" onclick="TRAIN.logDel(${li})">${T('기록 삭제','Eliminar')}</button><button class="btn btn-secondary btn-sm" onclick="TRAIN.logPrint(${li})">🖨 ${T('참석자 명단 인쇄','Imprimir lista')}</button>`:''}<span style="flex:1"></span>
+    <button class="btn btn-secondary" onclick="TRAIN.close()">${T('닫기','Cerrar')}</button><button class="btn btn-primary" onclick="TRAIN.logSave(${li})">${T('저장','Guardar')}</button></div>`,820);
+  attRender();
+}
+function logPlan(id){const p=S.plans.find(x=>x.id===id);if(!p)return;$('lgTi').value=p.title||'';$('lgCat').value=p.category||'etc';if(p.hours)$('lgHr').value=p.hours;if(p.instructor&&!$('lgIn').value)$('lgIn').value=p.instructor;
+  if(p.process&&procInfo().some(o=>o.p===p.process)){S._attF.proc=p.process;$('lgFp').value=p.process;attRender();}}
+function attVisible(){const f=S._attF||{},kw=String(f.kw||'').toLowerCase().trim();
+  return workers().filter(w=>{const k=keyOf(w);if(f.only&&!S._att.has(k))return false;if(f.proc&&w.process!==f.proc)return false;if(f.ym&&String(w.hireDate||'').slice(0,7)!==f.ym)return false;
+    if(kw&&!(String(w.name||'').toLowerCase().includes(kw)||String(w.empId||'').toLowerCase().includes(kw)))return false;return true;});}
+function attRender(){const el=$('lgList');if(!el)return;const V=attVisible();S._attV=V;
+  el.innerHTML=V.length?V.map((w,i)=>`<label><input type="checkbox" ${S._att.has(keyOf(w))?'checked':''} onchange="TRAIN.attT(${i},this.checked)"><b>${esc(w.name||'-')}</b><span style="color:var(--text2);font-size:.75rem">${esc(w.empId||'')}</span><span class="p">${esc(pName(w.process)||'')}${w.hireDate?' · '+esc(w.hireDate):''}</span></label>`).join(''):`<div style="padding:.8rem;color:var(--text2);font-size:.78rem;text-align:center">${T('해당 인원이 없습니다','Sin personal')}</div>`;
+  const c=$('lgCnt');if(c)c.textContent=S._att.size;}
+function attF(k,v){S._attF[k]=v;attRender();}
+function attT(i,on){const w=S._attV[i];if(!w)return;const k=keyOf(w);if(on)S._att.set(k,w.name||'');else S._att.delete(k);const c=$('lgCnt');if(c)c.textContent=S._att.size;}
+function attAll(on){(S._attV||[]).forEach(w=>{const k=keyOf(w);if(on)S._att.set(k,w.name||'');else S._att.delete(k);});attRender();}
+function attPaste(){const ids=String($('lgPaste').value||'').split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean);if(!ids.length)return;let ok=0;const miss=[];
+  const by={};workers().forEach(w=>{if(w.empId)by[String(w.empId).trim().toUpperCase()]=w;});
+  ids.forEach(id=>{const w=by[id.toUpperCase()];if(w){S._att.set(keyOf(w),w.name||'');ok++;}else miss.push(id);});
+  $('lgPaste').value=miss.join('\n');attRender();toast(T(`${ok}명 추가`+(miss.length?` · 명단에 없는 사번 ${miss.length}건은 입력칸에 남김`:''),`${ok} agregados`+(miss.length?` · ${miss.length} no encontrados`:'')),3600);}
+async function logSave(li){
+  if(!guard())return;const dt=$('lgDt').value,ti=$('lgTi').value.trim();
+  if(!dt){toast(T('실시일을 입력하세요','Ingrese la fecha'));return;}if(!ti){toast(T('교육명을 입력하세요','Ingrese el nombre'));return;}
+  if(!S._att.size&&!confirm(T('참석자가 없습니다. 그대로 저장할까요?','Sin participantes. ¿Guardar así?')))return;
+  const att=[...S._att.entries()].map(([e,n])=>({e,n}));
+  const row={plan_id:$('lgPl').value||null,date:dt,title:ti,category:$('lgCat').value,hours:num($('lgHr').value),instructor:$('lgIn').value.trim(),place:$('lgPc').value.trim(),attendees:att,attend_count:att.length,result:$('lgRs').value.trim(),note:$('lgNt').value.trim(),skipped:false};
+  try{
+    if(li>=0){const r=await sbFetch(`${TB.log}?id=eq.${S.logs[li].id}`,{method:'PATCH',body:JSON.stringify(row)});S.logs[li]=Object.assign({},S.logs[li],(r&&r[0])||row);}
+    else{row.created_by=userName();const r=await sbFetch(TB.log,{method:'POST',body:JSON.stringify(row)});S.logs.unshift((r&&r[0])||row);}
+    S.logs.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    S.year=+dt.slice(0,4);close();render();toast(T('교육 실시 기록을 저장했습니다','Sesión guardada'));
+  }catch(e){toast(T('저장 실패: ','Error: ')+e.message,4000);}
+}
+async function logDel(li){
+  if(!confirm(T('이 실시 기록을 삭제할까요?','¿Eliminar esta sesión?')))return;
+  try{await sbFetch(`${TB.log}?id=eq.${S.logs[li].id}`,{method:'DELETE',headers:{'Prefer':''}});S.logs.splice(li,1);close();render();toast(T('삭제했습니다','Eliminado'));}catch(e){toast(T('삭제 실패: ','Error: ')+e.message,4000);}
+}
+function logPrint(li){
+  const l=S.logs[li];if(!l)return;const att=(l.attendees||[]).map(a=>{const w=wByKey(String(a.e))||{};return {e:a.e,n:a.n||w.name||'',p:w.process||''};});
+  const body=docHead(T('교육 실시 보고서 (참석자 명단)','Reporte de capacitación (lista de asistencia)'),l.title||'')
+   +`<table style="margin-bottom:6px"><tr><th style="width:18%">${T('교육명','Curso')}</th><td class="l" colspan="3">${esc(l.title||'')}</td></tr>
+     <tr><th>${T('실시일','Fecha')}</th><td>${esc(l.date||'')}</td><th style="width:18%">${T('교육 시간','Horas')}</th><td>${num(l.hours)||'-'} h</td></tr>
+     <tr><th>${T('강사','Instructor')}</th><td>${esc(l.instructor||'')}</td><th>${T('장소','Lugar')}</th><td>${esc(l.place||'')}</td></tr>
+     <tr><th>${T('평가·결과','Evaluación / resultado')}</th><td class="l" colspan="3">${esc(l.result||'')}</td></tr>
+     <tr><th>${T('비고','Notas')}</th><td class="l" colspan="3">${esc(l.note||'')}</td></tr></table>
+    <h2>${T('참석자','Participantes')} (${att.length})</h2>
+    <table><thead><tr><th style="width:8%">No</th><th style="width:18%">${T('사번','N° Emp.')}</th><th>${T('이름','Nombre')}</th><th style="width:26%">${T('공정','Proceso')}</th><th style="width:20%">${T('서명','Firma')}</th></tr></thead>
+    <tbody>${att.map((a,i)=>`<tr style="height:7mm"><td>${i+1}</td><td>${esc(a.e)}</td><td class="l">${esc(a.n)}</td><td>${esc(pName(a.p))}</td><td></td></tr>`).join('')}</tbody></table>`;
+  printDoc(T('교육 실시 보고서','Reporte de capacitación'),body,'A4 portrait');
+}
+function planSheetRows(){return yPlans().map((p,i)=>{const cells=[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>{const s=cellState(p,m).st;return s?ST_ICON[s][0]:'';});
+  const pc=(p.months||[]).length,dc=(p.months||[]).filter(m=>{const s=cellState(p,m).st;return s==='done'||s==='skip';}).length;
+  return {p,i,cells,pc,dc};});}
+async function planExcel(){
+  const R=planSheetRows(),st=planStats(),td=today();
+  const s1={name:T('연간 교육계획','Plan anual'),title:T(`${S.year}년 연간 교육계획 — 가공생산팀 ${PLANT_KO}`,`Plan anual de capacitación ${S.year} — Producción Maquinado ${PLANT_ES}`),
+    sub:`${T('기준일','Fecha')}: ${td} · ${T('계획','Plan')} ${st.plan} · ${T('실시','Realizados')} ${st.done} · ${T('실시율','Cumplimiento')} ${pct(st.done,st.due)}% · ○ ${T('계획','plan')} ● ${T('실시','realizado')} ▲ ${T('지연','atrasado')} ◎ ${T('계획 외','extra')} – ${T('대상 없음','sin personal')}`,
+    head:['No',T('구분','Tipo'),T('교육과정','Curso'),T('대상','Dirigido a'),T('방법','Método'),T('시간','Horas'),T('강사','Instructor'),T('평가 방법','Evaluación'),...[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>m+T('월','')),T('계획','Plan'),T('실시','Real')],
+    rows:R.map(r=>[r.i+1,T((CAT[r.p.category]||CAT.etc)[0],(CAT[r.p.category]||CAT.etc)[1]),isEs()?(r.p.title_es||r.p.title):r.p.title,r.p.target||'',r.p.method||'',r.p.hours||'',r.p.instructor||'',r.p.eval_method||'',...r.cells,r.pc||T('수시','S/N'),r.dc]),
+    widths:[5,13,48,20,12,7,14,34,...Array(12).fill(5),7,7],freeze:3,left:[2,3,7],
+    style:(c,v,ri,ci)=>{if(ci>=8&&ci<20){c.font={size:11,bold:true,color:{argb:v==='●'?'FF1E8E3E':v==='▲'?'FFC0392B':v==='◎'?'FF16867A':'FF777777'}};}}};
+  const s2={name:T('실시 기록','Sesiones'),title:T(`${S.year}년 교육 실시 기록`,`Sesiones de capacitación ${S.year}`),sub:`${T('기준일','Fecha')}: ${td}`,
+    head:[T('실시일','Fecha'),T('구분','Tipo'),T('교육명','Curso'),T('시간','Horas'),T('강사','Instructor'),T('장소','Lugar'),T('참석 인원','Asistentes'),T('평가·결과','Resultado'),T('비고','Notas')],
+    rows:yLogs().map(l=>[l.date,T((CAT[l.category]||CAT.etc)[0],(CAT[l.category]||CAT.etc)[1]),l.title||'',l.skipped?'':num(l.hours),l.instructor||'',l.place||'',l.skipped?T('대상 없음','Sin personal'):num(l.attend_count),l.result||'',l.note||'']),widths:[12,13,44,7,14,14,10,34,24],left:[2,7,8]};
+  const s3={name:T('참석자','Asistentes'),title:T(`${S.year}년 교육 참석자 명단`,`Asistentes ${S.year}`),sub:`${T('기준일','Fecha')}: ${td}`,
+    head:[T('실시일','Fecha'),T('교육명','Curso'),T('사번','N° Emp.'),T('이름','Nombre'),T('공정','Proceso')],
+    rows:yLogs().filter(l=>!l.skipped).flatMap(l=>(l.attendees||[]).map(a=>{const w=wByKey(String(a.e))||{};return [l.date,l.title||'',a.e,a.n||w.name||'',pName(w.process)||''];})),widths:[12,44,14,30,26],left:[1,3,4]};
+  await exportXlsx(`교육계획_${PLANT_KO}_${S.year}_${td}.xlsx`,[s1,s2,s3]);
+}
+function planPrint(){
+  const R=planSheetRows(),st=planStats();
+  const body=docHead(T(`${S.year}년 연간 교육계획`,`Plan anual de capacitación ${S.year}`),`${T('계획','Plan')} ${st.plan} · ${T('실시','Realizados')} ${st.done} · ${T('실시율','Cumplimiento')} ${pct(st.done,st.due)}%`)
+   +`<table><thead><tr><th style="width:6mm">No</th><th style="width:20mm">${T('구분','Tipo')}</th><th>${T('교육과정','Curso')}</th><th style="width:30mm">${T('대상','Dirigido a')}</th><th style="width:18mm">${T('방법','Método')}</th><th style="width:10mm">h</th><th style="width:22mm">${T('강사','Instructor')}</th><th style="width:48mm">${T('평가 방법','Evaluación')}</th>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>`<th style="width:8mm">${m}</th>`).join('')}<th style="width:14mm">${T('실시/계획','Real/Plan')}</th></tr></thead>
+    <tbody>${R.map(r=>`<tr><td>${r.i+1}</td><td>${T((CAT[r.p.category]||CAT.etc)[0],(CAT[r.p.category]||CAT.etc)[1])}</td><td class="l"><b>${esc(isEs()?(r.p.title_es||r.p.title):r.p.title)}</b></td><td>${esc(r.p.target||'')}</td><td>${esc(r.p.method||'')}</td><td>${r.p.hours||''}</td><td>${esc(r.p.instructor||'')}</td><td class="l">${esc(r.p.eval_method||'')}</td>${r.cells.map(c=>`<td style="font-size:12px">${c}</td>`).join('')}<td>${r.pc?r.dc+'/'+r.pc:T('수시','S/N')}</td></tr>`).join('')}</tbody></table>
+    <div style="margin-top:5px;font-size:9px">○ ${T('계획','planeado')} · ● ${T('실시 완료','realizado')} · ▲ ${T('지연','atrasado')} · ◎ ${T('계획 외 실시','fuera de plan')} · – ${T('대상자 없음','sin personal')}</div>`;
+  printDoc(T('연간 교육계획','Plan anual'),body,'A4 landscape');
+}
+// ── 🪜 단계별 평가·사후관리 기준 ───────────────────────────────
+const SF=['name','when','edu','ev','pass','act'];
+const L=(o,k)=>isEs()?(o[k+'Es']||o[k]||''):(o[k]||'');
+const SFL=()=>({name:T('단계명','Etapa'),when:T('시기·기간','Periodo'),edu:T('교육 내용','Contenido'),ev:T('평가 방법','Evaluación'),pass:T('합격·승급 기준','Criterio de aprobación'),act:T('미달 시 조치','Acción si no cumple')});
+function stageCard(title,icon,arr){
+  const lb=SFL();
+  return `<div class="card" style="margin:0"><div class="card-title">${icon} ${title}</div>${arr.map((s,i)=>`<div class="stg"><div class="n">${i+1}</div><div class="b"><span class="t">${esc(L(s,'name'))}</span><span class="w">${esc(L(s,'when'))}</span>
+    <dl><dt>${lb.edu}</dt><dd>${esc(L(s,'edu'))}</dd><dt>${lb.ev}</dt><dd>${esc(L(s,'ev'))}</dd><dt>${lb.pass}</dt><dd>${esc(L(s,'pass'))}</dd><dt>${lb.act}</dt><dd class="act">${esc(L(s,'act'))}</dd></dl></div></div>`).join('')}</div>`;
+}
+function ruleRows(){const r=S.rule;return [
+  [T('신입사원평가 기한','Plazo evaluación nuevo ingreso'),T(`입사 후 ${r.newEvalDay}일 이내`,`Dentro de ${r.newEvalDay} días del ingreso`),T(`입사 ${r.graceDays}일 이내는 「평가중」, ${r.newEvalDay}일이 지나도 평가 결과가 없으면 사후관리 대상 「평가 미실시」`,`Hasta ${r.graceDays} días = «en evaluación»; pasados ${r.newEvalDay} días sin resultado → «sin evaluar»`)],
+  [T('불합격자 재평가 기한','Plazo de reevaluación'),T(`불합격일부터 ${r.reEvalDays}일 이내`,`Dentro de ${r.reEvalDays} días`),T('재교육(이론·OJT) 실시 후 재평가 — 조치·결과를 사후관리에 기록','Reentrenar (teoría / OJT) y reevaluar — registrar acción y resultado')],
+  [T('정기평가 주기','Ciclo de evaluación periódica'),T(`${r.regularMonths}개월`,`${r.regularMonths} meses`),T(`최근 평가일부터 ${r.regularMonths}개월이 지나면 사후관리 대상 「정기평가 기한」`,`Pasados ${r.regularMonths} meses desde la última evaluación → «periódica vencida»`)],
+  [T('등급 하락','Baja de nivel'),T('직전 평가 대비','Contra la evaluación anterior'),T('같은 공정에서 직전 합격 등급보다 낮아지면 사후관리 대상 「등급 하락」','Si el nivel baja en el mismo proceso → «baja de nivel»')],
+  [T('신입 추적 확인','Seguimiento de nuevo ingreso'),T(`합격 후 ${r.follow1}일 · ${r.follow2}일`,`${r.follow1} y ${r.follow2} días tras aprobar`),T('단독작업 정착 확인 (불량·표준 준수) — 신입 단계 진행 현황에 표시','Verificar consolidación — se muestra en el avance de nuevo ingreso')],
+  [T('다기능 목표','Objetivo multi-habilidad'),T('목표일 기준','Según fecha objetivo'),T('Skill Matrix 목표일이 지났는데 목표 등급 미달이면 사후관리 대상 「목표 미달」','Fecha objetivo vencida sin lograr el nivel → «objetivo vencido»')]];}
+function renderStage(){
+  const root=$('trRoot'),st=S.stages;
+  const stat=S.stagesSaved?`<b style="color:var(--green)">${T('확정','Vigente')}</b> · Rev.${st.rev||0} · ${esc(st.date||'')} · ${esc(st.by||'')}`
+    :`<b style="color:var(--orange)">${T('초안 (미확정)','Borrador')}</b> — ${T('아래는 현재 운영 기준을 바탕으로 한 제안 초안입니다. 내용을 확인·수정한 뒤 관리자가 「기준 수정 → 저장」을 하면 확정(Rev.1)됩니다.','Borrador propuesto según la operación actual. Revise y guarde como administrador para oficializarlo (Rev.1).')}`;
+  root.innerHTML=`
+  <div class="info-box" style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap"><span>📌 ${T('문서 상태','Estado')}: ${stat}</span><span style="margin-left:auto;display:flex;gap:.4rem">
+    ${isAdmin()?`<button class="btn btn-primary btn-sm" onclick="TRAIN.stageEdit()">✏️ ${T('기준 수정','Editar criterios')}</button>`:`<span style="font-size:.75rem">${T('수정은 관리자 계정만 가능','Solo el administrador puede editar')}</span>`}
+    <button class="btn btn-secondary btn-sm" onclick="TRAIN.stagePrint()">🖨 ${T('기준서 인쇄','Imprimir')}</button></span></div>
+  <div class="tr-flow"><div><b>① ${T('교육계획','Plan')}</b>${T('연간 계획 수립','Plan anual')}</div><i>▶</i><div><b>② ${T('교육 실시','Capacitación')}</b>${T('입문 · OJT · 정기 교육','Inducción · OJT · periódica')}</div><i>▶</i><div><b>③ ${T('평가','Evaluación')}</b>${T('자격인증 (이론·실습·숙련도)','Calificación')}</div><i>▶</i><div><b>④ ${T('등급 반영','Nivel')}</b>Skill Matrix L1~L5</div><i>▶</i><div><b>⑤ ${T('사후관리','Seguimiento')}</b>${T('미달자 재교육 · 재평가','Reentrenar · reevaluar')}</div><i>▶</i><div><b>⑥ ${T('다기능 육성','Multi-habilidad')}</b>${T('목표 공정 지정 · 교차 OJT','Proceso objetivo · OJT cruzado')}</div></div>
+  <div class="stg-grid">${stageCard(T('신입 작업자 — 교육 단계별 기준','Nuevo ingreso — criterios por etapa'),'🆕',st.new)}${stageCard(T('기존 작업자 — 숙련도 향상 단계별 기준','Personal activo — criterios por etapa'),'🔁',st.exist)}</div>
+  <div class="card" style="margin-top:1rem"><div class="card-title">⚖️ ${T('사후관리 기준 (자동 추출 규칙)','Reglas de seguimiento (detección automática)')}</div>
+    <table class="tr-tbl"><colgroup><col style="width:190px"><col style="width:210px"><col></colgroup><thead><tr><th>${T('항목','Concepto')}</th><th>${T('기준','Regla')}</th><th>${T('적용','Aplicación')}</th></tr></thead>
+    <tbody>${ruleRows().map(r=>`<tr><td><b>${r[0]}</b></td><td style="color:var(--gold)">${r[1]}</td><td class="wrap">${r[2]}</td></tr>`).join('')}</tbody></table>
+    <div style="font-size:.75rem;color:var(--text2);margin-top:.6rem">${T('등급 기준(L1~L5 점수)·배점·과락은 ⑦ 평가기준 탭을 따릅니다. 이 기준에 걸린 인원은 「🔁 사후관리」에 자동으로 나타나며, 조치(재교육·재평가)와 결과를 기록해 완료까지 추적합니다.','Niveles, pesos y mínimos según ⑦ Criterios. El personal detectado aparece en «🔁 Seguimiento», donde se registra la acción y el resultado.')}</div></div>`;
+}
+function stageEdit(){
+  if(!isAdmin()){toast(T('관리자 계정만 수정할 수 있습니다','Solo administrador'));return;}
+  S._se=JSON.parse(JSON.stringify(S.stages));S._sr=Object.assign({},S.rule);stageEditDraw();
+}
+function stageEditDraw(){
+  const lb=SFL(),sfx=isEs()?'Es':'';
+  const blk=(tr,title)=>`<div class="sec">${title} <a href="javascript:void 0" onclick="TRAIN.stageAdd('${tr}')" style="color:var(--teal);font-weight:400;margin-left:.6rem">＋ ${T('단계 추가','Agregar etapa')}</a></div>`
+    +S._se[tr].map((s,i)=>`<div style="border:1px solid var(--border);border-radius:8px;padding:.6rem .7rem;margin-bottom:.6rem"><div class="fg" style="margin-bottom:.4rem">
+      <div><label class="l">${i+1}. ${lb.name}</label><input type="text" data-se="${tr}|${i}|name" value="${esc(s['name'+sfx]||(sfx?s.name:'')||'')}"></div>
+      <div><label class="l">${lb.when} <a href="javascript:void 0" onclick="TRAIN.stageRm('${tr}',${i})" style="float:right;color:var(--red)">${T('단계 삭제','Eliminar')}</a></label><input type="text" data-se="${tr}|${i}|when" value="${esc(s['when'+sfx]||(sfx?s.when:'')||'')}"></div>
+      ${['edu','ev','pass','act'].map(k=>`<div class="full"><label class="l">${lb[k]}</label><textarea rows="2" data-se="${tr}|${i}|${k}" style="font-size:.8rem">${esc(s[k+sfx]||(sfx?s[k]:'')||'')}</textarea></div>`).join('')}</div></div>`).join('');
+  const rf=[['newEvalDay',T('신입평가 기한 (입사 후 일)','Plazo eval. nuevo ingreso (días)')],['graceDays',T('「평가중」 인정 기간 (일)','Periodo «en evaluación» (días)')],['reEvalDays',T('재평가 기한 (일)','Plazo de reevaluación (días)')],['regularMonths',T('정기평가 주기 (개월)','Ciclo periódico (meses)')],['follow1',T('신입 추적 1차 (합격 후 일)','Seguimiento 1 (días)')],['follow2',T('신입 추적 2차 (합격 후 일)','Seguimiento 2 (días)')]];
+  open(`${mhead('✏️ '+T('단계별 평가·사후관리 기준 수정','Editar criterios por etapa'))}
+   <div class="info-box">${T(`지금 화면 언어(<b class="hl">${isEs()?'Español':'한국어'}</b>) 문구를 수정합니다. 다른 언어 문구는 언어를 바꾼 뒤 같은 방법으로 수정하세요. 저장하면 개정번호(Rev.)가 1 올라가고 개정일·개정자가 기록됩니다.`,`Se edita el texto del idioma actual (<b class="hl">${isEs()?'Español':'한국어'}</b>). Al guardar sube la revisión (Rev.) y se registra fecha y usuario.`)}</div>
+   ${blk('new','🆕 '+T('신입 작업자','Nuevo ingreso'))}${blk('exist','🔁 '+T('기존 작업자','Personal activo'))}
+   <div class="sec">⚖️ ${T('사후관리 기준 수치','Parámetros de seguimiento')}</div>
+   <div class="fg" style="grid-template-columns:repeat(3,1fr)">${rf.map(f=>`<div><label class="l">${f[1]}</label><input type="number" min="0" id="sr_${f[0]}" value="${S._sr[f[0]]}"></div>`).join('')}</div>
+   <div class="mbtns"><button class="btn btn-secondary btn-sm" onclick="TRAIN.stageReset()">${T('초안으로 되돌리기','Restaurar borrador')}</button><span style="flex:1"></span>
+    <button class="btn btn-secondary" onclick="TRAIN.close()">${T('닫기','Cerrar')}</button><button class="btn btn-primary" onclick="TRAIN.stageSave()">${T('저장 (기준 확정)','Guardar (oficializar)')}</button></div>`,860);
+}
+function stagePull(){const sfx=isEs()?'Es':'';document.querySelectorAll('#trModalBox [data-se]').forEach(el=>{const [tr,i,k]=el.dataset.se.split('|');const o=S._se[tr][+i];if(o)o[k+sfx]=el.value.trim();});
+  Object.keys(DEF_RULE).forEach(k=>{const el=$('sr_'+k);if(el)S._sr[k]=num(el.value)||DEF_RULE[k];});}
+function stageAdd(tr){stagePull();S._se[tr].push({name:'',nameEs:'',when:'',whenEs:'',edu:'',eduEs:'',ev:'',evEs:'',pass:'',passEs:'',act:'',actEs:''});stageEditDraw();}
+function stageRm(tr,i){stagePull();if(!confirm(T('이 단계를 삭제할까요?','¿Eliminar esta etapa?')))return;S._se[tr].splice(i,1);stageEditDraw();}
+function stageReset(){if(!confirm(T('입력 중인 내용을 버리고 기본 초안 문구로 되돌릴까요? (저장 전까지는 반영되지 않습니다)','¿Restaurar el borrador base? (no se aplica hasta guardar)')))return;const d=defStages();S._se.new=d.new;S._se.exist=d.exist;S._sr=Object.assign({},DEF_RULE);stageEditDraw();}
+async function stageSave(){
+  stagePull();
+  const bad=['new','exist'].some(tr=>S._se[tr].some(s=>!(s.name||s.nameEs)));if(bad){toast(T('단계명이 비어 있는 단계가 있습니다','Hay etapas sin nombre'));return;}
+  S._se.rev=(S.stagesSaved?(S.stages.rev||0):0)+1;S._se.date=today();S._se.by=userName();
+  try{await saveCfg('trainStages',S._se);await saveCfg('trainRule',S._sr);S.stages=S._se;S.rule=S._sr;S.stagesSaved=true;close();renderStage();toast(T(`기준을 저장했습니다 (Rev.${S.stages.rev})`,`Criterios guardados (Rev.${S.stages.rev})`),3200);}
+  catch(e){toast(T('저장 실패: ','Error: ')+e.message,4000);}
+}
+function stagePrint(){
+  const st=S.stages,lb=SFL();
+  const tbl=arr=>`<table><thead><tr><th style="width:5%">No</th><th style="width:15%">${lb.name}</th><th style="width:11%">${lb.when}</th><th style="width:21%">${lb.edu}</th><th style="width:17%">${lb.ev}</th><th style="width:15%">${lb.pass}</th><th style="width:16%">${lb.act}</th></tr></thead><tbody>${arr.map((s,i)=>`<tr><td>${i+1}</td><td><b>${esc(L(s,'name'))}</b></td><td>${esc(L(s,'when'))}</td><td class="l">${esc(L(s,'edu'))}</td><td class="l">${esc(L(s,'ev'))}</td><td class="l">${esc(L(s,'pass'))}</td><td class="l">${esc(L(s,'act'))}</td></tr>`).join('')}</tbody></table>`;
+  const G=grades();
+  const body=docHead(T('작업자 교육 단계별 숙련도 평가 및 사후관리 기준','Criterios de evaluación por etapa y seguimiento'),S.stagesSaved?`Rev.${st.rev||0} · ${T('개정일','Fecha')} ${st.date||''} · ${T('개정자','Por')} ${st.by||''}`:T('초안 (미확정)','Borrador'))
+   +`<h2>1. ${T('신입 작업자','Nuevo ingreso')}</h2>${tbl(st.new)}<h2>2. ${T('기존 작업자','Personal activo')}</h2>${tbl(st.exist)}
+    <h2>3. ${T('사후관리 기준','Reglas de seguimiento')}</h2><table><thead><tr><th style="width:22%">${T('항목','Concepto')}</th><th style="width:24%">${T('기준','Regla')}</th><th>${T('적용','Aplicación')}</th></tr></thead><tbody>${ruleRows().map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="l">${r[2]}</td></tr>`).join('')}</tbody></table>
+    <h2>4. ${T('숙련도 등급','Niveles de habilidad')}</h2><table><thead><tr>${G.map(g=>`<th>${esc(g.label)}</th>`).join('')}</tr></thead><tbody><tr>${G.map(g=>`<td>${g.minScore}${T('점 이상','+')} · ${esc(isEs()?(g.descEs||g.desc||''):(g.desc||''))}</td>`).join('')}</tr></tbody></table>`;
+  printDoc(T('단계별 평가·사후관리 기준','Criterios por etapa'),body,'A4 landscape');
+}
+
+// ── 🔁 사후관리 ───────────────────────────────────────────────
+function recsBy(){const m={};try{(results||[]).forEach(r=>{const k=String(r.empId||r.name||'').trim();if(!k)return;(m[k]=m[k]||[]).push(r);});}catch(e){}
+  Object.values(m).forEach(a=>a.sort((x,y)=>String(x.date||'').localeCompare(String(y.date||''))));return m;}
+function autoList(){
+  const td=today(),r=S.rule,by=recsBy(),lt=latest(),out=[];
+  const have=new Set(S.fu.map(f=>f.src_key).filter(Boolean));
+  const push=(o)=>{o.key=[o.kind,o.k,o.proc||'',o.ref||''].join('|');if(!have.has(o.key))out.push(o);};
+  workers().forEach(w=>{const k=keyOf(w),recs=by[k]||[],mine=lt[k]||{};
+    const d=w.hireDate?dayDiff(w.hireDate,td):null;
+    // ① 불합격 (공정별 최근 결과)
+    Object.entries(mine).forEach(([p,x])=>{if(x.st==='fail')push({kind:'fail',w,k,proc:p,ref:x.r.date||'',base:x.r.date||'',due:x.r.date?addDays(x.r.date,r.reEvalDays):'',
+      detail:T(`불합격 (총점 ${x.r.totalScore}점 · ${x.r.date||'-'}) — 재교육 후 재평가 필요`,`Reprobado (total ${x.r.totalScore} · ${x.r.date||'-'}) — reentrenar y reevaluar`)});});
+    // ② 등급 하락 (같은 공정 직전 합격 대비)
+    const byP={};recs.forEach(x=>{if(stOf(x)==='pass'&&x.process){const cp=canon(x.process);(byP[cp]=byP[cp]||[]).push(x);}});
+    Object.entries(byP).forEach(([p,a])=>{if(a.length<2)return;const c=a[a.length-1],pv=a[a.length-2],lc=gradeOfRec(c),lp=gradeOfRec(pv);
+      if(rank(lc)>rank(lp))push({kind:'down',w,k,proc:p,ref:c.date||'',base:c.date||'',due:c.date?addDays(c.date,r.reEvalDays):'',detail:T(`등급 하락 ${lp} → ${lc} (${pv.date||'-'} → ${c.date||'-'})`,`Baja de nivel ${lp} → ${lc} (${pv.date||'-'} → ${c.date||'-'})`)});});
+    // ③ 평가 미실시 / 미완료
+    const anyIng=Object.entries(mine).find(([p,x])=>x.st==='ing');
+    if(!recs.length){if(d!=null&&d>r.newEvalDay)push({kind:'noeval',w,k,proc:w.process||'',ref:w.hireDate,base:w.hireDate,due:addDays(w.hireDate,r.newEvalDay),detail:T(`신입사원평가 미실시 — 입사 ${d}일 경과`,`Sin evaluación de nuevo ingreso — ${d} días desde el ingreso`)});}
+    else if(anyIng&&!Object.values(mine).some(x=>x.st==='pass')&&(d==null||d>r.newEvalDay)){let miss='';try{const me={'이론':'teoría','작업수행':'desempeño','압착고':'altura','불량판별':'defectos','숙련도':'habilidad'};miss=(_evalMiss(anyIng[1].r)||[]).map(x=>isEs()?(me[x]||x):x).join('·');}catch(e){}
+      push({kind:'noeval',w,k,proc:anyIng[0],ref:anyIng[1].r.date||'',base:anyIng[1].r.date||w.hireDate||'',due:w.hireDate?addDays(w.hireDate,r.newEvalDay):'',detail:T(`평가 미완료${miss?' — 미실시 항목: '+miss:''}`,`Evaluación incompleta${miss?' — falta: '+miss:''}`)});}
+    // ④ 정기평가 기한 초과 (최근 평가가 합격인 경우)
+    if(recs.length){const last=recs[recs.length-1];const nx=last.date?addMonths(last.date,r.regularMonths):'';
+      if(nx&&nx<td&&!Object.values(mine).some(x=>x.st==='fail'||x.st==='ing'))push({kind:'overdue',w,k,proc:last.process||w.process||'',ref:last.date,base:last.date,due:nx,detail:T(`정기평가 기한 초과 — 최근 평가 ${last.date} (주기 ${r.regularMonths}개월)`,`Evaluación periódica vencida — última ${last.date} (ciclo ${r.regularMonths} meses)`)});}
+  });
+  // ⑤ 다기능·등급 목표 미달
+  S.skill.forEach(s=>{if(!s.target_level||s.status==='hold'||!s.target_date||s.target_date>=td)return;const w=wByKey(s.emp_id);if(!w)return;const x=(lt[s.emp_id]||{})[s.process];if(reached(x,s.target_level))return;
+    push({kind:'target',w,k:s.emp_id,proc:s.process,ref:s.target_date,base:s.target_date,due:s.target_date,detail:T(`목표 미달 — 목표 ${s.target_level} (목표일 ${s.target_date}), 현재 ${x?(x.st==='pass'?x.lb:x.st==='ing'?'평가중':'불합격'):'미평가'}`,`Objetivo vencido — meta ${s.target_level} (${s.target_date}), actual ${x?(x.st==='pass'?x.lb:x.st==='ing'?'en evaluación':'reprobado'):'sin evaluar'}`)});});
+  const ord={fail:0,down:1,noeval:2,target:3,overdue:4};
+  return out.sort((a,b)=>ord[a.kind]-ord[b.kind]||String(a.due||'9').localeCompare(String(b.due||'9')));
+}
+const fuState=f=>f.status==='done'?'done':(f.due_date&&f.due_date<today())?'late':'open';
+const FST={open:['진행 중','En curso','var(--gold)'],late:['기한 초과','Vencido','var(--red)'],done:['완료','Cerrado','var(--green)']};
+// 신입 단계 진행 현황 (입사 120일 이내)
+function newbies(){
+  const td=today(),r=S.rule,lt=latest(),by=recsBy();
+  return workers().map(w=>{const d=w.hireDate?dayDiff(w.hireDate,td):null;if(d==null||d<0||d>120)return null;const k=keyOf(w),mine=lt[k]||{};
+    const lg=S.logs.filter(l=>!l.skipped&&(l.attendees||[]).some(a=>String(a.e)===k));
+    const has=c=>lg.find(l=>l.category===c);
+    const s1=has('new')?['ok',has('new').date]:[d>2?'miss':'wait',''];
+    const s2=has('ojt')?['ok',has('ojt').date]:[d<=14?'run':'miss',''];
+    const ps=Object.values(mine).find(x=>x.st==='pass'),fl=Object.values(mine).find(x=>x.st==='fail'),ig=Object.values(mine).find(x=>x.st==='ing');
+    let s3;if(ps)s3=['ok',ps.lb+' · '+(ps.r.date||'')];else if(fl)s3=['bad',T('불합격','Reprobado')+' · '+(fl.r.date||'')];else if(ig)s3=[d>r.newEvalDay?'miss':'run',T('평가중','En evaluación')];else s3=[d>r.newEvalDay?'miss':'wait',d>r.newEvalDay?T('지연','Atrasado'):T(`예정 D+${r.newEvalDay-2}~${r.newEvalDay}`,`Programado D+${r.newEvalDay-2}~${r.newEvalDay}`)];
+    let s4=['wait',''];if(ps&&ps.r.date){const pdn=dayDiff(ps.r.date,td);s4=pdn>=r.follow2?['ok',T('정착','Consolidado')]:['run',T(`관찰 D+${pdn}`,`Observación D+${pdn}`)+(pdn>=r.follow1?' · '+T('1차 확인 시점 경과','1ª verificación'):'')];}
+    return {w,k,d,s:[s1,s2,s3,s4],n:(by[k]||[]).length};}).filter(Boolean).sort((a,b)=>a.d-b.d);
+}
+const stChip=x=>{const m={ok:['var(--green)','✔'],run:['var(--gold)','◐'],wait:['#777','○'],miss:['var(--orange)','!'],bad:['var(--red)','✕']}[x[0]];return `<span style="color:${m[0]};font-weight:700">${m[1]}</span> <span style="font-size:.75rem;color:${x[0]==='wait'?'var(--text2)':m[0]}">${esc(x[1]||(x[0]==='ok'?T('완료','Hecho'):x[0]==='run'?T('진행 중','En curso'):x[0]==='miss'?T('기록 없음','Sin registro'):T('대기','Pendiente')))}</span>`;};
+function renderFollow(){
+  const root=$('trRoot'),A=autoList(),ff=S.ff;S._auto=A;
+  const cnt={open:0,late:0,done:0};S.fu.forEach(f=>cnt[fuState(f)]++);
+  const kc={};A.forEach(a=>kc[a.kind]=(kc[a.kind]||0)+1);
+  const Av=ff.kind?A.filter(a=>a.kind===ff.kind):A;
+  const aRows=Av.map(a=>{const ai=A.indexOf(a),late=a.due&&a.due<today();return `<tr><td>${kindChip(a.kind)}</td><td><a href="javascript:void 0" onclick="TRAIN.cardK('${esc(a.k)}')" style="color:var(--text);font-weight:700;text-decoration:none">${esc(a.w.name||'-')}</a><div style="font-size:.75rem;color:var(--text2)">${esc(a.w.empId||'')}</div></td><td>${esc(pName(a.proc)||'-')}</td><td class="wrap">${esc(a.detail)}</td><td class="c" style="color:${late?'var(--red)':'var(--text)'}">${esc(a.due||'-')}</td><td class="c"><button class="btn btn-primary" onclick="TRAIN.fuNew(${ai})">${T('조치 등록','Registrar')}</button></td></tr>`;}).join('');
+  const F=S.fu.filter(f=>ff.st==='all'||(ff.st==='open'?f.status!=='done':f.status==='done'));
+  const fRows=F.map(f=>{const fi=S.fu.indexOf(f),s=fuState(f),x=FST[s];return `<tr><td><span class="tr-st" style="color:${x[2]};border-color:${x[2]}">${T(x[0],x[1])}</span></td><td>${kindChip(f.kind)}</td><td><a href="javascript:void 0" onclick="TRAIN.cardK('${esc(f.emp_id)}')" style="color:var(--text);font-weight:700;text-decoration:none">${esc(f.name||'-')}</a><div style="font-size:.75rem;color:var(--text2)">${esc(f.emp_id||'')} · ${esc(pName(f.process)||'-')}</div></td><td class="wrap">${esc(f.detail||'')}</td><td class="wrap"><b>${esc(f.action||'')}</b>${f.owner?`<div style="font-size:.75rem;color:var(--text2)">${T('담당','Resp.')}: ${esc(f.owner)}</div>`:''}</td><td class="c">${esc(f.due_date||'-')}</td><td class="wrap">${f.status==='done'?`<span style="color:var(--green)">${esc(f.done_date||'')}</span><div style="font-size:.75rem">${esc(f.result||'')}</div>`:''}</td>
+    <td class="c">${f.status==='done'?'':`<button class="btn btn-success" onclick="TRAIN.fuDone(${fi})">${T('완료','Cerrar')}</button> `}<button class="btn btn-secondary" onclick="TRAIN.fuEdit(${fi})">${T('수정','Editar')}</button></td></tr>`;}).join('');
+  const N=newbies(),stg=S.stages.new;
+  const nRows=N.map(n=>`<tr><td><a href="javascript:void 0" onclick="TRAIN.cardK('${esc(n.k)}')" style="color:var(--text);font-weight:700;text-decoration:none">${esc(n.w.name||'-')}</a><div style="font-size:.75rem;color:var(--text2)">${esc(n.w.empId||'')}</div></td><td>${esc(pName(n.w.process)||'-')}</td><td class="c">${esc(n.w.hireDate)}<div style="font-size:.75rem;color:var(--gold)">D+${n.d}</div></td>${n.s.map(x=>`<td>${stChip(x)}</td>`).join('')}</tr>`).join('');
+  root.innerHTML=`
+  <div class="tr-kpis">
+    ${kpi(T('조치 필요 (미등록)','Requieren acción'),A.length,T('기준에 걸린 인원 자동 추출','Detección automática'),A.length?'var(--orange)':'var(--text)')}
+    ${kpi(T('조치 진행 중','En curso'),cnt.open,T('기한 내','En plazo'),'var(--gold)')}
+    ${kpi(T('기한 초과','Vencidos'),cnt.late,T('조치 기한 경과·미완료','Plazo vencido'),cnt.late?'var(--red)':'var(--text)')}
+    ${kpi(T('조치 완료','Cerrados'),cnt.done,`${T('완료율','Cierre')} ${pct(cnt.done,S.fu.length)}%`,'var(--green)')}
+    ${kpi(T('불합격·등급 하락','Reprobados / baja'),(kc.fail||0)+(kc.down||0),T('재교육·재평가 대상','Reentrenar y reevaluar'),(kc.fail||0)+(kc.down||0)?'var(--red)':'var(--text)')}
+    ${kpi(T('신입 (입사 120일 이내)','Nuevo ingreso (120 días)'),N.length,T('단계 진행 현황 아래 표','Ver avance abajo'),'var(--sky)')}
+  </div>
+  <div class="card">
+    <div class="tr-bar"><div class="card-title" style="margin:0;border:none;padding:0">🚨 ${T('사후관리 대상 (자동 추출)','Personal por atender (automático)')} (${A.length})</div><span style="margin-left:auto"></span>
+      <select onchange="TRAIN.ffSet('kind',this.value)"><option value="">${T('전체 구분','Todos')}</option>${Object.keys(KIND).filter(k=>k!=='etc').map(k=>`<option value="${k}" ${ff.kind===k?'selected':''}>${T(KIND[k][0],KIND[k][1])} (${kc[k]||0})</option>`).join('')}</select>
+      <button class="btn btn-secondary btn-sm" onclick="TRAIN.fuNew(-1)">＋ ${T('직접 등록','Registro manual')}</button>
+      <button class="btn btn-secondary btn-sm" onclick="TRAIN.fuExcel()">📊 ${T('엑셀','Excel')}</button></div>
+    <div class="info-box" style="margin-bottom:.7rem">${T('「🪜 단계별 평가·사후관리 기준」의 규칙에 걸린 인원입니다. <b class="hl">조치 등록</b>을 하면 아래 조치 기록으로 넘어가 완료까지 추적됩니다.','Personal detectado por las reglas de «🪜 Criterios por etapa». Al <b class="hl">registrar la acción</b> pasa al registro inferior hasta su cierre.')}</div>
+    ${Av.length?`<div class="tr-scroll" style="max-height:46vh"><table class="tr-tbl"><colgroup><col style="width:118px"><col style="width:20%"><col style="width:16%"><col><col style="width:100px"><col style="width:104px"></colgroup><thead><tr><th>${T('구분','Tipo')}</th><th>${T('작업자','Operador')}</th><th>${T('공정','Proceso')}</th><th>${T('내용','Detalle')}</th><th class="c">${T('조치 기한','Plazo')}</th><th></th></tr></thead><tbody>${aRows}</tbody></table></div>`:`<div class="empty-state" style="padding:1.2rem">✅ ${T('조치가 필요한 인원이 없습니다','Sin personal pendiente')}</div>`}
+  </div>
+  <div class="card">
+    <div class="tr-bar"><div class="card-title" style="margin:0;border:none;padding:0">📋 ${T('조치 기록','Registro de acciones')} (${S.fu.length})</div><span style="margin-left:auto"></span>
+      <select onchange="TRAIN.ffSet('st',this.value)">${[['open',T('진행 중만','En curso')],['done',T('완료만','Cerrados')],['all',T('전체','Todos')]].map(o=>`<option value="${o[0]}" ${ff.st===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+    ${F.length?`<div class="tr-scroll" style="max-height:50vh"><table class="tr-tbl"><colgroup><col style="width:86px"><col style="width:112px"><col style="width:17%"><col><col style="width:17%"><col style="width:92px"><col style="width:15%"><col style="width:118px"></colgroup><thead><tr><th>${T('상태','Estado')}</th><th>${T('구분','Tipo')}</th><th>${T('작업자 · 공정','Operador · proceso')}</th><th>${T('내용','Detalle')}</th><th>${T('조치 · 담당','Acción · resp.')}</th><th class="c">${T('기한','Plazo')}</th><th>${T('완료일 · 결과','Cierre · resultado')}</th><th></th></tr></thead><tbody>${fRows}</tbody></table></div>`:`<div class="empty-state" style="padding:1.2rem">${T('해당 조치 기록이 없습니다','Sin registros')}</div>`}
+  </div>
+  <div class="card">
+    <div class="tr-bar"><div class="card-title" style="margin:0;border:none;padding:0">🆕 ${T('신입 단계 진행 현황 (입사 120일 이내)','Avance de nuevo ingreso (120 días)')} (${N.length})</div></div>
+    <div class="info-box" style="margin-bottom:.7rem">${T('입문교육·OJT는 「📅 교육계획·실적」의 실시 기록(구분: 신입 입문 / OJT)에 참석자로 등록되면 완료로 표시됩니다. 평가는 자격인증 결과가 자동 반영됩니다.','Inducción y OJT se marcan al registrar al operador como asistente en «📅 Plan» (tipo Inducción / OJT). La evaluación viene de los resultados de calificación.')}</div>
+    ${N.length?`<div class="tr-scroll" style="max-height:50vh"><table class="tr-tbl"><colgroup><col style="width:20%"><col style="width:15%"><col style="width:104px"><col><col><col><col></colgroup><thead><tr><th>${T('작업자','Operador')}</th><th>${T('공정','Proceso')}</th><th class="c">${T('입사일','Ingreso')}</th>${[0,1,2,3].map(i=>`<th>${i+1}. ${esc(stg[i]?L(stg[i],'name'):'')}</th>`).join('')}</tr></thead><tbody>${nRows}</tbody></table></div>`:`<div class="empty-state" style="padding:1.2rem">${T('입사 120일 이내 인원이 없습니다','Sin personal de nuevo ingreso')}</div>`}
+  </div>`;
+}
+function ffSet(k,v){S.ff[k]=v;renderFollow();}
+function fuForm(f,fixed){
+  const leaders=workers().filter(w=>ROLE_RE.test(String(w.process||''))).map(w=>w.name).filter(Boolean);
+  return `<div class="fg">
+    <div><label class="l">${T('구분','Tipo')}</label><select id="fuKd" ${fixed?'disabled':''}>${Object.keys(KIND).map(k=>`<option value="${k}" ${f.kind===k?'selected':''}>${T(KIND[k][0],KIND[k][1])}</option>`).join('')}</select></div>
+    <div><label class="l">${T('작업자 (사번)','Operador (N°)')}</label>${fixed?`<input type="text" value="${esc((f.name||'')+' ('+(f.emp_id||'')+')')}" disabled>`:`<input type="text" id="fuEm" list="fuEmL" value="${esc(f.emp_id||'')}" placeholder="${T('사번 입력·선택','N° de empleado')}"><datalist id="fuEmL">${workers().map(w=>`<option value="${esc(keyOf(w))}">${esc(w.name||'')} · ${esc(w.process||'')}</option>`).join('')}</datalist>`}</div>
+    <div><label class="l">${T('공정','Proceso')}</label><input type="text" id="fuPr" list="fuPrL" value="${esc(f.process||'')}"><datalist id="fuPrL">${procInfo().map(o=>`<option value="${esc(o.p)}">`).join('')}</datalist></div>
+    <div><label class="l">${T('조치 기한','Plazo')}</label><input type="date" id="fuDu" value="${esc(f.due_date||'')}"></div>
+    <div class="full"><label class="l">${T('내용 (사유)','Detalle (motivo)')}</label><input type="text" id="fuDt" value="${esc(f.detail||'')}"></div>
+    <div><label class="l">${T('조치 내용','Acción')}</label><input type="text" id="fuAc" list="fuAcL" value="${esc(f.action||'')}" placeholder="${T('선택하거나 직접 입력','Seleccione o escriba')}"><datalist id="fuAcL">${ACTIONS.map(a=>`<option value="${T(a[0],a[1])}">`).join('')}</datalist></div>
+    <div><label class="l">${T('담당자','Responsable')}</label><input type="text" id="fuOw" list="fuOwL" value="${esc(f.owner||'')}"><datalist id="fuOwL">${[...new Set(leaders)].map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+  </div>`;
+}
+function fuNew(ai){
+  const a=ai>=0?S._auto[ai]:null;
+  S._fn=a?{kind:a.kind,emp_id:a.k,name:a.w.name||'',process:a.proc||'',detail:a.detail,due_date:(a.due&&a.due>=today())?a.due:addDays(today(),a.kind==='noeval'?7:S.rule.reEvalDays),src_key:a.key,action:a.kind==='overdue'?T('정기평가 실시','Realizar evaluación periódica'):a.kind==='noeval'?T('평가 실시','Realizar evaluación'):''}:{kind:'etc',due_date:addDays(today(),S.rule.reEvalDays)};
+  open(`${mhead('🔁 '+T('사후관리 조치 등록','Registrar acción de seguimiento'))}${fuForm(S._fn,!!a)}
+   <div class="mbtns"><button class="btn btn-secondary" onclick="TRAIN.close()">${T('닫기','Cerrar')}</button><button class="btn btn-primary" onclick="TRAIN.fuSave(-1)">${T('등록','Registrar')}</button></div>`,760);
+}
+function fuEdit(fi){
+  const f=S.fu[fi];S._fn=f;
+  open(`${mhead('🔁 '+T('사후관리 조치 수정','Editar acción'))}${fuForm(f,true)}
+   ${f.status==='done'?`<div class="fg"><div><label class="l">${T('완료일','Fecha de cierre')}</label><input type="date" id="fuDd" value="${esc(f.done_date||'')}"></div><div><label class="l">${T('결과','Resultado')}</label><input type="text" id="fuRs" value="${esc(f.result||'')}"></div></div>`:''}
+   <div class="mbtns"><button class="btn btn-danger btn-sm" onclick="TRAIN.fuDel(${fi})">${T('삭제','Eliminar')}</button>${f.status==='done'?`<button class="btn btn-secondary btn-sm" onclick="TRAIN.fuReopen(${fi})">${T('완료 취소','Reabrir')}</button>`:''}<span style="flex:1"></span>
+    <button class="btn btn-secondary" onclick="TRAIN.close()">${T('닫기','Cerrar')}</button><button class="btn btn-primary" onclick="TRAIN.fuSave(${fi})">${T('저장','Guardar')}</button></div>`,760);
+}
+async function fuSave(fi){
+  if(!guard())return;const base=S._fn||{};
+  const row={kind:$('fuKd').value,process:$('fuPr').value.trim(),detail:$('fuDt').value.trim(),action:$('fuAc').value.trim(),owner:$('fuOw').value.trim(),due_date:$('fuDu').value||null,updated_at:new Date().toISOString()};
+  if(!row.action){toast(T('조치 내용을 입력하세요','Ingrese la acción'));return;}
+  if(fi<0){
+    if(base.emp_id&&base.src_key){row.emp_id=base.emp_id;row.name=base.name;row.src_key=base.src_key;}
+    else{const k=String(($('fuEm')||{}).value||'').trim(),w=wByKey(k);if(!w){toast(T('명단에 있는 사번을 입력하세요','Ingrese un N° de la lista'));return;}row.emp_id=k;row.name=w.name||'';if(!row.process)row.process=w.process||'';}
+    row.status='open';row.created_by=userName();
+  }else{const dd=$('fuDd'),rs=$('fuRs');if(dd)row.done_date=dd.value||null;if(rs)row.result=rs.value.trim();}
+  try{
+    if(fi>=0){const r=await sbFetch(`${TB.fu}?id=eq.${S.fu[fi].id}`,{method:'PATCH',body:JSON.stringify(row)});S.fu[fi]=Object.assign({},S.fu[fi],(r&&r[0])||row);}
+    else{const r=await sbFetch(TB.fu,{method:'POST',body:JSON.stringify(row)});S.fu.unshift((r&&r[0])||row);}
+    close();renderFollow();toast(T('저장했습니다','Guardado'));
+  }catch(e){toast(T('저장 실패: ','Error: ')+e.message,4000);}
+}
+function fuDone(fi){
+  const f=S.fu[fi],by=recsBy()[f.emp_id]||[],since=String(f.created_at||'').slice(0,10);
+  const later=by.filter(r=>(!f.process||canon(r.process)===canon(f.process))&&String(r.date||'')>=since).pop();
+  let hint='';if(later){const st=stOf(later);const tx=T(`재평가 ${later.date} — ${st==='pass'?'합격 '+gradeOfRec(later):st==='ing'?'평가중':'불합격'} (${later.totalScore}점)`,`Reevaluación ${later.date} — ${st==='pass'?'aprobado '+gradeOfRec(later):st==='ing'?'en evaluación':'reprobado'} (${later.totalScore} pts)`);S._hint=tx;
+    hint=`<div class="info-box" style="margin-bottom:.8rem">${T('등록 이후 평가 결과','Resultado posterior')}: <b style="color:var(--text)">${esc(tx)}</b> <button class="btn btn-secondary btn-sm" style="margin-left:.5rem" onclick="document.getElementById('fuRs').value=TRAIN._hint()">${T('결과에 넣기','Usar')}</button></div>`;}
+  open(`${mhead('✅ '+T('사후관리 완료 처리','Cerrar seguimiento'))}
+   <div class="info-box" style="margin-bottom:.8rem"><b style="color:var(--text)">${esc(f.name||'')}</b> (${esc(f.emp_id||'')}) · ${esc(pName(f.process)||'-')}<br>${esc(f.detail||'')}<br>${T('조치','Acción')}: <b class="hl">${esc(f.action||'')}</b></div>${hint}
+   <div class="fg"><div><label class="l">${T('완료일','Fecha de cierre')}</label><input type="date" id="fuDd" value="${today()}"></div><div><label class="l">${T('결과 (재평가 결과·확인 내용)','Resultado')}</label><input type="text" id="fuRs" value=""></div></div>
+   <div class="mbtns"><button class="btn btn-secondary" onclick="TRAIN.close()">${T('닫기','Cerrar')}</button><button class="btn btn-success" onclick="TRAIN.fuDoneSave(${fi})">${T('완료 처리','Cerrar')}</button></div>`,680);
+}
+async function fuDoneSave(fi){
+  const rs=$('fuRs').value.trim();if(!rs){toast(T('결과를 입력하세요','Ingrese el resultado'));return;}
+  const row={status:'done',done_date:$('fuDd').value||today(),result:rs,updated_at:new Date().toISOString()};
+  try{const r=await sbFetch(`${TB.fu}?id=eq.${S.fu[fi].id}`,{method:'PATCH',body:JSON.stringify(row)});S.fu[fi]=Object.assign({},S.fu[fi],(r&&r[0])||row);close();renderFollow();toast(T('완료 처리했습니다','Cerrado'));}catch(e){toast(T('저장 실패: ','Error: ')+e.message,4000);}
+}
+async function fuReopen(fi){
+  try{const row={status:'open',done_date:null,result:'',updated_at:new Date().toISOString()};const r=await sbFetch(`${TB.fu}?id=eq.${S.fu[fi].id}`,{method:'PATCH',body:JSON.stringify(row)});S.fu[fi]=Object.assign({},S.fu[fi],(r&&r[0])||row);close();renderFollow();}catch(e){toast(T('저장 실패: ','Error: ')+e.message,4000);}
+}
+async function fuDel(fi){
+  if(!confirm(T('이 조치 기록을 삭제할까요?','¿Eliminar este registro?')))return;
+  try{await sbFetch(`${TB.fu}?id=eq.${S.fu[fi].id}`,{method:'DELETE',headers:{'Prefer':''}});S.fu.splice(fi,1);close();renderFollow();toast(T('삭제했습니다','Eliminado'));}catch(e){toast(T('삭제 실패: ','Error: ')+e.message,4000);}
+}
+async function fuExcel(){
+  const td=today(),A=autoList(),N=newbies(),stg=S.stages.new;
+  const kn=k=>T((KIND[k]||KIND.etc)[0],(KIND[k]||KIND.etc)[1]);
+  const s1={name:T('사후관리 대상','Por atender'),title:T(`사후관리 대상 (자동 추출) — 가공생산팀 ${PLANT_KO}`,`Personal por atender — ${PLANT_ES}`),sub:`${T('기준일','Fecha')}: ${td}`,
+    head:[T('구분','Tipo'),T('사번','N° Emp.'),T('이름','Nombre'),T('공정','Proceso'),T('내용','Detalle'),T('기준일','Base'),T('조치 기한','Plazo')],rows:A.map(a=>[kn(a.kind),a.w.empId||'',a.w.name||'',pName(a.proc)||'',a.detail,a.base||'',a.due||'']),widths:[16,13,30,24,60,12,12],left:[2,3,4]};
+  const s2={name:T('조치 기록','Acciones'),title:T('사후관리 조치 기록','Registro de acciones'),sub:`${T('기준일','Fecha')}: ${td}`,
+    head:[T('상태','Estado'),T('구분','Tipo'),T('사번','N° Emp.'),T('이름','Nombre'),T('공정','Proceso'),T('내용','Detalle'),T('조치','Acción'),T('담당','Resp.'),T('등록일','Alta'),T('기한','Plazo'),T('완료일','Cierre'),T('결과','Resultado')],
+    rows:S.fu.map(f=>{const x=FST[fuState(f)];return [T(x[0],x[1]),kn(f.kind),f.emp_id||'',f.name||'',pName(f.process)||'',f.detail||'',f.action||'',f.owner||'',String(f.created_at||'').slice(0,10),f.due_date||'',f.done_date||'',f.result||''];}),widths:[10,16,13,30,24,50,24,16,12,12,12,40],left:[3,4,5,6,11]};
+  const tx=x=>(x[0]==='ok'?'✔ ':x[0]==='run'?'◐ ':x[0]==='miss'?'! ':x[0]==='bad'?'✕ ':'○ ')+(x[1]||'');
+  const s3={name:T('신입 단계 진행','Nuevo ingreso'),title:T('신입 단계 진행 현황 (입사 120일 이내)','Avance de nuevo ingreso'),sub:`${T('기준일','Fecha')}: ${td}`,
+    head:[T('사번','N° Emp.'),T('이름','Nombre'),T('공정','Proceso'),T('입사일','Ingreso'),'D+',...[0,1,2,3].map(i=>stg[i]?L(stg[i],'name'):'')],rows:N.map(n=>[n.w.empId||'',n.w.name||'',pName(n.w.process)||'',n.w.hireDate,n.d,...n.s.map(tx)]),widths:[13,30,24,12,6,22,22,26,30],left:[1,2,5,6,7,8]};
+  await exportXlsx(`사후관리_${PLANT_KO}_${td}.xlsx`,[s1,s2,s3]);
+}
+
+// ── 👤 개인별 육성 카드 ────────────────────────────────────────
+function card(wi){const w=S._w[wi];if(w)cardK(keyOf(w));}
+function cardK(k){
+  const w=wByKey(k);if(!w){toast(T('재직 명단에 없는 인원입니다','No está en la lista activa'));return;}
+  const mine=latest()[k]||{},recs=(recsBy()[k]||[]).slice().reverse(),td=today();
+  const lg=S.logs.filter(l=>!l.skipped&&(l.attendees||[]).some(a=>String(a.e)===k));
+  const sp=S.skill.filter(s=>s.emp_id===k&&s.target_level),fu=S.fu.filter(f=>f.emp_id===k);
+  let ten='';try{ten=calcTenure(w.hireDate);}catch(e){}
+  let rn=x=>x;try{rn=id=>roundName(id);}catch(e){}
+  const lvRow=Object.entries(mine).map(([p,x])=>`<span style="display:inline-flex;gap:.35rem;align-items:center;border:1px solid var(--border);border-radius:8px;padding:.25rem .6rem;margin:0 .35rem .35rem 0;font-size:.78rem${p===canon(w.process)?';border-color:rgba(201,168,76,.6)':''}">${esc(pName(p))} ${x.st==='pass'?`<b style="color:${x.color}">${esc(x.lb)}</b>`:x.st==='ing'?'⏳':`<b style="color:var(--red)">✕</b>`}</span>`).join('')||`<span style="color:var(--text2);font-size:.78rem">${T('평가 이력 없음','Sin evaluaciones')}</span>`;
+  const sec=(t,n)=>`<div class="sec">${t} (${n})</div>`;
+  const tbl=(cg,hd,rows)=>rows?`<table class="tr-tbl">${cg}<thead><tr>${hd}</tr></thead><tbody>${rows}</tbody></table>`:`<div style="color:var(--text2);font-size:.78rem;padding:.2rem 0 .4rem">${T('기록 없음','Sin registros')}</div>`;
+  S._cardK=k;
+  open(`${mhead('👤 '+T('개인별 육성 카드','Ficha individual de desarrollo'))}
+   <div class="info-box" style="margin-bottom:.6rem"><b style="color:var(--text);font-size:.95rem">${esc(w.name||'-')}</b> · ${esc(w.empId||'-')} · ${T('현 공정','Proceso')}: <b class="hl">${esc(pName(w.process)||'-')}</b> · ${T('입사일','Ingreso')}: ${esc(w.hireDate||'-')} ${ten?`(${esc(ten)})`:''}</div>
+   <div class="sec" style="margin-top:.4rem">🎖 ${T('공정별 현재 수준','Nivel actual por proceso')}</div><div>${lvRow}</div>
+   ${sec('🎯 '+T('육성 목표','Objetivos'),sp.length)}${tbl('<colgroup><col><col style="width:90px"><col style="width:110px"><col style="width:110px"><col style="width:22%"></colgroup>',`<th>${T('목표 공정','Proceso')}</th><th class="c">${T('목표','Meta')}</th><th class="c">${T('목표일','Fecha')}</th><th class="c">${T('상태','Estado')}</th><th>${T('담당','Instructor')}</th>`,
+     sp.map(s=>{const ok=reached(mine[s.process],s.target_level);return `<tr><td>${esc(pName(s.process))}</td><td class="c"><b>${esc(s.target_level)}</b></td><td class="c">${esc(s.target_date||'-')}</td><td class="c" style="color:${ok?'var(--green)':(s.target_date&&s.target_date<td&&s.status!=='hold')?'var(--red)':'var(--gold)'}">${ok?T('달성','Logrado'):s.status==='hold'?T('보류','Pausa'):(s.target_date&&s.target_date<td)?T('기한 경과','Vencido'):s.status==='training'?T('교육중','En capacitación'):T('계획','Planeado')}</td><td>${esc(s.owner||'')}</td></tr>`;}).join(''))}
+   ${sec('📝 '+T('평가 이력','Evaluaciones'),recs.length)}${tbl('<colgroup><col style="width:96px"><col><col style="width:24%"><col style="width:70px"><col style="width:110px"></colgroup>',`<th>${T('평가일','Fecha')}</th><th>${T('평가구분','Evaluación')}</th><th>${T('공정','Proceso')}</th><th class="c">${T('총점','Total')}</th><th class="c">${T('결과','Resultado')}</th>`,
+     recs.map(r=>{const st=stOf(r),lb=st==='pass'?gradeOfRec(r):'';return `<tr><td>${esc(r.date||'')}</td><td>${esc(rn(r.evalRound)||'')}</td><td>${esc(pName(r.process)||'-')}</td><td class="c">${r.totalScore}</td><td class="c">${st==='pass'?`<b style="color:${gColor(lb)}">${esc(lb)}</b> ${T('합격','aprob.')}`:st==='ing'?'⏳ '+T('평가중','en eval.'):st==='out'?T('퇴사','baja'):`<b style="color:var(--red)">${T('불합격','Reprobado')}</b>`}</td></tr>`;}).join(''))}
+   ${sec('📅 '+T('교육 이력','Capacitaciones'),lg.length)}${tbl('<colgroup><col style="width:96px"><col style="width:110px"><col><col style="width:60px"><col style="width:22%"></colgroup>',`<th>${T('실시일','Fecha')}</th><th>${T('구분','Tipo')}</th><th>${T('교육명','Curso')}</th><th class="c">h</th><th>${T('강사','Instructor')}</th>`,
+     lg.map(l=>`<tr><td>${esc(l.date)}</td><td>${catChip(l.category||'etc')}</td><td class="wrap">${esc(l.title||'')}</td><td class="c">${num(l.hours)||'-'}</td><td>${esc(l.instructor||'')}</td></tr>`).join(''))}
+   ${sec('🔁 '+T('사후관리','Seguimiento'),fu.length)}${tbl('<colgroup><col style="width:86px"><col style="width:112px"><col><col style="width:22%"><col style="width:96px"><col style="width:20%"></colgroup>',`<th>${T('상태','Estado')}</th><th>${T('구분','Tipo')}</th><th>${T('내용','Detalle')}</th><th>${T('조치','Acción')}</th><th class="c">${T('기한','Plazo')}</th><th>${T('결과','Resultado')}</th>`,
+     fu.map(f=>{const x=FST[fuState(f)];return `<tr><td><span class="tr-st" style="color:${x[2]};border-color:${x[2]}">${T(x[0],x[1])}</span></td><td>${kindChip(f.kind)}</td><td class="wrap">${esc(f.detail||'')}</td><td class="wrap">${esc(f.action||'')}</td><td class="c">${esc(f.due_date||'-')}</td><td class="wrap">${esc(f.result||'')}</td></tr>`;}).join(''))}
+   <div class="mbtns"><button class="btn btn-secondary" onclick="TRAIN.cardPrint()">🖨 ${T('인쇄','Imprimir')}</button><button class="btn btn-secondary" onclick="TRAIN.close()">${T('닫기','Cerrar')}</button></div>`,900);
+}
+function cardPrint(){
+  const k=S._cardK,w=wByKey(k);if(!w)return;const mine=latest()[k]||{},recs=(recsBy()[k]||[]).slice().reverse();
+  const lg=S.logs.filter(l=>!l.skipped&&(l.attendees||[]).some(a=>String(a.e)===k)),sp=S.skill.filter(s=>s.emp_id===k&&s.target_level),fu=S.fu.filter(f=>f.emp_id===k);
+  let rn=x=>x;try{rn=id=>roundName(id);}catch(e){}
+  const none=n=>`<tr><td colspan="${n}" style="color:#777">${T('기록 없음','Sin registros')}</td></tr>`;
+  const body=docHead(T('개인별 육성 카드 (교육·평가·사후관리 이력)','Ficha individual de desarrollo'),`${w.name||''} · ${w.empId||''}`)
+   +`<table><tr><th style="width:14%">${T('이름','Nombre')}</th><td class="l" style="width:36%">${esc(w.name||'')}</td><th style="width:14%">${T('사번','N° Emp.')}</th><td>${esc(w.empId||'')}</td></tr><tr><th>${T('현 공정','Proceso')}</th><td class="l">${esc(pName(w.process)||'')}</td><th>${T('입사일','Ingreso')}</th><td>${esc(w.hireDate||'')}</td></tr></table>
+    <h2>${T('공정별 현재 수준','Nivel actual por proceso')}</h2><table><thead><tr><th>${T('공정','Proceso')}</th><th>${T('수준','Nivel')}</th><th>${T('총점','Total')}</th><th>${T('평가일','Fecha')}</th></tr></thead><tbody>${Object.entries(mine).map(([p,x])=>`<tr><td class="l">${esc(pName(p))}</td><td><b>${x.st==='pass'?esc(x.lb):x.st==='ing'?T('평가중','En eval.'):T('불합격','Reprobado')}</b></td><td>${x.r.totalScore}</td><td>${esc(x.r.date||'')}</td></tr>`).join('')||none(4)}</tbody></table>
+    <h2>${T('육성 목표','Objetivos')}</h2><table><thead><tr><th>${T('목표 공정','Proceso')}</th><th>${T('목표 등급','Meta')}</th><th>${T('목표일','Fecha')}</th><th>${T('담당','Instructor')}</th><th>${T('메모','Nota')}</th></tr></thead><tbody>${sp.map(s=>`<tr><td class="l">${esc(pName(s.process))}</td><td>${esc(s.target_level)}</td><td>${esc(s.target_date||'')}</td><td>${esc(s.owner||'')}</td><td class="l">${esc(s.note||'')}</td></tr>`).join('')||none(5)}</tbody></table>
+    <h2>${T('평가 이력','Evaluaciones')}</h2><table><thead><tr><th>${T('평가일','Fecha')}</th><th>${T('평가구분','Evaluación')}</th><th>${T('공정','Proceso')}</th><th>${T('총점','Total')}</th><th>${T('결과','Resultado')}</th></tr></thead><tbody>${recs.map(r=>{const st=stOf(r);return `<tr><td>${esc(r.date||'')}</td><td class="l">${esc(rn(r.evalRound)||'')}</td><td class="l">${esc(pName(r.process)||'')}</td><td>${r.totalScore}</td><td>${st==='pass'?gradeOfRec(r)+' '+T('합격','aprobado'):st==='ing'?T('평가중','en evaluación'):st==='out'?T('퇴사','baja'):T('불합격','reprobado')}</td></tr>`;}).join('')||none(5)}</tbody></table>
+    <h2>${T('교육 이력','Capacitaciones')}</h2><table><thead><tr><th>${T('실시일','Fecha')}</th><th>${T('교육명','Curso')}</th><th>h</th><th>${T('강사','Instructor')}</th><th>${T('평가·결과','Resultado')}</th></tr></thead><tbody>${lg.map(l=>`<tr><td>${esc(l.date)}</td><td class="l">${esc(l.title||'')}</td><td>${num(l.hours)||''}</td><td>${esc(l.instructor||'')}</td><td class="l">${esc(l.result||'')}</td></tr>`).join('')||none(5)}</tbody></table>
+    <h2>${T('사후관리','Seguimiento')}</h2><table><thead><tr><th>${T('구분','Tipo')}</th><th>${T('내용','Detalle')}</th><th>${T('조치','Acción')}</th><th>${T('담당','Resp.')}</th><th>${T('기한','Plazo')}</th><th>${T('완료일','Cierre')}</th><th>${T('결과','Resultado')}</th></tr></thead><tbody>${fu.map(f=>`<tr><td>${T((KIND[f.kind]||KIND.etc)[0],(KIND[f.kind]||KIND.etc)[1])}</td><td class="l">${esc(f.detail||'')}</td><td class="l">${esc(f.action||'')}</td><td>${esc(f.owner||'')}</td><td>${esc(f.due_date||'')}</td><td>${esc(f.done_date||'')}</td><td class="l">${esc(f.result||'')}</td></tr>`).join('')||none(7)}</tbody></table>`;
+  printDoc(T('개인별 육성 카드','Ficha individual'),body,'A4 portrait');
+}
+
+// ── 탭·언어 전환 연결 ─────────────────────────────────────────
+try{const _st=window.switchTab;if(typeof _st==='function')window.switchTab=function(tab,btn){const r=_st.apply(this,arguments);if(tab==='train'){try{enter();}catch(e){console.warn(e);}}return r;};}catch(e){}
+try{const _tl=window.toggleLang;if(typeof _tl==='function')window.toggleLang=function(){const r=_tl.apply(this,arguments);try{const pg=$('page-train');if(pg&&pg.classList.contains('active')&&S.loaded){close();render();}}catch(e){}return r;};}catch(e){}
+
+return {enter,reload,go,render,close,filt,cell,cellSave,cellDel,mxCfg,mxCfgSave,mxExcel,mxPrint,card,cardK,cardPrint,
+  setYear,planEdit,pm,pmSet,planSave,planDel,planDraft,planCell,planExcel,planPrint,logEdit,logPlan,logSkip,logSave,logDel,logPrint,attF,attT,attAll,attPaste,
+  stageEdit,stageAdd,stageRm,stageReset,stageSave,stagePrint,ffSet,fuNew,fuEdit,fuSave,fuDone,fuDoneSave,fuReopen,fuDel,fuExcel,_hint:()=>S._hint||'',_S:S};
 })();
 </script>
 </body></html>
