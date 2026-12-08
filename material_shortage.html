@@ -517,8 +517,9 @@ nav.tabs button{padding:8px 12px;gap:6px}
       <div class="f tyf"><span data-t="sap_vl">화면</span><div class="vm" id="xVm"><button type="button" data-v="cmp" class="on" data-t="sap_v_cmp">MES ↔ SAP 비교</button><button type="button" data-v="reg" data-t="sap_v_reg">SAP 입고 등록 (ZMMR0330)</button></div></div>
       <div id="xCtl" style="display:contents">
         <label class="f"><span data-t="sap_mon">기준월</span><input type="month" id="xMon" style="width:172px"></label>
-        <div class="f tyf"><span data-t="sap_p_sap">SAP 전기일 (당월)</span><div class="xdr"><input type="date" id="xFrom"><i>~</i><input type="date" id="xTo"></div></div>
-        <div class="f tyf" id="xMesG"><span data-t="sap_p_mes">MES 입고일 (실사일 기준)</span><div class="xdr"><input type="date" id="xMFrom"><i>~</i><input type="date" id="xMTo"><button type="button" class="xrst" id="xMRst" style="display:none">↺</button></div></div>
+        <div class="f tyf"><span data-t="sap_lk">기간 맞춤</span><div class="vm" id="xLk"><button type="button" data-v="cnt" class="on" data-t="sap_lk_cnt">실사일 기준</button><button type="button" data-v="same" data-t="sap_lk_same">같은 날짜</button></div></div>
+        <div class="f tyf"><span data-t="sap_p_sap">SAP 전기일</span><div class="xdr"><input type="date" id="xFrom"><i>~</i><input type="date" id="xTo"></div></div>
+        <div class="f tyf" id="xMesG"><span id="xMesL">MES 입고일 (실사일 기준)</span><div class="xdr"><input type="date" id="xMFrom"><i>~</i><input type="date" id="xMTo"><button type="button" class="xrst" id="xMRst" style="display:none">↺</button></div></div>
         <button class="btn" id="xRun" data-t="run">조회</button>
         <span class="sp" style="flex:1"></span>
         <label class="f"><span data-t="search">검색</span><input id="xQ" placeholder="코드/품명" style="width:160px"></label>
@@ -546,7 +547,7 @@ nav.tabs button{padding:8px 12px;gap:6px}
     </div>
     <div class="xhs" id="xHs" style="display:none"><div></div></div>
     <div class="tw fit xs" id="xTw"><table id="xTbl"></table></div>
-    <p class="hint" data-t="sap_formula"><b>SAP</b> = ZMMR0330 전기일(O열)이 그 달 1일~말일인 수량(X열) 합 · <b>MES</b> = 현장입고(30810) 중 전월 실사일부터 당월 실사일 전날까지 스캔된 수량 합 — 실사일 당일부터 입고된 것은 다음 달 입고로 계산 (예: 실사일 10/29 · 11/27 → 11월 MES = 10/29 ~ 11/26) · 날짜 옆 <b>MES 기간</b> / <b>SAP 기간</b> 표시 = 한쪽 기간에만 들어가는 날짜(예: 10/30 스캔은 MES 11월분이지만 SAP 전기일로는 10월이라 SAP 칸은 비움) · MES−SAP가 0이면 일치 · <b>수량 불일치</b> = 양쪽 다 있는데 합계가 다름 · <b>SAP만</b> = SAP 이관은 있는데 기간 내 스캔이 없음 · <b>MES만</b> = 스캔은 있는데 기간 내 SAP 이관이 없음 · 일자 열은 입고가 있는 날짜만 표시 · 점선 밑줄 = MES 단위와 SAP 단위가 달라 오더 환산 수량(Z열)으로 비교한 자재 · 이동유형 312(취소)는 차감</p>
+    <p class="hint" data-t="sap_formula"><b>SAP</b> = ZMMR0330 전기일(O열)이 그 달 1일~말일인 수량(X열) 합 · <b>MES</b> = 현장입고(30810) 중 전월 실사일부터 당월 실사일 전날까지 스캔된 수량 합 — 실사일 당일부터 입고된 것은 다음 달 입고로 계산 (예: 실사일 10/29 · 11/27 → 11월 MES = 10/29 ~ 11/26) · <b>기간 맞춤</b>: MES·SAP 기간은 서로 연동 — 한쪽 날짜를 바꾸면 다른 쪽이 자동으로 맞춰짐. 「실사일 기준」 = 실사일 규칙대로(MES 11/27 ~ 12/08 ↔ SAP 12/01 ~ 12/08), 「같은 날짜」 = MES·SAP를 똑같은 날짜로 비교 · 날짜 옆 <b>MES 기간</b> / <b>SAP 기간</b> 표시 = 한쪽 기간에만 들어가는 날짜(예: 10/30 스캔은 MES 11월분이지만 SAP 전기일로는 10월이라 SAP 칸은 비움) · MES−SAP가 0이면 일치 · <b>수량 불일치</b> = 양쪽 다 있는데 합계가 다름 · <b>SAP만</b> = SAP 이관은 있는데 기간 내 스캔이 없음 · <b>MES만</b> = 스캔은 있는데 기간 내 SAP 이관이 없음 · 일자 열은 입고가 있는 날짜만 표시 · 점선 밑줄 = MES 단위와 SAP 단위가 달라 오더 환산 수량(Z열)으로 비교한 자재 · 이동유형 312(취소)는 차감</p>
   </div>
 
   <div id="xReg" style="display:none">
@@ -1742,16 +1743,16 @@ $('sTbl').addEventListener('click',async e=>{const c=e.target.closest('td.codeli
    월 기준:  SAP = 전기일(O열)이 그 달 1일~말일인 수량(X열)
             MES = 전월 실사일 ~ 당월 실사일 전날에 스캔된 수량 (실사일 당일부터의 입고는 다음 달 입고로 본다)
             예) 실사일 10/29 · 11/27 → 11월 MES = 10/29 ~ 11/26, 11월 SAP = 11/01 ~ 11/30 */
-Object.assign(ES,{tab_sap:'Entrada SAP',sap_vl:'Vista',sap_v_cmp:'Comparar MES ↔ SAP',sap_v_reg:'Registrar entrada SAP (ZMMR0330)',sap_mon:'Mes',sap_p_sap:'SAP · contabilización (mes)',sap_p_mes:'MES · entrada (según inventario)',
+Object.assign(ES,{tab_sap:'Entrada SAP',sap_vl:'Vista',sap_v_cmp:'Comparar MES ↔ SAP',sap_v_reg:'Registrar entrada SAP (ZMMR0330)',sap_mon:'Mes',sap_p_sap:'SAP · contabilización',sap_lk:'Ajuste de periodos',sap_lk_cnt:'Según inventario',sap_lk_same:'Mismas fechas',
 sap_f_all:'Todo',sap_f_bad:'Por revisar (todo)',sap_f_diff:'Cantidad distinta',sap_f_sap:'Solo SAP',sap_f_mes:'Solo MES',sap_f_ok:'Coincide',sap_dayl:'Columnas por día',sap_day1:'Por día',sap_day0:'Solo total',
 sap_k_all:'Materiales',sap_k_ok:'Coincide',sap_k_diff:'Cantidad distinta',sap_k_sap:'Solo SAP (sin escaneo)',sap_k_mes:'Solo MES (sin SAP)',
-sap_formula:'<b>SAP</b> = suma de la cantidad (col. X) de ZMMR0330 con fecha de contabilización (col. O) dentro del mes · <b>MES</b> = suma de lo escaneado en la entrada a piso (30810) desde la fecha del inventario físico del mes anterior hasta el día anterior al inventario físico de este mes; lo recibido desde el día del inventario cuenta como entrada del mes siguiente (ej.: inventarios 10/29 y 11/27 → MES de noviembre = 10/29 ~ 11/26) · La etiqueta <b>solo MES</b> / <b>solo SAP</b> junto a la fecha = día que entra solo en uno de los dos periodos (ej.: lo escaneado el 10/30 es MES de noviembre, pero en SAP ese día es octubre) · MES−SAP = 0 → coincide · <b>Cantidad distinta</b> = hay datos en ambos pero el total difiere · <b>Solo SAP</b> = hay traspaso en SAP pero ningún escaneo en el periodo · <b>Solo MES</b> = hay escaneo pero ningún traspaso SAP en el periodo · Solo se muestran las fechas con movimiento · Subrayado punteado = la unidad de MES y la de SAP son distintas y se compara con la cantidad convertida (col. Z) · El movimiento 312 (anulación) se resta',
+sap_formula:'<b>SAP</b> = suma de la cantidad (col. X) de ZMMR0330 con fecha de contabilización (col. O) dentro del mes · <b>MES</b> = suma de lo escaneado en la entrada a piso (30810) desde la fecha del inventario físico del mes anterior hasta el día anterior al inventario físico de este mes; lo recibido desde el día del inventario cuenta como entrada del mes siguiente (ej.: inventarios 10/29 y 11/27 → MES de noviembre = 10/29 ~ 11/26) · <b>Ajuste de periodos</b>: los periodos MES y SAP están enlazados — al cambiar una fecha, la otra se ajusta sola. «Según inventario» = regla del inventario físico (MES 11/27 ~ 12/08 ↔ SAP 12/01 ~ 12/08), «Mismas fechas» = MES y SAP con exactamente las mismas fechas · La etiqueta <b>solo MES</b> / <b>solo SAP</b> junto a la fecha = día que entra solo en uno de los dos periodos (ej.: lo escaneado el 10/30 es MES de noviembre, pero en SAP ese día es octubre) · MES−SAP = 0 → coincide · <b>Cantidad distinta</b> = hay datos en ambos pero el total difiere · <b>Solo SAP</b> = hay traspaso en SAP pero ningún escaneo en el periodo · <b>Solo MES</b> = hay escaneo pero ningún traspaso SAP en el periodo · Solo se muestran las fechas con movimiento · Subrayado punteado = la unidad de MES y la de SAP son distintas y se compara con la cantidad convertida (col. Z) · El movimiento 312 (anulación) se resta',
 sap_reg_h:'Pegar entrada a piso SAP (ZMMR0330)',sap_reg_hint:'Copie el resultado de SAP [ZMMR0330] con todas las columnas y el encabezado y péguelo aquí (sin encabezado también se reconoce si conserva las 52 columnas originales). Se usan la fecha de contabilización (col. O), el material (col. P) y la cantidad (col. X). Las filas con el mismo año, número y posición de documento de material se registran una sola vez: al volver a pegar el mismo periodo no se duplican, solo se actualizan las filas modificadas.',
 sap_dates_h:'Fechas guardadas (contabilización)'});
 
 const XWIN=7,XEPS=5e-4,XCW=[70,132,128,46,76,76,78,80],XDW=66,XMAXD=45;
 const XL=XCW.map((w,i)=>XCW.slice(0,i).reduce((a,b)=>a+b,0));
-let XD=null,XDATES=null,XCNT=[],XMAUTO=true,XSEQ=0,XSK=null,XSD=1,XDAY=true,XVW='cmp',XCUR=null,XOPEN=null;
+let XD=null,XDATES=null,XCNT=[],XMAUTO=true,XLINK='cnt',XLAST='sap',XSEQ=0,XSK=null,XSD=1,XDAY=true,XVW='cmp',XCUR=null,XOPEN=null;
 const xUp=c=>String(c||'').trim().toUpperCase();
 const xr3=v=>Math.round((Number(v)||0)*1000)/1000+0;   // +0: −0 방지
 const xFrac=v=>Math.abs(v-Math.round(v))>XEPS;
@@ -1768,6 +1769,37 @@ function xCloseMap(){const C={};XCNT.forEach(d=>{let m=d.slice(0,7);const p=xPre
 /* 그 달의 MES 입고 기간: 전월 실사일 ~ 당월 실사일 전날. 전월 실사가 없으면 1일부터, 당월 실사가 아직 없으면 말일까지 */
 function xMesRange(m){const r=xMonRange(m);if(!r)return null;const C=xCloseMap(),s=C[xPrevMon(m)]||'';
   let e=C[m]||'',mf=s||r[0],mt=e?addDay(e,-1):r[1];if(mt<mf){mt=r[1];e=''}return{mf,mt,s,e}}
+/* ----- 기간 맞춤: MES·SAP 기간 연동 -----
+   XLINK 'cnt'  = 실사일 기준 — SAP 1일 ↔ MES 전월 실사일, SAP 말일(또는 실사일 이후) ↔ MES 당월 실사일 전날, 그 밖의 날짜는 같은 날짜
+         'same' = 같은 날짜 — MES 기간 = SAP 기간
+   한쪽 날짜를 고치면 다른 쪽을 자동으로 맞춘다 */
+try{XLINK=localStorage.getItem('mshort_sap_link')==='same'?'same':'cnt'}catch(e){}
+const xMonOf=d=>String(d||'').slice(0,7),xNextMon=m=>{const a=m.split('-').map(Number),d=new Date(a[0],a[1],1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+/* SAP 기간 → MES 기간 */
+function xS2M(sf,st){
+  if(XLINK==='same')return[sf,st];
+  const C=xCloseMap(),ms=xMonOf(sf),me=xMonOf(st),rs=xMonRange(ms),re=xMonRange(me);
+  const mf=rs&&sf===rs[0]&&C[xPrevMon(ms)]?C[xPrevMon(ms)]:sf;
+  const e=C[me]||'',mt=e&&re&&(st===re[1]||st>=e)?addDay(e,-1):st;
+  return mt<mf?[sf,st]:[mf,mt]}
+/* MES 기간 → SAP 기간 */
+function xM2S(mf,mt){
+  if(XLINK==='same')return[mf,mt];
+  const C=xCloseMap(),ks=Object.keys(C),p=ks.find(k=>C[k]===mf),nx=addDay(mt,1),q=ks.find(k=>C[k]===nx);
+  const sf=p?xMonRange(xNextMon(p))[0]:mf,st=q?xMonRange(q)[1]:mt;
+  return st<sf?[mf,mt]:[sf,st]}
+/* 날짜를 직접 고친 뒤: 다른 쪽 기간을 맞추고 기준월 칸·자동 여부를 다시 판단 */
+function xLinkFrom(side){
+  XLAST=side;const sf=$('xFrom').value,st=$('xTo').value,mf=$('xMFrom').value,mt=$('xMTo').value;
+  if(side==='sap'){if(sf&&st&&sf<=st){const r=xS2M(sf,st);$('xMFrom').value=r[0];$('xMTo').value=r[1]}}
+  else if(mf&&mt&&mf<=mt){const r=xM2S(mf,mt);$('xFrom').value=r[0];$('xTo').value=r[1]}
+  xSyncMon()}
+function xSyncMon(){
+  const f=$('xFrom').value,t=$('xTo').value,r=f?xMonRange(xMonOf(f)):null,m=r&&r[0]===f&&r[1]===t?xMonOf(f):'';
+  $('xMon').value=m;const g=m&&XLINK==='cnt'?xMesRange(m):null;
+  XMAUTO=!!m&&(XLINK==='same'||(g&&g.mf===$('xMFrom').value&&g.mt===$('xMTo').value));xAutoUi()}
+function xSetLink(v){XLINK=v==='same'?'same':'cnt';try{localStorage.setItem('mshort_sap_link',XLINK)}catch(e){}
+  document.querySelectorAll('#xLk button').forEach(x=>x.classList.toggle('on',x.dataset.v===XLINK))}
 
 /* ----- ZMMR0330 붙여넣기 인식 -----
    머릿글이 있으면 열 이름으로, 없으면 원본 52열 배열 위치(O=전기일·P=자재·X=수량 …)로 인식. 키 = 자재 전표 연도·번호·항목 */
@@ -1839,7 +1871,7 @@ $('xSave').onclick=async()=>{
       upd++;send.push(r)});
     if(send.length)await ins('mshort_sap',send.map(r=>({...r,updated_at:now})),'yr,doc,item');
     $('xTxt').value='';$('xPrev').textContent='';$('xWarn').textContent='';XD=null;
-    await xLoadDates();await xViewDate(ds[ds.length-1]);
+    await xLoadDates();await xLoadCounts();xApplyMonth(ds[ds.length-1].slice(0,7));await xViewDate(ds[ds.length-1]);   // 비교 화면은 방금 올린 달로
     toast(tr(`저장 완료 · 신규 ${add} · 수정 ${upd} · 동일 ${same}`,`Guardado · nuevos ${add} · actualizados ${upd} · iguales ${same}`));
   }catch(e){alert(e.message)}busy(0)};
 async function xLoadDates(){
@@ -1901,10 +1933,12 @@ async function xRun(){
   try{
     await xLoadCounts();if(seq!==XSEQ)return;      // 그 사이 다른 조회가 시작됨 → 로딩 표시는 새 조회가 끈다
     /* 기준월이 지정돼 있고 MES 기간을 직접 고치지 않았으면 실사일로 MES 기간을 다시 맞춘다 (새 실사가 등록됐을 수 있음) */
-    const m=$('xMon').value,auto=XMAUTO&&m?xMesRange(m):null;
-    if(auto){$('xMFrom').value=auto.mf;$('xMTo').value=auto.mt}
+    const m=$('xMon').value,auto=XLINK==='cnt'&&XMAUTO&&m?xMesRange(m):null;
+    if(XLINK==='same'){$('xMFrom').value=$('xFrom').value;$('xMTo').value=$('xTo').value}      // 같은 날짜: MES 기간 = SAP 기간
+    else if(auto){$('xMFrom').value=auto.mf;$('xMTo').value=auto.mt}
     xAutoUi();
-    const P={sf:$('xFrom').value,st:$('xTo').value,mf:$('xMFrom').value,mt:$('xMTo').value,auto:!!auto,cs:auto?auto.s:'',ce:auto?auto.e:''};
+    const P={sf:$('xFrom').value,st:$('xTo').value,mf:$('xMFrom').value,mt:$('xMTo').value,link:XLINK,auto:!!auto,cs:auto?auto.s:'',ce:auto?auto.e:''};
+    if(!auto&&XLINK==='cnt'){const cv=Object.values(xCloseMap());if(cv.includes(P.mf))P.cs=P.mf;if(P.mt&&cv.includes(addDay(P.mt,1)))P.ce=addDay(P.mt,1)}
     if(!P.sf||!P.st||!P.mf||!P.mt){busy(0);return toast(tr('기간을 지정하세요','Seleccione el periodo'))}
     if(P.sf>P.st||P.mf>P.mt){busy(0);return toast(tr('시작일이 종료일보다 늦습니다','La fecha inicial es posterior a la final'))}
     const [mes,sap]=await Promise.all([
@@ -1931,7 +1965,8 @@ function xView(){
 const xDaysOf=l=>{const s=new Set();l.forEach(r=>{for(const d in r.d)s.add(d)});return[...s].sort()};
 const XLAB=()=>({ok:'OK',diff:tr('불일치','Difer.'),sap:tr('SAP만','Solo SAP'),mes:tr('MES만','Solo MES')});
 /* MES 기간이 어떤 실사일에서 나왔는지 (안내문·엑셀 머리말용) */
-const xMesNote=D=>!D.auto?tr('직접 지정','manual'):(!D.cs&&!D.ce)?tr('등록된 실사 없음 — 달력 월 기준','sin inventario físico — mes calendario'):
+const xMesNote=D=>D.link==='same'||(!D.auto&&D.mf===D.sf&&D.mt===D.st)?tr('SAP와 같은 날짜','mismas fechas que SAP'):
+  !D.auto?((D.cs||D.ce)?tr('실사일 기준 — '+[D.cs&&`실사일 ${md(D.cs)}부터`,D.ce&&`실사일 ${md(D.ce)} 전날까지`].filter(Boolean).join(' · '),'según inventario — '+[D.cs&&`desde el inventario ${md(D.cs)}`,D.ce&&`hasta el día antes del inventario ${md(D.ce)}`].filter(Boolean).join(' · ')):tr('직접 지정','manual')):(!D.cs&&!D.ce)?tr('등록된 실사 없음 — 달력 월 기준','sin inventario físico — mes calendario'):
   tr(`전월 실사일 ${D.cs?md(D.cs):'없음 → 1일'} ~ 당월 실사일 ${D.ce?md(D.ce)+' 전날':'등록 전 → 말일'}`,`inventario anterior ${D.cs?md(D.cs):'no hay → día 1'} ~ ${D.ce?'día antes del inventario '+md(D.ce):'sin inventario del mes → fin de mes'}`);
 function xRender(){
   const T=$('xTbl');
@@ -2003,15 +2038,24 @@ document.querySelectorAll('#xCmp .kpi').forEach(k=>k.onclick=()=>{$('xF').value=
 document.querySelectorAll('#xDayVm button').forEach(b=>b.onclick=()=>{XDAY=b.dataset.v==='1';document.querySelectorAll('#xDayVm button').forEach(x=>x.classList.toggle('on',x===b));$('xTw').scrollLeft=0;xRender()});
 $('xRun').onclick=()=>xRun();
 /* 기준월 선택 → SAP = 그 달 1일~말일, MES = 전월 실사일 ~ 당월 실사일 전날 (조회 때 실사일을 새로 읽어 다시 맞춤) */
-function xApplyMonth(m){const r=xMonRange(m);if(!r)return false;$('xMon').value=m;$('xFrom').value=r[0];$('xTo').value=r[1];const g=xMesRange(m);$('xMFrom').value=g.mf;$('xMTo').value=g.mt;XMAUTO=true;xAutoUi();return true}
+function xApplyMonth(m){const r=xMonRange(m);if(!r)return false;$('xMon').value=m;$('xFrom').value=r[0];$('xTo').value=r[1];const g=XLINK==='same'?{mf:r[0],mt:r[1]}:xMesRange(m);$('xMFrom').value=g.mf;$('xMTo').value=g.mt;XMAUTO=true;xAutoUi();return true}
 /* MES 기간을 직접 고친 상태면 「↺ 실사일 기준」 버튼을 보여 준다 */
-function xAutoUi(){const man=!XMAUTO||!$('xMon').value,b=$('xMRst');b.style.display=man?'':'none';$('xMesG').classList.toggle('man',man);
-  b.title=tr('MES 입고 기간을 실사일 기준(전월 실사일 ~ 당월 실사일 전날)으로 되돌리기','Volver al periodo MES según el inventario físico');
+function xAutoUi(){const man=!XMAUTO||!$('xMon').value,b=$('xMRst'),same=XLINK==='same';b.style.display=man?'':'none';$('xMesG').classList.toggle('man',man);
+  $('xMesL').textContent=same?tr('MES 입고일 (SAP와 같은 날짜)','MES · entrada (mismas fechas)'):tr('MES 입고일 (실사일 기준)','MES · entrada (según inventario)');
+  document.querySelectorAll('#xLk button').forEach(x=>x.classList.toggle('on',x.dataset.v===XLINK));
+  $('xLk').title=tr('MES·SAP 기간을 서로 맞추는 방식 — 한쪽 날짜를 바꾸면 다른 쪽이 자동으로 따라갑니다. 「실사일 기준」: 실사일부터의 입고는 다음 달 입고 (MES 11/27 ~ ↔ SAP 12/01 ~). 「같은 날짜」: MES와 SAP를 똑같은 날짜로 비교.','Cómo se ajustan los periodos MES y SAP — al cambiar una fecha, la otra se ajusta sola. «Según inventario»: lo recibido desde el día del inventario cuenta para el mes siguiente. «Mismas fechas»: MES y SAP con las mismas fechas.');
+  b.title=tr('기준월 한 달 기간으로 되돌리기','Volver al periodo del mes completo');
+  if(same){$('xMesG').title=tr('「같은 날짜」: MES 입고 기간을 SAP 전기일 기간과 똑같이 맞춥니다. 어느 쪽 날짜를 바꿔도 다른 쪽이 같이 바뀝니다.','«Mismas fechas»: el periodo MES es igual al de SAP; al cambiar uno, el otro cambia también.');return}
   $('xMesG').title=tr('전월 실사일부터 당월 실사일 전날까지 스캔된 입고 — 실사일 당일부터의 입고는 다음 달 입고로 계산합니다. 기준월을 고르면 「실사」 탭에 등록된 실사일로 자동 설정되고, 직접 고칠 수도 있습니다(↺ = 실사일 기준으로 되돌리기).','Entradas escaneadas desde el inventario físico del mes anterior hasta el día anterior al inventario de este mes — lo recibido desde el día del inventario cuenta para el mes siguiente. Se ajusta solo al elegir el mes; también puede editarse (↺ = volver al periodo según inventario).')}
 $('xMRst').onclick=()=>{if(xApplyMonth($('xMon').value||String($('xFrom').value).slice(0,7)))xRun()};
 $('xMon').onchange=()=>{if(xApplyMonth($('xMon').value))xRun()};
-['xFrom','xTo'].forEach(i=>$(i).onchange=()=>{const f=$('xFrom').value,t=$('xTo').value,r=f?xMonRange(f.slice(0,7)):null;$('xMon').value=r&&r[0]===f&&r[1]===t?f.slice(0,7):'';xAutoUi()});
-['xMFrom','xMTo'].forEach(i=>$(i).onchange=()=>{XMAUTO=false;xAutoUi()});
+/* 날짜를 직접 고치면 다른 쪽 기간을 바로 맞춘다 (기간 맞춤) */
+['xFrom','xTo'].forEach(i=>$(i).onchange=()=>xLinkFrom('sap'));
+['xMFrom','xMTo'].forEach(i=>$(i).onchange=()=>xLinkFrom('mes'));
+/* 기간 맞춤 방식 변경: 기준월이 지정돼 있으면 그 달로, 아니면 마지막에 고친 쪽 기간에 다른 쪽을 다시 맞춰 조회 */
+document.querySelectorAll('#xLk button').forEach(b=>b.onclick=async()=>{if(XLINK===b.dataset.v)return;xSetLink(b.dataset.v);
+  try{await xLoadCounts()}catch(e){}
+  if($('xMon').value)xApplyMonth($('xMon').value);else xLinkFrom(XLAST);xRun()});   // 기준월이 없으면 마지막에 고친 쪽 기간을 기준으로
 function xSetView(v){XVW=v;document.querySelectorAll('#xVm button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
   $('xCtl').style.display=v==='cmp'?'contents':'none';$('xCmp').style.display=v==='cmp'?'':'none';$('xReg').style.display=v==='reg'?'':'none';
   if(v==='reg'){$('xInfo').textContent='';xRenderDates()}else if(!XD)xRun();else xRender()}
