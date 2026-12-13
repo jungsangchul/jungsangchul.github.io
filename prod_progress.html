@@ -223,6 +223,14 @@ table.pt td.lot{color:var(--ink2)}
 table.pt td.q{font-family:var(--code);font-size:15.5px;color:var(--ink)}
 table.pt td.u0{font-family:var(--code);font-size:15px;color:var(--dim)}
 table.pt td.u1{font-family:var(--code);font-size:16px;color:var(--amb);font-weight:700}
+/* 수동결속: J_LINK 묶음 기준으로 바꿔 센 칸 */
+table.pt td.pg.jl{text-decoration:underline dotted rgba(201,168,76,.75);text-underline-offset:4px;cursor:help}
+table.pt th.pg .jlm{display:inline-block;margin-left:5px;padding:0 5px;border-radius:999px;border:1px solid rgba(201,168,76,.45);color:var(--ac);font:700 10.5px/15px var(--code);vertical-align:1px;cursor:help}
+#t-jl table.lt td.jk{font-family:var(--code);font-size:15px;color:#fff;white-space:normal;letter-spacing:.01em}
+#t-jl table.lt td.jk i{font-style:normal;color:var(--dim);margin:0 3px}
+#t-jl .jg{display:inline-block;margin:1px 4px 1px 0;padding:1px 8px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font-family:var(--code);font-size:13px;color:var(--ink2);cursor:help}
+#t-jl .jg.pt{border-color:rgba(224,168,74,.5);color:var(--amb)}#t-jl .jg.one{border-style:dashed;color:var(--mute)}
+#t-jl table.lt td.wrap{white-space:normal}
 table.pt td.pc{position:relative;font-family:var(--code);font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
 table.pt td.pc.full{color:var(--grn)}
 table.pt td.pc.zero{color:var(--red);font-weight:700}
@@ -563,9 +571,9 @@ table.lt.sp.sm col.c-q{width:6%}table.lt.sp.sm col.c-sl{width:8%}table.lt.sp.sm 
 /* 오더 매핑 창 */
 #mdl-map .mbox{width:min(1180px,100%)}
 #mdl-map .pbox textarea{min-height:84px}
-#mdl-map table.lt td.del{text-align:center;width:44px}
-#mdl-map table.lt td.del button{width:24px;height:24px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:var(--mute);font-size:15px;line-height:1;padding:0}
-#mdl-map table.lt td.del button:hover{background:rgba(224,92,92,.22);color:var(--red)}
+#mdl-map table.lt td.del,#t-jl table.lt td.del{text-align:center;width:44px}
+#mdl-map table.lt td.del button,#t-jl table.lt td.del button{width:24px;height:24px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:var(--mute);font-size:15px;line-height:1;padding:0}
+#mdl-map table.lt td.del button:hover,#t-jl table.lt td.del button:hover{background:rgba(224,92,92,.22);color:var(--red)}
 #mdl-map table.lt td.ok{color:var(--grn);font-weight:700}
 #mdl-map table.lt td.ng{color:var(--red);font-weight:700}
 </style>
@@ -685,6 +693,7 @@ table.lt.sp.sm col.c-q{width:6%}table.lt.sp.sm col.c-sl{width:8%}table.lt.sp.sm 
   <button data-tab="note"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/><path d="M9 12h6M9 16h4"/></svg><span data-t="tab_note">특이사항</span></button>
   <button data-tab="plan"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 4v16"/></svg><span data-t="tab_plan">생산계획 (32000)</span></button>
   <button data-tab="detail"><svg viewBox="0 0 24 24"><path d="M2 12h5"/><rect x="7" y="9" width="4" height="6" rx="1"/><path d="M11 12h2"/><rect x="13" y="9" width="4" height="6" rx="1"/><path d="M17 12h5"/></svg><span data-t="tab_detail">미완료 회로 (32190)</span></button>
+  <button data-tab="jl"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="12" r="2.2"/><path d="M8 6.8l8 4.2M8 17.2l8-4.2"/></svg><span data-t="tab_jl">결속 마스터 (J_LINK)</span></button>
   <button data-tab="ship"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg><span data-t="tab_ship">셋트출고 (31920)</span></button>
   <button data-tab="defect"><svg viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5"/><path d="M12 17.2v.3"/></svg><span data-t="tab_defect">불량내역 (51250)</span></button>
   <button data-tab="sapr"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/><path d="M8.5 14l2.5 2.5 4.5-5"/></svg><span data-t="tab_sapr">SAP실적 (ZPPR1200)</span></button>
@@ -774,6 +783,31 @@ table.lt.sp.sm col.c-q{width:6%}table.lt.sp.sm col.c-sl{width:8%}table.lt.sp.sm 
   <div class="card">
     <div class="row hd"><h3><span id="dTH"></span></h3><span class="hdr"><span class="hint" id="dInfo"></span><button class="btn sec sm xl" id="dXlsx"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span data-t="b_xlsx">엑셀</span></button></span></div>
     <div class="tw" id="dTbl"></div>
+  </div>
+</section>
+
+<!-- ═════ 결속 마스터 (J_LINK) ═════ -->
+<section class="tab" id="t-jl">
+  <div class="card paste">
+    <div class="row hd"><h3><span data-t="j_h">J_LINK 마스터 붙여넣기</span></h3><span class="updx" id="jUpd"></span></div>
+    <div class="hint" data-t="j_hint"></div>
+    <div class="pbox">
+      <textarea id="jTx" spellcheck="false"></textarea>
+      <div class="prev" id="jPrev"></div>
+      <div class="row"><button class="btn" id="jSave">✔ <span data-t="j_save">저장 (업데이트)</span></button><span class="sp"></span><button class="btn red sm" id="jClear"><span data-t="j_clear">마스터 전체 삭제</span></button></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row hd"><h3><span data-t="j_eff">수동결속 묶음 반영 현황</span></h3><span class="hint" id="jEInfo"></span></div>
+    <div class="hint" data-t="j_eff_hint" style="margin-bottom:10px"></div>
+    <div class="tw" id="jEff" style="max-height:44vh"></div>
+  </div>
+  <div class="card">
+    <div class="row hd"><h3><span data-t="j_list">등록된 J_LINK 마스터</span></h3><span class="hdr"><span class="hint" id="jInfo"></span><button class="btn sec sm xl" id="jXlsx"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span data-t="b_xlsx">엑셀</span></button></span></div>
+    <div class="row" style="margin-bottom:10px">
+      <label class="f"><span data-t="j_q">검색 (번호 · 선번 · 호기 · 단자)</span><input type="text" id="jQ" style="width:260px" autocomplete="off"></label>
+    </div>
+    <div class="tw" id="jTbl" style="max-height:70vh"></div>
   </div>
 </section>
 
@@ -1124,14 +1158,14 @@ function parseDefect(text){
 }
 
 /* ═══════════════ 상태 · 불러오기 ═══════════════ */
-const S={tab:'prog',plan:[],ship:[],lots:[],rw:[],meta:{},grp:{},line:'all',cars:new Set(),pnms:new Set(),d0:'',d1:'',st:'all',q:'',desc:true,pLine:'E1',dLine:'E1'};
+const S={tab:'prog',plan:[],ship:[],lots:[],rw:[],jl:[],jlOk:true,meta:{},grp:{},line:'all',cars:new Set(),pnms:new Set(),d0:'',d1:'',st:'all',q:'',desc:true,pLine:'E1',dLine:'E1'};
 /* SHIPM: LOT→출고 이력 · PLANM: LOT→32000 행 · ALLD: LOT→32190 요약(저장된 전체) · LOTD: 그중 SET 미완료 회로가 있는 LOT · NOTEL: LOT→특이사항 건수
    RWM: LOT→(선번→재작업 대기 불량[]) — MES 51250 에 재작업일이 없는 건 · SETP: SET완료에 남아 있는 회로("LOT\u0001선번") · RWL: LOT→REWORK 로 찍히는 회로 수 */
 let SHIPM=new Map(),LOTD=new Map(),ALLD=new Map(),PLANM=new Map(),NOTEL=new Map(),RWM=new Map(),RWL=new Map(),SETP=null;
 async function loadAll(silent){
   if(!silent)busy(1);
   try{
-    const [plan,ship,lots,meta,grp,notes,rw,sp,sr,sm,mp]=await Promise.all([
+    const [plan,ship,lots,meta,grp,notes,rw,sp,sr,sm,mp,jl,bw]=await Promise.all([
       sel('pprog_plan',`select=line,seq,odate,rnk,pn,qty,lot,circuits,cut_qty,proc,uploaded_at&plant=eq.${PLANT}&order=line.asc,seq.asc`),
       sel('pprog_ship',`select=id,odate,rnk,lot,pn,wn,bundle,qty,ship_date,ship_time,worker,shift,workplace&plant=eq.${PLANT}&order=ship_date.desc,ship_time.desc,id.desc`),
       sel('pprog_set_lots',`select=*&plant=eq.${PLANT}&order=lot.asc`),
@@ -1143,7 +1177,10 @@ async function loadAll(silent){
       /* SAP 실적(ZPPR1200) · 이전(ZPPR1250, 오더별 최신 내용) · 오더 매핑 — 테이블이 아직 없으면 SAP 기능만 빼고 나머지는 그대로 동작 */
       sel('pprog_sap_result',`select=*&plant=eq.${PLANT}&order=odate.desc.nullslast,order_no.asc`).catch(e=>{console.warn('sap result',e);return null}),
       sel('pprog_sap_move_cur',`select=*&plant=eq.${PLANT}&order=post_date.desc.nullsfirst,order_no.asc,mat_doc.asc`).catch(e=>{console.warn('sap move',e);return null}),
-      sel('pprog_sap_map',`select=sap_order,mes_lot,updated_at&plant=eq.${PLANT}&order=sap_order.asc`).catch(e=>{console.warn('sap map',e);return null})]);
+      sel('pprog_sap_map',`select=sap_order,mes_lot,updated_at&plant=eq.${PLANT}&order=sap_order.asc`).catch(e=>{console.warn('sap map',e);return null}),
+      /* J_LINK(결속 선번 묶음) 마스터 · 32190 의 수동결속 칸에 남아 있는 선번 — 테이블이 아직 없으면 수동결속은 32000 값 그대로 */
+      sel('pprog_jlink',`select=no,jlink,cnt,mc,terminal,lot_cnt,seq,updated_at&plant=eq.${PLANT}&order=seq.asc,no.asc`).catch(e=>{console.warn('jlink',e);return null}),
+      sel('pprog_detail',`select=lot,wn,st&plant=eq.${PLANT}&st-%3E%3Ebind=not.is.null`).catch(e=>{console.warn('bind',e);return[]})]);
     plan.forEach(r=>{r.proc=r.proc||{}});
     S.plan=plan;S.ship=ship;S.meta={};meta.forEach(m=>S.meta[m.key]=m);
     S.grp={};grp.forEach(g=>{S.grp[U(g.prefix)]={car:(g.car||'').trim(),pname:(g.pname||'').trim()}});
@@ -1157,6 +1194,7 @@ async function loadAll(silent){
     S.rw=rw;RWM=new Map();rw.forEach(d=>{let m=RWM.get(d.lot);if(!m)RWM.set(d.lot,m=new Map());const k=U(d.wn),a=m.get(k);if(a)a.push(d);else m.set(k,[d])});
     SETP=sp?new Set(sp.filter(d=>LOTD.has(d.lot)).map(d=>d.lot+'\u0001'+U(d.wn))):null;
     RWL=new Map();RWM.forEach((m,lot)=>{if(!LOTD.has(lot))return;let n=0;m.forEach((a,k)=>{if(!SETP||SETP.has(lot+'\u0001'+k))n++});if(n)RWL.set(lot,n)});
+    S.jlOk=!!jl;S.jl=jl||[];setJlink(S.jl,bw);
     NLs=true;DFs=true;render();
   }catch(e){console.error(e);toast(L('불러오기 오류: ','Error al cargar: ')+(e.message||e),1)}
   if(!silent)busy(0);
@@ -1208,6 +1246,39 @@ const cmpRow=(a,b)=>(S.desc?-1:1)*String(a.odate||'').localeCompare(String(b.oda
 const dDesc=(a,b)=>String(b||'').localeCompare(String(a||''));
 const cmpPlan=(a,b)=>dDesc(a.odate,b.odate)||(a.rnk==null?0:a.rnk)-(b.rnk==null?0:b.rnk)||String(a.lot).localeCompare(String(b.lot));
 
+/* ═══════════════ J_LINK 마스터 — 수동결속을 묶음 기준으로 세기 ═══════════════
+   MES 32000 의 수동결속 미완료수는 선번 단위다(2선 결속 = 2, 양쪽에 결속이 있는 선번은 2번). 실제 작업은 묶음(J_LINK) 1건이므로
+   32190 의 수동결속 칸에 남아 있는 선번을 마스터의 J_LINK 묶음으로 묶어 건수를 센다. 진도율은 MES 값 그대로 둔다. */
+let JL=[],JLIDX=new Map(),BINDW=new Map(),BINDG=new Map();
+const jlCs=s=>[...new Set(String(s==null?'':s).split(/[,\s]+/).map(U).filter(Boolean))];
+function setJlink(rows,bind){
+  JL=(rows||[]).map(r=>({...r,cs:jlCs(r.jlink)})).filter(r=>r.cs.length>1);
+  JLIDX=new Map();JL.forEach((m,i)=>m.cs.forEach(c=>{const a=JLIDX.get(c);if(a)a.push(i);else JLIDX.set(c,[i])}));
+  BINDW=new Map();(bind||[]).forEach(d=>{let m=BINDW.get(d.lot);if(!m)BINDW.set(d.lot,m=new Map());m.set(U(d.wn),(d.st&&d.st.bind)||'')});
+  BINDG=new Map();if(JL.length)BINDW.forEach((m,lot)=>BINDG.set(lot,bindCalc(new Set(m.keys()))));
+}
+/* 남아 있는 선번 집합 → 묶음 목록
+   1) 묶음의 선번이 전부 남아 있으면 1건 — 선번이 많은 묶음부터 잡고, 이미 잡힌 선번만으로 된 묶음(3선 묶음 안의 2선 묶음)은 세지 않는다
+   2) 일부 선번만 남은 묶음은 남은 선번끼리 1건   3) 마스터에 없는 선번은 선번마다 1건
+   n = 선번 수 · g = 묶음 건수 · ops = MES 식으로 센 수(묶음별 선번 수의 합) → 32000 미완료수와 같으면 두 자료가 맞는 것 */
+function bindCalc(ws){
+  const cand=new Set();ws.forEach(w=>(JLIDX.get(w)||[]).forEach(i=>cand.add(i)));
+  const full=[],part=[];cand.forEach(i=>{const m=JL[i],inn=m.cs.filter(c=>ws.has(c));(inn.length===m.cs.length?full:part).push({m,inn})});
+  full.sort((a,b)=>b.m.cs.length-a.m.cs.length||(a.m.seq||0)-(b.m.seq||0)||String(a.m.no).localeCompare(String(b.m.no)));
+  const cov=new Set(),g=[];
+  full.forEach(x=>{if(x.m.cs.every(c=>cov.has(c)))return;g.push({no:x.m.no,cs:x.m.cs,miss:[],t:'full'});x.m.cs.forEach(c=>cov.add(c))});
+  for(;;){let best=null,bl=0;part.forEach(x=>{const l=x.inn.filter(c=>!cov.has(c)).length;if(l>bl){best=x;bl=l}});if(!best)break;
+    const l=best.inn.filter(c=>!cov.has(c));g.push({no:best.m.no,cs:l,miss:best.m.cs.filter(c=>!ws.has(c)),t:'part'});l.forEach(c=>cov.add(c))}
+  ws.forEach(w=>{if(!cov.has(w))g.push({no:'',cs:[w],miss:[],t:'one'})});
+  return{n:ws.size,g:g.length,ops:g.reduce((a,x)=>a+x.cs.length,0),list:g};
+}
+/* 화면·엑셀에 보여 줄 수동결속 미완료 건수: 그 LOT 의 32190 수동결속 선번과 마스터가 있으면 묶음 건수(32000 미완료수보다 커지지는 않게),
+   없으면(32190 미등록 LOT · 마스터 없음 · 32000 미완료 0) null → 32000 값 그대로 */
+function bindAdj(r,s){if(!(s.u>0))return null;const b=BINDG.get(r.lot);return b?{...b,v:Math.min(b.g,s.u),same:b.ops===s.u}:null}
+const procU=(r,k,s)=>{if(k!=='bind')return s.u;const b=bindAdj(r,s);return b?b.v:s.u};
+const bindTip=(s,b)=>L(`MES 32000 미완료 ${s.u} (선번 기준) → J_LINK 묶음 ${b.v}건 · 32190 수동결속 선번 ${b.n}개`,`MES 32000 pend. ${s.u} (por circuito) → ${b.v} uniones J_LINK · ${b.n} circuitos en 32190`)+
+  (b.same?'':L(` — 32000 과 32190 의 저장 시점이 달라 선번 수가 다릅니다(32190 기준 ${b.ops})`,` — 32000 y 32190 son de momentos distintos (32190: ${b.ops})`));
+
 /* ═══════════════ 진도 표 ═══════════════ */
 /* CHECK 칸: SET 미완료 회로가 32190 에 있으면 CHECK · SET완료가 100% 가 아닌데 32190 에 없으면 흐린 CHECK(미등록) · SET완료 100% 면 ✓. 특이사항이 있으면 건수 배지 */
 function chkCell(r){
@@ -1226,18 +1297,18 @@ function progTable(list,full,mk){
   h+='<thead><tr class="h1">'+(full?`<th rowspan="2">${L('차종','Modelo')}</th><th rowspan="2">${L('품명','Producto')}</th>`:'')+
     (full?`<th rowspan="2" class="srt" data-srt="1" title="${L('눌러서 최신순 ↔ 과거순','Cambiar orden')}">${L('지시<wbr>일자','Fecha')}<i>${S.desc?'▼':'▲'}</i></th>`:`<th rowspan="2">${L('지시<wbr>일자','Fecha')}</th>`)+
     `<th rowspan="2">${L('품번','No. parte')}</th><th rowspan="2">${L('지시<wbr>수량','Cant.')}</th><th rowspan="2">LOT</th>`+
-    P.map(p=>`<th colspan="2" class="pg">${esc(L(p.ko,p.es)).replace('(','<wbr>(')}</th>`).join('')+
+    P.map(p=>`<th colspan="2" class="pg">${esc(L(p.ko,p.es)).replace('(','<wbr>(')}${p.k==='bind'&&JL.length?`<i class="jlm" title="${L('미완료 건수는 J_LINK 묶음 기준 — 같은 묶음의 선번은 1건 (결속 마스터 '+JL.length+'건)','Pendientes por unión J_LINK — los circuitos de una misma unión cuentan 1 ('+JL.length+' en el maestro)')}">J</i>`:''}</th>`).join('')+
     (full?`<th rowspan="2">CHECK</th><th rowspan="2">${L('출고<wbr>/재고','Salida<wbr>/Stock')}</th>`:mk?`<th rowspan="2" class="pg" title="${L('마지막 저장에서 신규·변경된 LOT','LOT nuevos o cambiados en la última carga')}">${L('반영','Carga')}</th>`:'')+'</tr><tr class="h2">'+
     P.map(()=>`<th class="pg">${L('미완료','Pend.')}</th><th>${L('진도율','Avance')}</th>`).join('')+'</tr></thead><tbody>';
-  const tot={};P.forEach(p=>tot[p.k]={u:0,d:0,nf:0});let tq=0;
+  const tot={};P.forEach(p=>tot[p.k]={u:0,v:0,d:0,nf:0});let tq=0;
   list.forEach((r,i)=>{
     const nd=i===0||list[i-1].odate!==r.odate;tq+=Number(r.qty)||0;
     h+=`<tr class="${nd?'d0':''}" title="${esc(r.line)} · ${L('순위','Prior.')} ${r.rnk==null?'-':r.rnk} · 32000 ${L('기준','al')} ${fmtTS(r.uploaded_at)}">`;
     if(full){const g=grpOf(r.pn);h+=`<td class="car">${g&&g.car?`<b>${esc(g.car)}</b>`:'<span class="dimx">-</span>'}</td><td class="pnm">${g&&g.pname?esc(g.pname):'<span class="dimx">-</span>'}</td>`}
     h+=`<td class="dt${nd?'':' rep'}">${fmtMD(r.odate)}</td><td class="code">${esc(r.pn)}</td><td class="q">${fmt(r.qty)}</td><td class="code lot${sapCls(r.lot)}" data-cp="${esc(r.lot)}" title="${esc(sapTip(r.lot))}">${esc(r.lot)}</td>`;
-    P.forEach(p=>{const a=r.proc[p.k],s=pstat(a);tot[p.k].u+=s.u;tot[p.k].d+=s.d;if(!s.na&&!s.full)tot[p.k].nf++;
+    P.forEach(p=>{const a=r.proc[p.k],s=pstat(a),bj=p.k==='bind'?bindAdj(r,s):null,uv=bj?bj.v:s.u;tot[p.k].u+=s.u;tot[p.k].v+=uv;tot[p.k].d+=s.d;if(!s.na&&!s.full)tot[p.k].nf++;
       if(s.na)h+=`<td class="pg u0">${a?'0':''}</td><td class="pc"></td>`;
-      else h+=`<td class="pg ${s.u>0?'u1':'u0'}">${fmt(s.u)}</td><td class="pc${s.full?' full':s.pct<=0?' zero':''}">${pctHtml(s.pct,s.full)}<i style="width:${s.full?'100':Math.min(99,s.pct*100).toFixed(1)}%"></i></td>`});
+      else h+=`<td class="pg ${uv>0?'u1':'u0'}${bj?' jl':''}"${bj?` title="${esc(bindTip(s,bj))}"`:''}>${fmt(uv)}</td><td class="pc${s.full?' full':s.pct<=0?' zero':''}">${pctHtml(s.pct,s.full)}<i style="width:${s.full?'100':Math.min(99,s.pct*100).toFixed(1)}%"></i></td>`});
     if(full){
       const sh=shipOf(r.lot);
       h+='<td class="ckc">'+chkCell(r)+'</td>';
@@ -1248,7 +1319,7 @@ function progTable(list,full,mk){
     }else if(mk)h+=`<td class="pg">${mkTag(mk,r.lot)}</td>`;
     h+='</tr>'});
   h+='</tbody><tfoot><tr>'+`<td class="lb" colspan="${full?4:2}">SUM · ${list.length} LOT</td><td class="q">${fmt(tq)}</td><td></td>`+
-    P.map(p=>{const t=tot[p.k],n=t.u+t.d,f=n>0&&t.u===0&&t.nf===0;return`<td class="pg ${t.u>0?'u1':'u0'}">${n?fmt(t.u):''}</td><td class="pc${f?' full':''}">${n?pctHtml(t.d/n,f):''}</td>`}).join('')+(full?'<td></td><td></td>':mk?'<td class="pg"></td>':'')+'</tr></tfoot></table>';
+    P.map(p=>{const t=tot[p.k],n=t.u+t.d,f=n>0&&t.u===0&&t.nf===0;return`<td class="pg ${t.v>0?'u1':'u0'}">${n?fmt(t.v):''}</td><td class="pc${f?' full':''}">${n?pctHtml(t.d/n,f):''}</td>`}).join('')+(full?'<td></td><td></td>':mk?'<td class="pg"></td>':'')+'</tr></tfoot></table>';
   return h;
 }
 function fixHead(el){const t=el.querySelector('table.pt');if(!t)return;const r=t.querySelector('thead tr.h1 th.pg');if(r)t.style.setProperty('--h1',r.offsetHeight+'px')}
@@ -1276,7 +1347,7 @@ const progList=()=>progBase().filter(stOk).sort(cmpRow);
 /* 메뉴별 최종 업데이트 시각 = 그 메뉴에서 마지막으로 저장한 시각(pprog_meta). 전체 삭제 등으로 내용이 없으면 없음(0) */
 const metaAt=k=>{const x=S.meta[k];if(!x||!x.updated_at)return 0;if(k==='ship'?!S.ship.length:(x.value&&x.value.rows===0))return 0;return tms(x.updated_at)};
 const metaTS=k=>{const t=metaAt(k);return t?fmtTS(t):'—'};
-const MENU_KEYS={plan:['plan_E1','plan_EA'],detail:['detail_E1','detail_EA'],ship:['ship'],defect:['defect'],sapr:['sapr_E1','sapr_EA'],sapm:['sapm_E1','sapm_EA'],prog:['plan_E1','plan_EA','detail_E1','detail_EA','ship']};
+const MENU_KEYS={plan:['plan_E1','plan_EA'],detail:['detail_E1','detail_EA'],jl:['jlink'],ship:['ship'],defect:['defect'],sapr:['sapr_E1','sapr_EA'],sapm:['sapm_E1','sapm_EA'],prog:['plan_E1','plan_EA','detail_E1','detail_EA','ship']};
 const menuAt=tab=>tab==='note'?Math.max(0,...[...NOTEL.values()].map(n=>tms(n.last_at))):Math.max(0,...MENU_KEYS[tab].map(metaAt));
 const fmtFull=t=>{if(!t)return'';const d=new Date(t);return isNaN(d)?'':d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes())};
 const updEm=t=>t?`<em>${fmtFull(t)}</em>`:`<em class="no">—</em>`;
@@ -1350,7 +1421,8 @@ function renderPlan(){
   $('pClearL').textContent=L(`${ln} 전체 삭제`,`Borrar todo ${ln}`);
   $('pTH').textContent=L(`${ln} 생산계획 · 진도 (음영 항목)`,`${ln} · Plan y avance`);
   const b=all.length?getBatch('plan',ln):null;
-  $('pInfo').innerHTML=esc(L(`${list.length}행`,`${list.length} filas`)+(n99?L(` · 99순위 ${n99}행 제외`,` · ${n99} de prioridad 99 excluidas`):''))+batchHtml(b);
+  const nj=list.filter(r=>bindAdj(r,pstat(r.proc.bind))).length;
+  $('pInfo').innerHTML=esc(L(`${list.length}행`,`${list.length} filas`)+(n99?L(` · 99순위 ${n99}행 제외`,` · ${n99} de prioridad 99 excluidas`):'')+(nj?L(` · 수동결속 J_LINK 묶음 반영 ${nj} LOT`,` · unión manual por J_LINK en ${nj} LOT`):''))+batchHtml(b);
   $('pUpd').innerHTML=updLines('plan');
   $('pTbl').innerHTML=progTable(list,false,b&&(b.a.size||b.u.size)?b:null);fixHead($('pTbl'));
 }
@@ -1435,6 +1507,79 @@ $('dSave').onclick=async()=>{
 $('dClear').onclick=async()=>{const ln=S.dLine,old=[...ALLD.values()].filter(l=>l.line===ln).length;if(!old)return toast(L('삭제할 내용이 없습니다','Nada que borrar'));
   if(!confirm(L(`${ln} 32190 상세(LOT ${old}개)를 모두 삭제할까요?`,`¿Borrar el detalle de ${old} LOT de ${ln}?`)))return;
   busy(1);try{await rpc('pprog_clear',{p_plant:PLANT,p_kind:'detail',p_line:ln});await loadAll(true);toast(L('삭제 완료','Borrado'))}catch(e){toast(e.message,1)}busy(0)};
+
+/* ═══════════════ 결속 마스터 (J_LINK) — 번호 기준 업데이트 ═══════════════
+   형식: 번호 · J_LINK(선번을 쉼표로) · 수 · 호기 · 사용단자 · 사용 LOT 수. 제목 줄이 있으면 열 이름으로, 없으면 이 순서로 읽는다.
+   저장 = 교체가 아니라 업데이트(pprog_jlink_upsert): 있는 번호는 달라진 내용만 갱신, 새 번호는 추가, 붙여넣지 않은 번호는 그대로 유지. */
+const RE_JH=/^J[_\s-]?LINK$/i;
+function parseJlink(text){
+  const rows=parseTSV(text),out=[];let ix={no:0,j:1,mc:3,tm:4,lc:5},skip=0;
+  const hi=rows.findIndex(r=>r.some(c=>RE_JH.test(c)));
+  if(hi>=0){const h=rows[hi].map(c=>c.replace(/[\s.]/g,'').toUpperCase()),f=(...n)=>h.findIndex(c=>n.includes(c)),no=f('번호','NO','NÚM','NUM','NÚMERO','NUMERO');
+    ix={no:no<0?0:no,j:h.findIndex(c=>/^J[_-]?LINK$/.test(c)),mc:f('호기','MÁQUINA','MAQUINA'),tm:f('사용단자','단자','TERMINAL'),lc:f('사용LOT수','LOT수','LOTS','LOT')}}
+  rows.forEach((r,i)=>{if(i===hi)return;const no=U(r[ix.no]),cs=jlCs(r[ix.j]);if(!no&&!cs.length)return;
+    if(!no||no.length>20||cs.length<2){skip++;return}
+    const lc=ix.lc>=0?num(r[ix.lc]):null;
+    out.push({no,jlink:cs.join(','),mc:ix.mc>=0?U(r[ix.mc]):'',terminal:ix.tm>=0?U(r[ix.tm]):'',lot_cnt:lc==null?null:Math.round(lc)})});
+  return{rows:out,skip};
+}
+const jlSame=(o,n)=>jlCs(o.jlink).join(',')===n.jlink&&U(o.mc)===n.mc&&U(o.terminal)===n.terminal&&(o.lot_cnt==null?null:Number(o.lot_cnt))===n.lot_cnt;
+const jlNoDb=()=>`<div class="empty">${L('DB 에 결속 마스터 테이블(pprog_jlink)이 아직 없습니다.<br>함께 받은 <b>pprog_jlink_master.sql</b> 을 Supabase SQL Editor 에서 한 번 실행해 주세요.','Aún no existe la tabla del maestro (pprog_jlink).<br>Ejecute una vez <b>pprog_jlink_master.sql</b> en el SQL Editor de Supabase.')}</div>`;
+function jlList(){const q=U($('jQ').value);return S.jl.filter(m=>!q||U([m.no,m.jlink,m.mc,m.terminal].join(' ')).includes(q))}
+/* 수동결속 미완료가 있는 LOT — 32000 선번 기준 건수와 묶음 기준 건수 */
+function jlEffRows(){return S.plan.filter(r=>r.rnk!==99&&pstat(r.proc.bind).u>0).sort(cmpPlan).map(r=>{const s=pstat(r.proc.bind);return{r,s,b:bindAdj(r,s)}})}
+function renderJl(){
+  $('jUpd').innerHTML=updLb()+`<span>${updEm(metaAt('jlink'))}</span>`;
+  if(!S.jlOk){$('jTbl').innerHTML=jlNoDb();$('jEff').innerHTML='';$('jInfo').textContent='';$('jEInfo').textContent='';return}
+  const list=jlList();
+  $('jInfo').textContent=L(`${fmt(list.length)} / ${fmt(S.jl.length)}건 · 선번 ${fmt(list.reduce((a,m)=>a+jlCs(m.jlink).length,0))}개`,`${fmt(list.length)} / ${fmt(S.jl.length)} uniones · ${fmt(list.reduce((a,m)=>a+jlCs(m.jlink).length,0))} circuitos`);
+  $('jTbl').innerHTML=list.length?'<table class="lt"><thead><tr>'+`<th>${L('번호','No.')}</th><th>J_LINK</th><th class="n">${L('수','Cant.')}</th><th>${L('호기','Máquina')}</th><th>${L('사용단자','Terminal')}</th><th class="n">${L('사용 LOT 수','LOT que lo usan')}</th><th></th></tr></thead><tbody>`+
+    list.map(m=>`<tr><td class="code">${esc(m.no)}</td><td class="jk">${jlCs(m.jlink).map(esc).join('<i>,</i>')}</td><td class="n b">${jlCs(m.jlink).length}</td><td class="code">${esc(m.mc||'')}</td><td class="code">${esc(m.terminal||'')}</td><td class="n">${m.lot_cnt==null?'':fmt(m.lot_cnt)}</td><td class="del"><button type="button" data-jdel="${esc(m.no)}" title="${L('이 번호 삭제','Borrar este número')}">×</button></td></tr>`).join('')+'</tbody></table>'
+    :`<div class="empty">${S.jl.length?L('조건에 맞는 번호가 없습니다.','Sin coincidencias.'):L('등록된 J_LINK 마스터가 없습니다. 위에 붙여넣고 저장해 주세요.','Sin maestro registrado. Péguelo arriba y guarde.')}</div>`;
+  const eff=jlEffRows(),na=eff.filter(x=>x.b).length,su=eff.reduce((a,x)=>a+x.s.u,0),sv=eff.reduce((a,x)=>a+(x.b?x.b.v:x.s.u),0);
+  $('jEInfo').textContent=eff.length?L(`수동결속 미완료 LOT ${eff.length}개 · 묶음 반영 ${na}개 · 합계 ${fmt(su)} → ${fmt(sv)}건`,`${eff.length} LOT con unión manual pendiente · ${na} ajustados · total ${fmt(su)} → ${fmt(sv)}`):'';
+  const gTag=x=>`<span class="jg${x.t==='part'?' pt':x.t==='one'?' one':''}" title="${esc(x.cs.join(', ')+(x.miss.length?L(' · 완료된 선번: ',' · ya hechos: ')+x.miss.join(', '):'')+(x.t==='one'?L(' · 마스터에 없는 선번',' · sin unión en el maestro'):''))}">${esc(x.no||x.cs[0])}</span>`;
+  $('jEff').innerHTML=eff.length?'<table class="lt"><thead><tr>'+`<th>${L('지시일자','Fecha')}</th><th>LOT</th><th>${L('품번','No. parte')}</th><th class="n">${L('32000 미완료 (선번)','32000 pend. (circ.)')}</th><th class="n">${L('32190 선번','32190 circ.')}</th><th class="n">${L('묶음 건수','Uniones')}</th><th>${L('묶음 내역 (번호)','Detalle (No.)')}</th></tr></thead><tbody>`+
+    eff.map(({r,s,b})=>`<tr><td class="code">${fmtMD(r.odate)}</td><td class="code" data-cp="${esc(r.lot)}">${esc(r.lot)}</td><td class="code">${esc(r.pn)}</td><td class="n z">${fmt(s.u)}</td><td class="n${b&&!b.same?' w':' z'}"${b&&!b.same?` title="${esc(bindTip(s,b))}"`:''}>${b?fmt(b.n):''}</td><td class="n b ${b?'g':'w'}">${fmt(b?b.v:s.u)}</td>`+
+      `<td class="wrap">${b?b.list.map(gTag).join(''):`<span class="hint">${JL.length?L('32190 에 수동결속 선번이 등록되지 않음 — 32000 값 그대로','Sin circuitos de unión en 32190 — se usa el valor de 32000'):L('마스터 없음','Sin maestro')}</span>`}</td></tr>`).join('')+'</tbody></table>'
+    :`<div class="empty">${L('수동결속 미완료가 있는 LOT 이 없습니다.','No hay LOT con unión manual pendiente.')}</div>`;
+}
+function jlPrev(){
+  const p=parseJlink($('jTx').value),a=p.rows;if(!$('jTx').value.trim()){$('jPrev').innerHTML='';return a}
+  if(!a.length){$('jPrev').innerHTML=`<span class="warn">${L('인식된 행이 없습니다 — 번호 · J_LINK · 수 · 호기 · 사용단자 · 사용 LOT 수 순서로 붙여넣어 주세요.','No se reconocieron filas — pegue No. · J_LINK · cantidad · máquina · terminal · LOT.')}</span>`;return a}
+  const u=new Map();a.forEach(n=>u.set(n.no,n));const old=new Map(S.jl.map(m=>[U(m.no),m]));let nw=0,ch=0,sm=0;
+  u.forEach(n=>{const o=old.get(n.no);if(!o)nw++;else if(jlSame(o,n))sm++;else ch++});
+  const keep=S.jl.filter(m=>!u.has(U(m.no))).length;
+  let h=L(`인식 <b>${a.length}</b>건 → 신규 <b>${nw}</b> · 변경 <b>${ch}</b> · 동일 <b>${sm}</b>`,`<b>${a.length}</b> filas → nuevas <b>${nw}</b> · cambiadas <b>${ch}</b> · iguales <b>${sm}</b>`)+(keep?L(` · 붙여넣지 않은 번호 ${keep}건은 그대로 유지`,` · ${keep} números no pegados se conservan`):'');
+  if(u.size<a.length)h+=`<span class="warn">⚠ ${L(`같은 번호가 ${a.length-u.size}번 중복되어 마지막 행만 반영합니다.`,`${a.length-u.size} números duplicados — se usa la última fila.`)}</span>`;
+  if(p.skip)h+=`<span class="warn">⚠ ${L(`번호가 없거나 선번이 2개 미만인 ${p.skip}행은 제외합니다.`,`${p.skip} filas sin número o con menos de 2 circuitos se omiten.`)}</span>`;
+  $('jPrev').innerHTML=h;return[...u.values()];
+}
+$('jTx').oninput=jlPrev;$('jQ').oninput=()=>renderJl();
+$('jSave').onclick=async()=>{
+  const a=jlPrev();if(!a.length)return toast(L('인식된 행이 없습니다','No se reconocieron filas'),1);
+  busy(1);
+  try{const r=await rpc('pprog_jlink_upsert',{p_plant:PLANT,p_rows:a});$('jTx').value='';$('jPrev').innerHTML='';await loadAll(true);
+    toast(L(`결속 마스터 업데이트 — 신규 ${r.added} · 변경 ${r.updated} · 동일 ${r.same} (전체 ${fmt(r.total)}건)`,`Maestro actualizado — nuevas ${r.added} · cambiadas ${r.updated} · iguales ${r.same} (total ${fmt(r.total)})`))}
+  catch(e){toast(L('저장 실패: ','Error: ')+e.message,1)}
+  busy(0)};
+$('jTbl').addEventListener('click',async e=>{const b=e.target.closest('[data-jdel]');if(!b)return;const no=b.dataset.jdel;
+  if(!confirm(L(`번호 ${no} 를 마스터에서 삭제할까요?`,`¿Borrar el número ${no} del maestro?`)))return;
+  busy(1);try{await rpc('pprog_jlink_delete',{p_plant:PLANT,p_no:no});await loadAll(true);toast(L(`번호 ${no} 삭제 완료`,`Número ${no} borrado`))}catch(e){toast(e.message,1)}busy(0)});
+$('jClear').onclick=async()=>{if(!S.jl.length)return toast(L('삭제할 내용이 없습니다','Nada que borrar'));
+  if(!confirm(L(`J_LINK 마스터 ${fmt(S.jl.length)}건을 모두 삭제할까요? 삭제하면 수동결속은 32000 값(선번 기준) 그대로 표시됩니다.`,`¿Borrar las ${fmt(S.jl.length)} uniones del maestro? La unión manual volverá a mostrarse por circuito.`)))return;
+  busy(1);try{const r=await rpc('pprog_jlink_delete',{p_plant:PLANT});await loadAll(true);toast(L(`${fmt(r.deleted)}건 삭제`,`${fmt(r.deleted)} borradas`))}catch(e){toast(e.message,1)}busy(0)};
+async function xlJl(){
+  const list=jlList(),eff=jlEffRows();
+  return xlSave(xlFile(L('결속마스터_J_LINK','Maestro_J_LINK')),[
+    {name:'J_LINK',title:L('결속 마스터 (J_LINK) — 선번 묶음','Maestro de uniones (J_LINK)'),sub:[xlHead(L(`${fmt(list.length)}건`,`${fmt(list.length)} uniones`)+(metaAt('jlink')?L(` · 최근 업데이트 ${metaTS('jlink')}`,` · últ. actualización ${metaTS('jlink')}`):''))],
+      cols:[xcol(['번호','No.'],{w:9,al:'center',k:'b'}),xcol('J_LINK',{w:42}),xcol(['수','Cant.'],{w:6,t:'n'}),xcol(['호기','Máquina'],{w:9,al:'center'}),xcol(['사용단자','Terminal'],{w:18}),xcol(['사용 LOT 수','LOT'],{w:11,t:'n'})],
+      rows:list.map(m=>[m.no,jlCs(m.jlink).join(','),jlCs(m.jlink).length,m.mc||'',m.terminal||'',m.lot_cnt==null?'':Number(m.lot_cnt)]),fx:1},
+    {name:L('수동결속 반영','Unión manual'),title:L('수동결속 묶음 반영 현황 — 32000 선번 기준 → J_LINK 묶음 기준','Unión manual — por circuito (32000) → por unión J_LINK'),tab:XC.grnBg,sub:[xlHead(L(`LOT ${eff.length}개`,`${eff.length} LOT`)),xlBase()],
+      cols:[xcol(['작업장','Área'],{w:7,al:'center'}),xcol(['지시일자','Fecha orden'],{w:11,t:'d'}),xcol('LOT',{w:13,al:'center'}),xcol(['품번','No. parte'],{w:17}),xcol(['32000 미완료 (선번)','32000 pend.'],{w:12,t:'n'}),xcol(['32190 선번','32190 circ.'],{w:10,t:'n'}),xcol(['묶음 건수','Uniones'],{w:9,t:'n',k:'u1'}),xcol(['묶음 내역','Detalle'],{w:90})],
+      rows:eff.map(({r,s,b})=>[r.line,xd(r.odate),r.lot,r.pn,s.u,b?b.n:'',b?b.v:s.u,b?b.list.map(x=>(x.no?x.no+':':'')+x.cs.join('+')+(x.miss.length?`(-${x.miss.join(',')})`:'')).join('  '):'']),
+      foot:[[L('합계','Total')+` · ${eff.length} LOT`,'','','',eff.reduce((a,x)=>a+x.s.u,0),'',eff.reduce((a,x)=>a+(x.b?x.b.v:x.s.u),0),'']],fm:4,fx:3}]);
+}
 
 /* ═══════════════ ④ 셋트출고 31920 ═══════════════ */
 function shipHead(){return`<th>${L('SET출고일','Fecha salida')}</th><th>${L('출고시간','Hora')}</th><th>LOT</th><th>${L('품번','No. parte')}</th><th>${L('차종 · 품명','Modelo · Producto')}</th><th class="n">${L('수량','Cant.')}</th><th>${L('지시일자','Fecha orden')}</th><th class="n">${L('순위','Prior.')}</th><th>${L('작업자','Operador')}</th><th>${L('근무조','Turno')}</th><th>${L('조립작업장','Área ens.')}</th>`}
@@ -2372,8 +2517,9 @@ const xu=(a,t)=>t.na?(a?{v:0,k:'dim'}:''):t.u>0?{v:t.u,k:'u1'}:{v:0,k:'dim'};
 const xz=v=>v?v:{v:0,k:'dim'};
 const sumQ=a=>a.reduce((x,r)=>x+(Number(r.qty)||0),0);
 const xlProcCols=()=>PSHOW.flatMap(p=>[{h:L('미완료','Pend.'),g:L(p.ko,p.es),w:7.5,t:'n',bl:1},{h:L('진도율','Avance'),g:L(p.ko,p.es),w:8.5,t:'p'}]);
-const xlProcCells=r=>PSHOW.flatMap(p=>{const a=r.proc[p.k],t=pstat(a);return[xu(a,t),xp(t)]});
-const xlProcFoot=list=>PSHOW.flatMap(p=>{let u=0,d=0,nf=0;list.forEach(r=>{const t=pstat(r.proc[p.k]);u+=t.u;d+=t.d;if(!t.na&&!t.full)nf++});const n=u+d;return n?[u,u===0&&nf===0?{v:1,k:'full'}:xr3(d/n)]:['','']});
+const xlProcCells=r=>PSHOW.flatMap(p=>{const a=r.proc[p.k],t=pstat(a),v=procU(r,p.k,t);return[xu(a,v===t.u?t:{...t,u:v}),xp(t)]});
+const xlProcFoot=list=>PSHOW.flatMap(p=>{let u=0,v=0,d=0,nf=0;list.forEach(r=>{const t=pstat(r.proc[p.k]);u+=t.u;v+=procU(r,p.k,t);d+=t.d;if(!t.na&&!t.full)nf++});const n=u+d;return n?[v,u===0&&nf===0?{v:1,k:'full'}:xr3(d/n)]:['','']});
+const xlJlNote=()=>JL.length?L(`수동결속 미완료 = J_LINK 묶음 기준(같은 묶음의 선번은 1건 · 결속 마스터 ${JL.length}건) — 32190 수동결속 선번이 등록된 LOT 에만 적용, 진도율은 MES 값`,`Unión manual pendiente = por unión J_LINK (${JL.length} en el maestro) — solo en LOT con circuitos 32190; el avance es el de MES`):'';
 const xlLines=(t,w)=>String(t||'').split('\n').reduce((n,ln)=>{let u=0;for(const ch of ln)u+=ch.charCodeAt(0)>0x2E7F?2:1.1;return n+Math.max(1,Math.ceil(u/Math.max(8,w-2)))},0);
 /* sp: {name,title,sub:[..],cols:[{h,g,w,t:'n|p|d|ts',al,k,bl,wrap}],rows:[[값 또는 {v,k}]],foot:[[..]],fm:합계 머리 병합 칸 수,fx:고정 열 수,sep:(행,앞행)=>구분선,tab,portrait,rhf:행→높이} */
 function xlSheet(wb,sp){
@@ -2450,7 +2596,7 @@ async function xlProg(){
   const foot2=[[L('합계','Total'),'',T.n,T.q,T.wip[0],T.wip[1],T.stock[0],T.stock[1],T.out[0],T.out[1],T.u,gp(T)]];
   const sub=xlHead(L('조건','Filtro')+': '+cond);
   return xlSave(xlFile(L('생산진도','Avance')),[
-    {name:L('생산진도','Avance'),title:L('생산진도 — 지시일자별 LOT 진행현황','Avance de producción — por fecha de orden y LOT'),sub:[sub,xlBase()+' · '+L('진도율 100% 는 미완료 0건일 때만 표시','100% solo cuando no hay pendientes'),xlSapBase()+' · '+L('SAP 실적 완료 = 실적수량이 오더수량과 같음 · SAP 이전 완료 = 자재 전표 있음','SAP confirmado = conf. igual a la orden · SAP traspasado = con doc. de material')],cols,rows,foot,fm:5,fx:7,sep:(a,b)=>+a[3]!==+b[3]},
+    {name:L('생산진도','Avance'),title:L('생산진도 — 지시일자별 LOT 진행현황','Avance de producción — por fecha de orden y LOT'),sub:[sub,xlBase()+' · '+L('진도율 100% 는 미완료 0건일 때만 표시','100% solo cuando no hay pendientes'),xlSapBase()+' · '+L('SAP 실적 완료 = 실적수량이 오더수량과 같음 · SAP 이전 완료 = 자재 전표 있음','SAP confirmado = conf. igual a la orden · SAP traspasado = con doc. de material'),xlJlNote()],cols,rows,foot,fm:5,fx:7,sep:(a,b)=>+a[3]!==+b[3]},
     {name:L('차종·품명 요약','Resumen'),title:L('차종 · 품명별 요약','Resumen por modelo y producto'),sub:[sub,L('진행중 = SET완료 100% 미만 · 재고 = SET완료 100% + 미출고 · 출고 = SET완료 100% + 셋트출고(31920) 이력','En proceso = SET < 100% · Stock = SET 100% sin salida · Enviado = SET 100% con salida (31920)')],cols:cols2,rows:rows2,foot:foot2,fm:2,fx:2,tab:XC.blu,sep:(a,b)=>a[0]!==b[0]}]);
 }
 /* ② 생산계획 32000 — 작업장별 시트(E1 · EA), 화면과 같은 음영 항목 */
@@ -2458,7 +2604,7 @@ async function xlPlan(){
   return xlSave(xlFile(L('생산계획_32000','Plan_32000')),LINES.map((ln,i)=>{const all=S.plan.filter(r=>r.line===ln),list=all.filter(r=>r.rnk!==99).sort(cmpPlan),m=S.meta['plan_'+ln],n99=all.length-list.length;
     return{name:ln,title:L(`생산계획 · 진도 (MES 32000) — 작업장 ${ln}`,`Plan y avance (MES 32000) — Área ${ln}`),
       sub:[xlHead(L(`${list.length}행`,`${list.length} filas`)+(n99?L(` · 99순위 ${n99}행 제외`,` · ${n99} de prioridad 99 excluidas`):'')+(m&&all.length?L(` · 최근 업데이트 ${fmtTS(m.updated_at)}`,` · últ. actualización ${fmtTS(m.updated_at)}`):'')),
-        L('MES 32000 의 음영 항목: 지시일자 · 품번 · 지시수량 · LOT · 공정별 미완료수 · 진도율 (진도율 100% 는 미완료 0건일 때만 표시)','Columnas sombreadas de MES 32000 (100% solo cuando no hay pendientes)')],
+        L('MES 32000 의 음영 항목: 지시일자 · 품번 · 지시수량 · LOT · 공정별 미완료수 · 진도율 (진도율 100% 는 미완료 0건일 때만 표시)','Columnas sombreadas de MES 32000 (100% solo cuando no hay pendientes)'),xlJlNote()],
       cols:[xcol(['지시일자','Fecha orden'],{w:11,t:'d'}),xcol(['품번','No. parte'],{w:17}),xcol(['지시수량','Cant.'],{w:8.5,t:'n'}),xcol('LOT',{w:13,al:'center'}),...xlProcCols(),xcol(['차종','Modelo'],{w:8,al:'center',k:'gold',bl:1}),xcol(['품명','Producto'],{w:12})],
       rows:list.map(r=>[xd(r.odate),r.pn,Number(r.qty)||0,r.lot,...xlProcCells(r),...xGrp(r.pn)]),
       foot:[[`SUM · ${list.length} LOT`,'',sumQ(list),'',...xlProcFoot(list),'','']],fm:2,fx:4,tab:i?XC.blu:XC.gold,sep:(a,b)=>+a[0]!==+b[0]}}));
@@ -2645,7 +2791,7 @@ async function xlSapM(){
   sheets.push(xlMapSheet());
   return xlSave(xlFile(L('SAP이전_ZPPR1250','SAP_Traspaso_ZPPR1250')),sheets);
 }
-[['gXlsx',xlProg],['nXlsx',xlNote],['pXlsx',xlPlan],['dXlsx',xlDetail],['sXlsx',xlShip],['fXlsx',xlDefect],['ivXlsx',xlInv],['ckXlsx',xlCheck],['rXlsx',xlSapR],['mXlsx',xlSapM]].forEach(([id,fn])=>{$(id).onclick=()=>xlRun(fn)});
+[['gXlsx',xlProg],['nXlsx',xlNote],['pXlsx',xlPlan],['dXlsx',xlDetail],['jXlsx',xlJl],['sXlsx',xlShip],['fXlsx',xlDefect],['ivXlsx',xlInv],['ckXlsx',xlCheck],['rXlsx',xlSapR],['mXlsx',xlSapM]].forEach(([id,fn])=>{$(id).onclick=()=>xlRun(fn)});
 
 /* ═══════════════ LOT 을 누르면 그 번호를 클립보드에 복사 ═══════════════ */
 async function copyText(t){
@@ -2663,7 +2809,7 @@ document.addEventListener('click',async e=>{
 /* ═══════════════ 탭 · 모달 · 언어 ═══════════════ */
 function render(){
   renderMenuAt();fitH();      /* 메뉴 줄 수가 바뀌면(업데이트 시각이 붙어 두 줄이 되는 화면) 표 높이도 다시 맞춤 */
-  ({prog:renderProg,note:renderNote,plan:renderPlan,detail:renderDetail,ship:renderShip,defect:renderDefect,sapr:renderSapR,sapm:renderSapM})[S.tab]();
+  ({prog:renderProg,note:renderNote,plan:renderPlan,detail:renderDetail,jl:renderJl,ship:renderShip,defect:renderDefect,sapr:renderSapR,sapm:renderSapM})[S.tab]();
   if($('mdl-iv').classList.contains('on'))renderInv();
   if($('mdl-map').classList.contains('on'))renderMap();
 }
@@ -2677,6 +2823,11 @@ window.addEventListener('resize',()=>{fitH();const t=$(S.tab==='plan'?'pTbl':'gT
 
 const I18N={
   title:['생산진도','Avance de producción'],sysbar:['생산관리 / Gestión de producción · LOT 진행','Gestión de producción / 생산관리 · Avance por LOT'],
+  tab_jl:['결속 마스터 (J_LINK)','Maestro de uniones (J_LINK)'],j_h:['J_LINK 마스터 붙여넣기','Pegar maestro J_LINK'],j_save:['저장 (업데이트)','Guardar (actualizar)'],j_clear:['마스터 전체 삭제','Borrar todo el maestro'],j_list:['등록된 J_LINK 마스터','Maestro J_LINK registrado'],j_q:['검색 (번호 · 선번 · 호기 · 단자)','Buscar (No. · circuito · máquina · terminal)'],j_eff:['수동결속 묶음 반영 현황','Unión manual por unión J_LINK'],
+  j_hint:['<b>번호 · J_LINK · 수 · 호기 · 사용단자 · 사용 LOT 수</b> 순서로 엑셀에서 복사해 붙여넣으세요(제목 줄은 같이 복사해도 됩니다). J_LINK 는 한 묶음의 선번을 쉼표로 이은 값입니다(예: AM3,AM9). 저장하면 교체가 아니라 <b>번호 기준으로 업데이트</b>됩니다 — 있는 번호는 달라진 내용만 갱신하고, 새 번호는 추가하며, 붙여넣지 않은 번호는 그대로 유지합니다. 등록된 묶음은 <b>생산진도 · 생산계획(32000)의 수동결속 미완료 건수</b>에 반영됩니다: MES 는 2선 결속을 2건으로 세지만, 32190 의 수동결속 칸에 남아 있는 선번을 J_LINK 묶음으로 묶어 <b>1건</b>으로 셉니다.',
+          'Copie desde Excel en el orden <b>No. · J_LINK · cantidad · máquina · terminal · LOT que lo usan</b> (puede incluir la fila de títulos). J_LINK son los circuitos de una unión separados por coma (ej.: AM3,AM9). Al guardar no se reemplaza: se <b>actualiza por número</b>. Las uniones registradas se aplican al <b>pendiente de unión manual</b> en Avance y Plan (32000): MES cuenta 2 por una unión de 2 cables; aquí los circuitos de la columna de unión manual del 32190 se agrupan por J_LINK y cuentan <b>1</b>.'],
+  j_eff_hint:['수동결속 미완료가 있는 LOT 의 <b>32000 미완료수(선번 기준)</b>와 <b>묶음 기준 건수</b>입니다. 묶음 내역의 번호에 마우스를 올리면 선번이 보입니다 — <span class="jg">007</span> 묶음 전체가 남음 · <span class="jg pt">033</span> 묶음 중 일부 선번만 남음 · <span class="jg one">AB12</span> 마스터에 없는 선번(1건으로 셈). 32190 이 등록되지 않은 LOT 은 32000 값 그대로입니다.',
+              'LOT con unión manual pendiente: <b>pendiente de 32000 (por circuito)</b> y <b>pendiente por unión</b>. Pase el cursor sobre el número para ver los circuitos — <span class="jg">007</span> unión completa pendiente · <span class="jg pt">033</span> solo algunos circuitos pendientes · <span class="jg one">AB12</span> circuito sin unión en el maestro (cuenta 1). Los LOT sin 32190 conservan el valor de 32000.'],
   tab_prog:['생산진도','Avance'],tab_note:['특이사항','Notas'],h_note:['SET 미완료 회로 특이사항','Notas de circuitos pendientes de SET'],n_q:['검색 (LOT · 품번 · 선번 · 자재 · 내용)','Buscar (LOT · No. parte · circuito · material · nota)'],n_gone:['SET 완료된 회로의 기록도 보기','Incluir circuitos con SET completo'],b_tr:['한글 번역','Traducir'],
   n_hint:['SET완료에 남아 있는 회로의 특이사항 목록입니다. <b>자재 부족</b>(자재관리 부족예상)과 <b>REWORK</b>(MES 51250 불량내역에 재작업일이 없는 회로)는 적지 않아도 <b>자동 입력</b>되고, 스페인어 기록에는 <b>한글 번역</b>(자동 · 참고용)이 함께 표시됩니다. 선번 · CHECK 를 누르면 그 회로의 기록 창이 열립니다.','Notas de los circuitos pendientes de SET. La <b>falta de material</b> (Gestión de materiales) y el <b>REWORK</b> (defecto sin fecha de retrabajo en MES 51250) se registran <b>automáticamente</b>; no hace falta escribirlos. Toque el circuito o CHECK para abrir su ventana de notas.'],
   f_line:['작업장','Área'],o_all:['전체','Todas'],f_car:['차종','Modelo'],f_pnm:['품명','Producto'],f_date:['지시일자','Fecha de orden'],f_st:['상태','Estado'],b_xlsx:['엑셀','Excel'],b_reset:['조건 초기화','Limpiar filtros'],ck_nt:['특이사항 있는 회로만','Solo con notas'],f_q:['검색 (품번 · LOT)','Buscar (No. parte · LOT)'],f_q2:['검색 (품번 · LOT · 작업자)','Buscar (No. parte · LOT · operador)'],
@@ -2718,6 +2869,8 @@ function applyLang(){
   $('rTx').placeholder="2026-10-31\t2026-10-31\t5726A31038\t91500+FCAA3\tF2\tAC28\tYH500\tE150\t[E1]GEN_ASS'Y\t1\t1\tEA\tA\t\t\t918\t2026-11-06\t@5B@";
   $('mTx').placeholder='\t2026-10-31\tFC26A12023\t91630+FC050\tF0\tA\t아니오\tfalse\t19\t19\tEA\t5710\t3120\t0\t5710\t3130\t0\t\t\t311\t2026-11-05\t4900000176';
   $('mpTx').placeholder='5726A31016\t5726922005\n5726A31017\t5726922006';
+  $('jTx').placeholder='번호\tJ_LINK\t수\t호기\t사용단자\t사용 LOT 수\n007\tAM3,AM9\t2\tJ02\tTKT44SPLI0BR\t7';
+  $('jQ').placeholder=L('예: 007, AM3, J02, TKT44','Ej.: 007, AM3, J02, TKT44');
   $('rQ').placeholder=$('mQ').placeholder=L('예: 5726A31016, 5726922005, GG430','Ej.: 5726A31016, 5726922005, GG430');
   $('gQ').placeholder=L('예: GG430, 5726B26','Ej.: GG430, 5726B26');
   $('nQ').placeholder=L('예: 5726B03, LS303, TKT3464, 단자','Ej.: 5726B03, LS303, TKT3464');
