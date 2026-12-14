@@ -7826,15 +7826,16 @@ function printSheets(){renderOMRPreview();setTimeout(()=>window.print(),400);}
 
 // ✅ 평가중 판정 (2026-10-27): 이론·작업수행능력·MSA(압착고+불량판별) 중 하나라도 평가이력이 없으면 평가중
 //    · 작업수행 항목이 없는 구 배점 기록, 최종합격·퇴사자는 제외
+//    · (2026-12-14) 실습 항목이 하나도 없는 기록 = 폰으로 이론만 응시한 상태 → 작업수행·MSA 미평가로 보고 평가중 처리 (불합격·과락 표시 방지)
 function _evalMiss(r){
   const its=r.practicalItemScores||[];
   const pf=its.find(x=>/작업수행|desempe/i.test(x.name||''));
-  if(!pf)return null;
+  if(!pf&&its.length)return null;
   const cr=its.find(x=>/압착|altura/i.test(x.name||'')), df=its.find(x=>/불량|판별|defect/i.test(x.name||''));
   const fs=(typeof finalStatusMap!=='undefined'&&finalStatusMap)?finalStatusMap[r._sbId]:null;
   const miss=[];
   if(!_hasTheory(r))miss.push('이론');
-  if(pf.na)miss.push('작업수행');
+  if(!pf||pf.na)miss.push('작업수행');
   if(!((cr&&!cr.na&&(parseFloat(cr.score)||0)>0)||(df&&!df.na)||(fs&&fs.msa_result)))miss.push('MSA');
   if(trackW(recTrack(r)).prof>0&&r.profWeighted==null)miss.push('숙련도');
   return miss.length?miss:null;
