@@ -241,7 +241,7 @@ table.pt tbody tr:hover td{background:rgba(201,168,76,.05)}
 table.pt tfoot td{position:sticky;bottom:0;z-index:2;background:#17140c;border-top:1px solid rgba(201,168,76,.4);font-weight:700;color:#fff}
 table.pt tfoot td.lb{font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;color:var(--ac)}
 table.pt .dimx{color:var(--dim)}
-col.c-car{width:54px}col.c-pnm{width:84px}col.c-dt{width:56px}col.c-pn{width:126px}col.c-q{width:48px}col.c-lot{width:98px}col.c-chk{width:68px}col.c-out{width:92px}
+col.c-sg{width:36px}col.c-car{width:54px}col.c-pnm{width:84px}col.c-dt{width:56px}col.c-pn{width:126px}col.c-q{width:48px}col.c-lot{width:98px}col.c-chk{width:68px}col.c-out{width:92px}
 .chkb{height:26px;padding:0 9px;border-radius:5px;border:1px solid rgba(201,168,76,.55);background:rgba(201,168,76,.12);color:var(--ac2);font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.04em;cursor:pointer;transition:.12s}
 .chkb:hover{background:var(--ac);color:#0a0a0a}
 .chkb.off{border-color:var(--line2);background:rgba(255,255,255,.03);color:var(--dim)}
@@ -259,9 +259,9 @@ table.lt td.n.g{color:var(--grn);font-weight:700}
 td.outc small{font-family:var(--code);font-size:14px;color:var(--mute);margin-left:4px}
 @media(max-width:1560px){table.pt .pd{display:none}}
 @media(max-width:1440px){main{padding-left:14px;padding-right:14px}.card.tb{padding:12px 10px}
-  col.c-car{width:46px}col.c-pnm{width:74px}col.c-dt{width:48px}col.c-pn{width:110px}col.c-q{width:42px}col.c-lot{width:86px}col.c-chk{width:62px}col.c-out{width:84px}
+  col.c-sg{width:32px}col.c-car{width:46px}col.c-pnm{width:74px}col.c-dt{width:48px}col.c-pn{width:110px}col.c-q{width:42px}col.c-lot{width:86px}col.c-chk{width:62px}col.c-out{width:84px}
   table.pt td.code,table.pt td.dt,table.pt td.q{font-size:14.5px}table.pt td.pc,table.pt td.u0{font-size:14px}table.pt td.u1{font-size:15px}.chkb{padding:0 6px}}
-@media(max-width:1100px){.tw.fit{overflow-x:auto}table.pt{min-width:1180px}}
+@media(max-width:1100px){.tw.fit{overflow-x:auto}table.pt{min-width:1250px}}
 
 /* ── 일반 목록 표 ── */
 table.lt{font-size:13.5px}
@@ -530,6 +530,15 @@ td[data-cp]:hover,b[data-cp]:hover{color:var(--ac2)!important;text-decoration:un
 
 /* ══════════ SAP 실적(ZPPR1200) · SAP 이전(ZPPR1250) ══════════ */
 /* 생산진도 표의 LOT 글자색 — 노랑: SAP 실적처리 완료 · 주황: 이전처리까지 완료 */
+/* 신호등 칸(재고 · 출고) — 빨강: SAP 처리 전 · 녹색: SAP 처리 완료 */
+table.pt.es col.c-sg{width:44px}
+table.pt td.sgc{padding:6px 0}
+table.pt thead th.sgh{color:var(--ac2)}
+table.pt thead th.sgh:hover{color:var(--ac2)}
+.sg{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;cursor:help}
+.sg.r{background:#ff3b30;box-shadow:0 0 0 2px rgba(255,59,48,.22),0 0 9px rgba(255,59,48,.75)}
+.sg.g{background:#2fd16b;box-shadow:0 0 0 2px rgba(47,209,107,.2),0 0 9px rgba(47,209,107,.65)}
+.base .lg .sg{width:12px;height:12px;margin:0 6px 0 10px;cursor:default;vertical-align:-1px}
 table.pt td.lot.sap1{color:#ffe53b;font-weight:700}
 table.pt td.lot.sap2{color:#ff8a2a;font-weight:700}
 .base .lg b.sap1,.base .lg b.sap2{font-family:var(--code);font-size:15.5px;font-weight:700;letter-spacing:.01em}
@@ -1289,12 +1298,24 @@ function chkCell(r){
   if(nn)return`<button type="button" class="chkb off" data-chk="${esc(r.lot)}" title="${L('특이사항 보기','Ver notas')}">CHECK${nb}</button>`;
   return t.na?'<span class="okx na">–</span>':`<span class="okx" title="${L('SET완료 100% — 남아 있는 회로 없음','SET 100% — sin circuitos pendientes')}">✓ ${L('완료','OK')}</span>`;
 }
-/* full: 생산진도(차종·품명·CHECK·상태 포함) · mk: 저장 결과 표시(신규·변경) 열 */
+/* 신호등 — 진행중(SET완료 100% 미만) LOT 은 두 칸 모두 빈칸
+   재고 칸: SET완료 100% · 셋트출고(31920) 이력 없는 LOT → SAP 실적처리(ZPPR1200) 완료면 녹색, 아니면 빨강 (= LOT 글자 노랑·주황)
+   출고 칸: SET완료 100% · 셋트출고(31920) 이력 있는 LOT → SAP 이전처리(ZPPR1250)까지 완료면 녹색, 아니면 빨강 (= LOT 글자 주황) */
+function sigOf(r){const st=lotState(r);if(st==='wip')return null;const x=SAPL.get(r.lot),c=x?x.c:0;return{col:st,ok:st==='out'?c===2:c>=1,x}}
+function sigCells(r){
+  const g=sigOf(r);if(!g)return'<td class="sgc"></td><td class="sgc"></td>';
+  const x=g.x,out=g.col==='out',na=L('SAP 등록 없음','sin registro SAP');
+  const tip=out?L('출고 (31920 출고이력 있음) — SAP 이전처리(ZPPR1250) ','Enviado (con salida 31920) — traspaso SAP (ZPPR1250) ')+(g.ok?L('완료','hecho'):L('전','pendiente')+' · '+(x&&x.m?mStL()[x.m]:na))
+    :L('재고 (SET완료 100% · 미출고) — SAP 실적처리(ZPPR1200) ','Stock (SET 100% · sin salida) — confirmación SAP (ZPPR1200) ')+(g.ok?L('완료','hecha'):L('전','pendiente')+' · '+(x&&x.r?rStL()[x.r]:na));
+  const d=`<td class="sgc"><i class="sg ${g.ok?'g':'r'}" title="${esc(tip)}"></i></td>`,e='<td class="sgc"></td>';
+  return out?e+d:d+e;
+}
+/* full: 생산진도(신호등·차종·품명·CHECK·상태 포함) · mk: 저장 결과 표시(신규·변경) 열 */
 function progTable(list,full,mk){
   const P=PSHOW;
   if(!list.length)return`<div class="empty">${S.plan.length?L('조건에 맞는 LOT이 없습니다.','No hay LOT que coincida.'):L('등록된 생산계획이 없습니다.<br>「생산계획 (32000)」 메뉴에서 MES 32000 조회 결과를 붙여넣어 주세요.','Sin plan registrado.<br>Pegue la consulta MES 32000 en «Plan de producción (32000)».')}</div>`;
-  let h=`<table class="pt${LANG==='es'?' es':''}"><colgroup>`+(full?'<col class="c-car"><col class="c-pnm">':'')+'<col class="c-dt"><col class="c-pn"><col class="c-q"><col class="c-lot">'+P.map(()=>'<col><col>').join('')+(full?'<col class="c-chk"><col class="c-out">':mk?'<col class="c-mk">':'')+'</colgroup>';
-  h+='<thead><tr class="h1">'+(full?`<th rowspan="2">${L('차종','Modelo')}</th><th rowspan="2">${L('품명','Producto')}</th>`:'')+
+  let h=`<table class="pt${LANG==='es'?' es':''}"><colgroup>`+(full?'<col class="c-sg"><col class="c-sg"><col class="c-car"><col class="c-pnm">':'')+'<col class="c-dt"><col class="c-pn"><col class="c-q"><col class="c-lot">'+P.map(()=>'<col><col>').join('')+(full?'<col class="c-chk"><col class="c-out">':mk?'<col class="c-mk">':'')+'</colgroup>';
+  h+='<thead><tr class="h1">'+(full?`<th rowspan="2" class="sgh" title="${L('재고(SET완료 100% · 미출고) LOT — 빨강: SAP 실적처리 전 · 녹색: 실적처리 완료','LOT en stock — rojo: sin confirmar en SAP · verde: confirmado')}">${L('재고','Stock')}</th><th rowspan="2" class="sgh" title="${L('출고(31920 이력 있음) LOT — 빨강: SAP 이전처리 전 · 녹색: 이전처리 완료','LOT enviado — rojo: sin traspaso SAP · verde: traspasado')}">${L('출고','Salida')}</th><th rowspan="2">${L('차종','Modelo')}</th><th rowspan="2">${L('품명','Producto')}</th>`:'')+
     (full?`<th rowspan="2" class="srt" data-srt="1" title="${L('눌러서 최신순 ↔ 과거순','Cambiar orden')}">${L('지시<wbr>일자','Fecha')}<i>${S.desc?'▼':'▲'}</i></th>`:`<th rowspan="2">${L('지시<wbr>일자','Fecha')}</th>`)+
     `<th rowspan="2">${L('품번','No. parte')}</th><th rowspan="2">${L('지시<wbr>수량','Cant.')}</th><th rowspan="2">LOT</th>`+
     P.map(p=>`<th colspan="2" class="pg">${esc(L(p.ko,p.es)).replace('(','<wbr>(')}${p.k==='bind'&&JL.length?`<i class="jlm" title="${L('미완료 건수는 J_LINK 묶음 기준 — 같은 묶음의 선번은 1건 (결속 마스터 '+JL.length+'건)','Pendientes por unión J_LINK — los circuitos de una misma unión cuentan 1 ('+JL.length+' en el maestro)')}">J</i>`:''}</th>`).join('')+
@@ -1304,7 +1325,7 @@ function progTable(list,full,mk){
   list.forEach((r,i)=>{
     const nd=i===0||list[i-1].odate!==r.odate;tq+=Number(r.qty)||0;
     h+=`<tr class="${nd?'d0':''}" title="${esc(r.line)} · ${L('순위','Prior.')} ${r.rnk==null?'-':r.rnk} · 32000 ${L('기준','al')} ${fmtTS(r.uploaded_at)}">`;
-    if(full){const g=grpOf(r.pn);h+=`<td class="car">${g&&g.car?`<b>${esc(g.car)}</b>`:'<span class="dimx">-</span>'}</td><td class="pnm">${g&&g.pname?esc(g.pname):'<span class="dimx">-</span>'}</td>`}
+    if(full){const g=grpOf(r.pn);h+=sigCells(r)+`<td class="car">${g&&g.car?`<b>${esc(g.car)}</b>`:'<span class="dimx">-</span>'}</td><td class="pnm">${g&&g.pname?esc(g.pname):'<span class="dimx">-</span>'}</td>`}
     h+=`<td class="dt${nd?'':' rep'}">${fmtMD(r.odate)}</td><td class="code">${esc(r.pn)}</td><td class="q">${fmt(r.qty)}</td><td class="code lot${sapCls(r.lot)}" data-cp="${esc(r.lot)}" title="${esc(sapTip(r.lot))}">${esc(r.lot)}</td>`;
     P.forEach(p=>{const a=r.proc[p.k],s=pstat(a),bj=p.k==='bind'?bindAdj(r,s):null,uv=bj?bj.v:s.u;tot[p.k].u+=s.u;tot[p.k].v+=uv;tot[p.k].d+=s.d;if(!s.na&&!s.full)tot[p.k].nf++;
       if(s.na)h+=`<td class="pg u0">${a?'0':''}</td><td class="pc"></td>`;
@@ -1318,7 +1339,7 @@ function progTable(list,full,mk){
         :`<span class="tag wip" data-inv="${esc(r.pn)}" title="${L('SET완료 100% 미만','SET menor a 100%')} — ${tip}">${L('진행중','En proceso')}</span>${sh?`<small title="${L('SET 미완료 상태에서 셋트출고 이력 있음','Con salida registrada aunque el SET no está completo')}">${fmtMD(lastShip(sh))}</small>`:''}`)+'</td>';
     }else if(mk)h+=`<td class="pg">${mkTag(mk,r.lot)}</td>`;
     h+='</tr>'});
-  h+='</tbody><tfoot><tr>'+`<td class="lb" colspan="${full?4:2}">SUM · ${list.length} LOT</td><td class="q">${fmt(tq)}</td><td></td>`+
+  h+='</tbody><tfoot><tr>'+`<td class="lb" colspan="${full?6:2}">SUM · ${list.length} LOT</td><td class="q">${fmt(tq)}</td><td></td>`+
     P.map(p=>{const t=tot[p.k],n=t.u+t.d,f=n>0&&t.u===0&&t.nf===0;return`<td class="pg ${t.v>0?'u1':'u0'}">${n?fmt(t.v):''}</td><td class="pc${f?' full':''}">${n?pctHtml(t.d/n,f):''}</td>`}).join('')+(full?'<td></td><td></td>':mk?'<td class="pg"></td>':'')+'</tr></tfoot></table>';
   return h;
 }
@@ -1383,7 +1404,7 @@ function renderProg(){
   const list=base.filter(stOk).sort(cmpRow),n99=S.plan.filter(r=>r.rnk===99&&(S.line==='all'||r.line===S.line)).length;
   $('gInfo').textContent=L(`${list.length} LOT · 지시수량 ${fmt(sumQ(list))}`,`${list.length} LOT · cant. ${fmt(sumQ(list))}`)+(n99?L(` · 99순위 ${n99}건 제외`,` · ${n99} de prioridad 99 excluidos`):'');
   $('gTbl').innerHTML=progTable(list,true);fixHead($('gTbl'));
-  $('gBase').innerHTML=`<span class="lg"><span class="tag out">${L('출고','Enviado')}</span>${L('SET완료 100% · 셋트출고(31920) 이력 있음','SET 100% · con salida (31920)')}<span class="tag stk">${L('재고','Stock')}</span>${L('SET완료 100% · 미출고','SET 100% · sin salida')}<span class="tag wip">${L('진행중','En proceso')}</span>${L('SET완료 100% 미만 — 미완료가 1건이라도 있으면 100%로 표시하지 않음','SET menor a 100% — con 1 pendiente nunca se muestra 100%')}</span><br><span class="lg"><b style="color:var(--ac2)">CHECK</b>${L('SET완료에 남아 있는 회로 보기 (SET완료 100% 인 LOT 은 ✓ 완료)','Ver circuitos pendientes de SET (LOT con SET 100% = ✓)')}<span class="nbx" style="margin-left:10px">n</span>${L('CHECK 버튼의 파란 숫자 = 회로별 특이사항 건수','Número azul en CHECK = notas por circuito')}<span class="rbx" style="margin-left:10px">n</span>${L('주황 숫자 = REWORK 회로 수 (51250 재작업일 없음)','Número naranja = circuitos en REWORK (51250)')}<b style="color:var(--ac2);margin-left:10px">LOT</b>${L('누르면 LOT 번호 복사','clic = copiar el LOT')}</span><br><span class="lg"><b class="sap1">LOT</b>${L('노랑 = SAP 실적처리 완료 (ZPPR1200 · 실적수량 = 오더수량)','amarillo = confirmado en SAP (ZPPR1200 · conf. = orden)')}<b class="sap2">LOT</b>${L('주황 = SAP 이전처리까지 완료 (ZPPR1250 · 자재 전표)','naranja = también traspasado en SAP (ZPPR1250 · doc. de material)')}<span class="sepx">|</span>${L(`SAP 작업오더번호가 MES LOT 과 다른 오더는 오더 매핑 ${S.smap.length}건으로 연결`,`órdenes SAP con número distinto al LOT MES: ${S.smap.length} mapeos`)}</span>`;
+  $('gBase').innerHTML=`<span class="lg"><span class="tag out">${L('출고','Enviado')}</span>${L('SET완료 100% · 셋트출고(31920) 이력 있음','SET 100% · con salida (31920)')}<span class="tag stk">${L('재고','Stock')}</span>${L('SET완료 100% · 미출고','SET 100% · sin salida')}<span class="tag wip">${L('진행중','En proceso')}</span>${L('SET완료 100% 미만 — 미완료가 1건이라도 있으면 100%로 표시하지 않음','SET menor a 100% — con 1 pendiente nunca se muestra 100%')}</span><br><span class="lg"><b style="color:var(--ac2)">CHECK</b>${L('SET완료에 남아 있는 회로 보기 (SET완료 100% 인 LOT 은 ✓ 완료)','Ver circuitos pendientes de SET (LOT con SET 100% = ✓)')}<span class="nbx" style="margin-left:10px">n</span>${L('CHECK 버튼의 파란 숫자 = 회로별 특이사항 건수','Número azul en CHECK = notas por circuito')}<span class="rbx" style="margin-left:10px">n</span>${L('주황 숫자 = REWORK 회로 수 (51250 재작업일 없음)','Número naranja = circuitos en REWORK (51250)')}<b style="color:var(--ac2);margin-left:10px">LOT</b>${L('누르면 LOT 번호 복사','clic = copiar el LOT')}</span><br><span class="lg"><b style="color:var(--ac2)">${L('재고','Stock')}</b><i class="sg r"></i>${L('SAP 실적처리 전','sin confirmar en SAP')}<i class="sg g"></i>${L('SAP 실적처리 완료 (ZPPR1200)','confirmado en SAP (ZPPR1200)')}<span class="sepx">|</span><b style="color:var(--ac2)">${L('출고','Salida')}</b><i class="sg r"></i>${L('SAP 이전처리 전','sin traspaso SAP')}<i class="sg g"></i>${L('SAP 이전처리 완료 (ZPPR1250)','traspasado en SAP (ZPPR1250)')}<span class="sepx">|</span>${L('진행중 LOT 은 신호등 없음','LOT en proceso: sin señal')}</span><br><span class="lg"><b class="sap1">LOT</b>${L('노랑 = SAP 실적처리 완료 (ZPPR1200 · 실적수량 = 오더수량)','amarillo = confirmado en SAP (ZPPR1200 · conf. = orden)')}<b class="sap2">LOT</b>${L('주황 = SAP 이전처리까지 완료 (ZPPR1250 · 자재 전표)','naranja = también traspasado en SAP (ZPPR1250 · doc. de material)')}<span class="sepx">|</span>${L(`SAP 작업오더번호가 MES LOT 과 다른 오더는 오더 매핑 ${S.smap.length}건으로 연결`,`órdenes SAP con número distinto al LOT MES: ${S.smap.length} mapeos`)}</span>`;
   $('gUpd').innerHTML=updLb()+[['plan','32000'],['detail','32190'],['ship','31920'],['sapr','ZPPR1200'],['sapm','ZPPR1250']].map(([k,n])=>`<span title="${esc(MENU_KEYS[k].map(x=>(x.split('_')[1]||'')+' '+metaTS(x)).join(' / ').trim())}">${n}${updEm(menuAt(k))}</span>`).join('');
 }
 $('gLine').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;S.line=b.dataset.v;renderProg()});
@@ -2578,11 +2599,11 @@ async function xlProg(){
   const cond=[L('작업장','Área')+' '+(S.line==='all'?all:S.line),L('차종','Modelo')+' '+(S.cars.size?[...S.cars].map(naL).join(', '):all),L('품명','Producto')+' '+(S.pnms.size?[...S.pnms].map(naL).join(', '):all),L('상태','Estado')+' '+(S.st==='all'?all:stL[S.st]),
     (S.d0||S.d1)?L('지시일자','Fecha')+` ${S.d0||'…'} ~ ${S.d1||'…'}`:'',S.q.trim()?L('검색','Buscar')+` "${S.q.trim()}"`:''].filter(Boolean).join(' · ');
   const cols=[xcol(['작업장','Área'],{w:7,al:'center'}),xcol(['차종','Modelo'],{w:8,al:'center',k:'gold'}),xcol(['품명','Producto'],{w:12}),xcol(['지시일자','Fecha orden'],{w:11,t:'d'}),xcol(['품번','No. parte'],{w:17}),xcol(['지시수량','Cant.'],{w:8.5,t:'n'}),xcol('LOT',{w:13,al:'center'}),...xlProcCols(),
-    xcol(['상태','Estado'],{w:9,al:'center',bl:1}),xcol(['최근 출고일','Últ. salida'],{w:11,t:'d'}),xcol(['출고수량','Cant. enviada'],{w:9,t:'n'}),xcol(['특이사항','Notas'],{w:8.5,t:'n',k:'note'}),xcol(['REWORK 회로','REWORK'],{w:9,t:'n',k:'rw'}),
+    xcol(['상태','Estado'],{w:9,al:'center',bl:1}),xcol(['재고 SAP처리','Stock SAP'],{w:11,al:'center'}),xcol(['출고 SAP처리','Salida SAP'],{w:11,al:'center'}),xcol(['최근 출고일','Últ. salida'],{w:11,t:'d'}),xcol(['출고수량','Cant. enviada'],{w:9,t:'n'}),xcol(['특이사항','Notas'],{w:8.5,t:'n',k:'note'}),xcol(['REWORK 회로','REWORK'],{w:9,t:'n',k:'rw'}),
     xcol(['SAP 작업오더','Orden SAP'],{w:14,al:'center',bl:1}),xcol(['SAP 실적','SAP conf.'],{w:11,al:'center'}),xcol(['SAP 이전','SAP trasp.'],{w:11,al:'center'}),xcol(['전기일','Contab.'],{w:11,t:'d'})];
-  const rows=list.map(r=>{const st=lotState(r),sh=shipOf(r.lot),nn=NOTEL.get(r.lot);
-    return[r.line,...xGrp(r.pn),xd(r.odate),r.pn,Number(r.qty)||0,r.lot,...xlProcCells(r),{v:stL[st],k:st},sh?xd(lastShip(sh)):'',sh?sumQ(sh):'',nn?nn.n:'',RWL.get(r.lot)||'',...xlSapCells(r.lot)]});
-  const foot=[[`SUM · ${list.length} LOT`,'','','','',sumQ(list),'',...xlProcFoot(list),'','','','',list.reduce((a,r)=>a+(RWL.get(r.lot)||0),0)||'','','','','']];
+  const rows=list.map(r=>{const st=lotState(r),sh=shipOf(r.lot),nn=NOTEL.get(r.lot),sg=sigOf(r),sgv=sg?(sg.ok?{v:L('● 완료','● Hecho'),k:'full'}:{v:L('● 미처리','● Pendiente'),k:'neg'}):'';
+    return[r.line,...xGrp(r.pn),xd(r.odate),r.pn,Number(r.qty)||0,r.lot,...xlProcCells(r),{v:stL[st],k:st},sg&&sg.col==='stock'?sgv:'',sg&&sg.col==='out'?sgv:'',sh?xd(lastShip(sh)):'',sh?sumQ(sh):'',nn?nn.n:'',RWL.get(r.lot)||'',...xlSapCells(r.lot)]});
+  const foot=[[`SUM · ${list.length} LOT`,'','','','',sumQ(list),'',...xlProcFoot(list),'','','','','','',list.reduce((a,r)=>a+(RWL.get(r.lot)||0),0)||'','','','','']];
   const gm=new Map();list.forEach(r=>{const car=carK(r.pn),pnm=pnmK(r.pn),k=car+'\u0001'+pnm;let o=gm.get(k);
     if(!o){o={car,pnm,n:0,q:0,wip:[0,0],stock:[0,0],out:[0,0],u:0,d:0,nf:0};gm.set(k,o)}
     const q=Number(r.qty)||0,t=o[lotState(r)],ps=pstat(r.proc.set);o.n++;o.q+=q;t[0]++;t[1]+=q;o.u+=ps.u;o.d+=ps.d;if(!ps.na&&!ps.full)o.nf++});
@@ -2596,7 +2617,7 @@ async function xlProg(){
   const foot2=[[L('합계','Total'),'',T.n,T.q,T.wip[0],T.wip[1],T.stock[0],T.stock[1],T.out[0],T.out[1],T.u,gp(T)]];
   const sub=xlHead(L('조건','Filtro')+': '+cond);
   return xlSave(xlFile(L('생산진도','Avance')),[
-    {name:L('생산진도','Avance'),title:L('생산진도 — 지시일자별 LOT 진행현황','Avance de producción — por fecha de orden y LOT'),sub:[sub,xlBase()+' · '+L('진도율 100% 는 미완료 0건일 때만 표시','100% solo cuando no hay pendientes'),xlSapBase()+' · '+L('SAP 실적 완료 = 실적수량이 오더수량과 같음 · SAP 이전 완료 = 자재 전표 있음','SAP confirmado = conf. igual a la orden · SAP traspasado = con doc. de material'),xlJlNote()],cols,rows,foot,fm:5,fx:7,sep:(a,b)=>+a[3]!==+b[3]},
+    {name:L('생산진도','Avance'),title:L('생산진도 — 지시일자별 LOT 진행현황','Avance de producción — por fecha de orden y LOT'),sub:[sub,xlBase()+' · '+L('진도율 100% 는 미완료 0건일 때만 표시','100% solo cuando no hay pendientes'),xlSapBase()+' · '+L('SAP 실적 완료 = 실적수량이 오더수량과 같음 · SAP 이전 완료 = 자재 전표 있음','SAP confirmado = conf. igual a la orden · SAP traspasado = con doc. de material')+' · '+L('재고 SAP처리 = 재고 LOT 의 실적처리 · 출고 SAP처리 = 출고 LOT 의 이전처리','Stock SAP = confirmación de LOT en stock · Salida SAP = traspaso de LOT enviados'),xlJlNote()],cols,rows,foot,fm:5,fx:7,sep:(a,b)=>+a[3]!==+b[3]},
     {name:L('차종·품명 요약','Resumen'),title:L('차종 · 품명별 요약','Resumen por modelo y producto'),sub:[sub,L('진행중 = SET완료 100% 미만 · 재고 = SET완료 100% + 미출고 · 출고 = SET완료 100% + 셋트출고(31920) 이력','En proceso = SET < 100% · Stock = SET 100% sin salida · Enviado = SET 100% con salida (31920)')],cols:cols2,rows:rows2,foot:foot2,fm:2,fx:2,tab:XC.blu,sep:(a,b)=>a[0]!==b[0]}]);
 }
 /* ② 생산계획 32000 — 작업장별 시트(E1 · EA), 화면과 같은 음영 항목 */
