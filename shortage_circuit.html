@@ -265,6 +265,8 @@ textarea#lotBox{width:100%;min-height:160px;padding:10px;border:1px solid var(--
 @media (max-width:1050px){.asm-top .lgq{grid-column:1/-1;justify-content:flex-start}.asm-top .lgq label.wq{flex:1 1 auto}.asm-top .wqrow input{flex:1 1 auto;min-width:0;width:auto}}
 .saved{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #2b4a36;background:#14231a;border-radius:6px;padding:8px 10px;font-size:13px;color:var(--ok)}
 .saved .btn{color:var(--ink)}
+.blockbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1.5px solid var(--danger);background:#2a1513;border-radius:6px;padding:10px 14px;margin-bottom:12px;font-size:14px;font-weight:600;color:#ffd9d5;line-height:1.5}
+.blockbar b{color:#fff;font-size:16px}.blockbar .btn{flex:none;font-weight:700}
 /* 신청 화면: 한 화면에 맞춤 (PC · 화면 높이가 충분할 때) */
 @media (min-width:1051px) and (min-height:860px){
   #viewAsm:not(.hidden){display:flex;flex-direction:column;height:calc(100vh - var(--hh,66px) - 36px)}
@@ -539,6 +541,7 @@ textarea#lotBox{width:100%;min-height:160px;padding:10px;border:1px solid var(--
 <!-- ============ 조립생산 ============ -->
 <section id="viewAsm">
   <div class="panel">
+    <div class="blockbar hidden" id="aBlock"><span id="aBlockTxt"></span><button class="btn ok" id="aBlockGo"></button></div>
     <div class="asm-top">
       <label class="f"><span data-i="line">조립 라인</span><input id="aLine" autocomplete="off" placeholder="예) L-03"></label>
       <label class="f"><span data-i="requester">신청자</span><input id="aName" autocomplete="off"></label>
@@ -1339,7 +1342,7 @@ function renderCart(){
       <td class="num"><input class="q" data-k="${k}" inputmode="numeric" value="${c.qty}"></td><td><button class="x" data-k="${k}" title="${esc(c.gkey?T('removeGroup'):'')}">×</button></td></tr>`;}).join('');
   $('cartEmpty').classList.toggle('hidden',cart.length>0);
   $('cartN').textContent=cart.length;$('cartQ').textContent=cart.reduce((s,c)=>s+(+c.qty||0),0).toLocaleString();
-  $('aSave').disabled=!cart.length;
+  $('aSave').disabled=saveOff();
 }
 $('cartBody').addEventListener('input',e=>{const el=e.target.closest('input.q');if(!el)return;const c=cart[+el.dataset.k];const v=parseInt(el.value,10)||0;c.qty=v;
   // 같은 그룹은 수량 동일하게
@@ -1350,11 +1353,23 @@ $('cartBody').addEventListener('click',e=>{const b=e.target.closest('button.x');
 $('cartClear').onclick=()=>{if(!cart.length)return;cart=[];renderCart();renderPick();};
 ['aLine','aName','aDefQty'].forEach(id=>$(id).addEventListener('change',()=>{LS.set(id,$(id).value.trim());if(id==='aLine')renderRecent();}));
 
+/* ---------- 조립 미접수 차단: 가공 출고(공급완료) 후 조립접수 안 한 건이 있으면 추가 신청 불가 ----------
+   적용 공장은 서버 함수 shortage_recv_block_on 이 정하고, 저장 시 서버(shortage_guard)에서도 똑같이 막는다. */
+let RECV_BLOCK=false;
+const pendRecv=()=>RECV_BLOCK?REQS.filter(r=>r.status==='출고'):[];
+const saveOff=()=>!cart.length||pendRecv().length>0;
+const blockMsg=n=>T('recvBlock').replace('{n}',n);
+function renderBlock(){const n=pendRecv().length,el=$('aBlock');if(!el)return;el.classList.toggle('hidden',!n);
+  if(n){$('aBlockTxt').innerHTML='⛔ '+esc(T('recvBlock')).replace('{n}','<b>'+n.toLocaleString()+'</b>');$('aBlockGo').textContent=T('recvBlockGo');}
+  $('aSave').disabled=saveOff();}
+function goRecv(){$('haMine').checked=false;$('haQ').value='';H.ha.shut.clear();goHist('ha','ship');}// 라인 구분 없이 접수대기 전체 표시
+async function loadBlockCfg(){try{RECV_BLOCK=(await (await sb('rpc/shortage_recv_block_on',{method:'POST',body:JSON.stringify({p_plant:PLANT})})).json())===true;}catch(e){console.warn(e);}renderBlock();}
 async function saveReq(){
   const line=$('aLine').value.trim(),name=$('aName').value.trim();
   if(!line||!name){toast(T('needLine'));(line?$('aName'):$('aLine')).focus();return;}
   if(!cart.length){toast(T('needItems'));return;}
   if(cart.some(c=>!(parseInt(c.qty,10)>0))){toast(T('badQty'));return;}
+  if(RECV_BLOCK){await loadReqs();const n=pendRecv().length;if(n){alert(blockMsg(n));goRecv();return;}}
   lotToCart();
   const noLot=cart.filter(c=>!c.lot).length;
   if(noLot&&!confirm(noLot+T('noLotConfirm'))){$('dLot').focus();return;}
@@ -1365,8 +1380,11 @@ async function saveReq(){
   $('aSave').disabled=true;setStat(T('saving'));
   try{await sb(RQ,{method:'POST',body:JSON.stringify(rows),headers:{Prefer:'return=minimal'}});setNet(true);
     toast(`${T('savedAppr')} (${rows.length})`);savedNote(rows);cart=[];$('aNote').value='';$('dLot').value='';scanCtx=null;renderCart();renderPick();await loadReqs();}
-  catch(e){console.error(e);setNet(false);alert(T('saveErr')+'\n'+e.message);}
-  finally{$('aSave').disabled=!cart.length;}
+  catch(e){console.error(e);
+    const m=/RECV_PENDING\|(\d+)/.exec(e.message||'');
+    if(m){setNet(true);RECV_BLOCK=true;await loadReqs();alert(blockMsg(pendRecv().length||+m[1]));goRecv();}
+    else{setNet(false);alert(T('saveErr')+'\n'+e.message);}}
+  finally{$('aSave').disabled=saveOff();}
 }
 $('aSave').onclick=saveReq;
 
@@ -1390,7 +1408,7 @@ async function loadReqs(){
     }
     REQS=out;setNet(true);idbSet('reqs',REQS);
   }catch(e){console.warn(e);setNet(false);const c=await idbGet('reqs');if(c)REQS=c;}
-  renderRecent();renderProc();
+  renderRecent();renderProc();renderBlock();
 }
 async function patchRaw(ids,fromSt,body){
   if(!ids.length)return 0;
@@ -2116,9 +2134,12 @@ $('tabProc').onclick=e=>{const c=e.target.closest('.cnt');goHist('hp',c?(c.id===
 $('tabMaster').onclick=()=>show('Master');
 $('reloadBtn').onclick=()=>{loadMaster();loadReqs();loadLots();if(RW.loaded)loadRework();if(!$('viewStat').classList.contains('hidden'))saLoad(true);};
 $('langBtn').onclick=()=>{lang=lang==='ko'?'es':'ko';LS.set('lang',lang);applyLang();};
-function renderAll(){wqRender();renderPick();renderCart();renderSaved();renderRecent();renderProc();renderRework();if(SA.loaded&&!$('viewStat').classList.contains('hidden'))saRender();}
+function renderAll(){wqRender();renderPick();renderCart();renderSaved();renderRecent();renderProc();renderBlock();renderRework();if(SA.loaded&&!$('viewStat').classList.contains('hidden'))saRender();}
 
 /* ---------- 화면 분리 · 이력 조회 보조 ---------- */
+Object.assign(KO,{recvBlock:'가공에서 공급(출고)한 선재 {n}건이 아직 조립접수되지 않았습니다. 「선재 접수 확인」을 해야 추가 신청이 가능합니다.',recvBlockGo:'접수하러 가기 →'});
+Object.assign(ES,{recvBlock:'Hay {n} cables entregados por Corte que Ensamble aún no ha recibido. Confirme la recepción para poder hacer nuevas solicitudes.',recvBlockGo:'Ir a recibir →'});
+$('aBlockGo').onclick=goRecv;
 Object.assign(KO,{mineOnly:'내 라인만',noLine:'라인 미입력',cg_wait:'승인대기',cg_proc:'가공 진행 중',cg_ship:'출고 · 접수대기',cg_done:'접수완료',cg_rej:'반려 · 취소',cg_ret:'반납',
  savedDone:'신청 저장 완료',savedGo:'이력에서 보기 →',
  hh_def:'처리할 행을 체크하면 처리 버튼이 나타납니다.',
@@ -2526,7 +2547,7 @@ $('saXlsx').onclick=saExport;
   db=await idbOpen();
   applyLang();
   show('Asm');// 접속 시 항상 메인(조립생산) 화면으로 시작
-  await Promise.all([loadMaster(),loadReqs(),loadLots()]);
+  await Promise.all([loadMaster(),loadReqs(),loadLots(),loadBlockCfg()]);
   if(!TOUCH&&!$('viewAsm').classList.contains('hidden'))$('scanIn').focus();
   if(!MASTER.rows.length)show('Master');
   setInterval(()=>{if(!document.hidden)loadReqs();},20000);
