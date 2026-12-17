@@ -458,7 +458,22 @@ textarea#lotBox{width:100%;min-height:160px;padding:10px;border:1px solid var(--
   #viewBorrow .hist{display:flex;flex-direction:column;max-height:calc(100vh - var(--hh,66px) - 36px)}
   #viewBorrow .hist>.scroll{flex:1 1 auto;min-height:0;max-height:none}
 }
-.mbox.brm{width:min(540px,100%)}
+.mbox.brm{width:min(720px,100%);max-height:96vh;overflow:auto}
+.mbox.brm #brMPnA{font-style:normal;margin-left:6px;color:var(--ok);font-size:12px}
+.brm-wn{grid-column:1/-1;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.brm-wnh{display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:34px;padding:5px 8px;border-bottom:1px solid var(--line);font-size:12px;color:var(--sub)}
+.brm-wnh b{color:var(--ink)}.brm-wnh b.s{color:var(--g-bind)}
+.brm-wnh .btn{flex:none}
+.brm-wnl{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:5px;padding:8px;max-height:min(264px,34vh);overflow:auto}
+.brm-wnl button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:5px 8px;cursor:pointer}
+.brm-wnl button .t{display:flex;justify-content:space-between;align-items:baseline;gap:6px;width:100%}
+.brm-wnl button .t b{font:700 14px/1.35 Consolas,"D2Coding",monospace}
+.brm-wnl button .t em{font-style:normal;font-size:12px;color:var(--sub)}
+.brm-wnl button small{display:flex;align-items:center;gap:5px;width:100%;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden}
+.brm-wnl button:hover{border-color:var(--accent)}
+.brm-wnl button.on{border-color:var(--g-bind);background:#221f3f}
+.brm-wnl button.on .t b{color:var(--g-bind)}
+.brm-wnl .none{grid-column:1/-1;padding:14px 8px;color:var(--sub);font-size:12px;text-align:center}
 .mbox.brm .brm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
 .mbox.brm label.f.full{grid-column:1/-1}
 .mbox.brm input{margin:3px 0 0;letter-spacing:0;font-size:14px;padding:8px 10px;height:38px}
@@ -965,9 +980,13 @@ textarea#lotBox{width:100%;min-height:160px;padding:10px;border:1px solid var(--
     <div class="brm-grid">
       <label class="f" id="brMInW"><span data-i="mIn">투입 LOT (9999…)</span><input id="brMIn" class="lot" autocomplete="off" spellcheck="false" placeholder="예) 9999-26C15K003"></label>
       <label class="f" id="brMSrcW"><span data-i="mSrc">뒷로트 LOT (보충할 LOT)</span><input id="brMSrc" class="lot" autocomplete="off" spellcheck="false" placeholder="예) 5726A26004"></label>
-      <label class="f" id="brMPnW"><span data-i="pn">품번</span><input id="brMPn" list="dlPn" autocomplete="off" spellcheck="false"></label>
-      <label class="f" id="brMWnW"><span data-i="cWn">선번</span><input id="brMWn" class="lot" autocomplete="off" spellcheck="false"></label>
-      <label class="f" id="brMQtyW"><span data-i="qty">수량</span><input id="brMQty" inputmode="numeric" autocomplete="off"></label>
+      <label class="f" id="brMPnW"><span data-i="pn">품번</span><em id="brMPnA"></em><input id="brMPn" list="dlPn" autocomplete="off" spellcheck="false"></label>
+      <label class="f" id="brMQtyW"><span data-i="mQty">수량 (선번 1개당)</span><input id="brMQty" inputmode="numeric" autocomplete="off"></label>
+      <label class="f full" id="brMWnW"><span data-i="mWn">선번 검색 · 직접 입력</span><input id="brMWn" class="lot" data-ph="mWnPh" placeholder="목록에서 누르거나, 선번을 입력해 찾기" autocomplete="off" spellcheck="false"></label>
+      <div class="brm-wn" id="brMWnBox">
+        <div class="brm-wnh"><span id="brMWnInfo"></span><button type="button" class="btn sm" id="brMWnClr" data-i="brWnClr">선택 해제</button></div>
+        <div class="brm-wnl" id="brMWnL"></div>
+      </div>
       <label class="f full" id="brMNoteW"><span data-i="note">메모</span><input id="brMNote" autocomplete="off"></label>
     </div>
     <div class="status" id="brMErr" style="color:var(--danger);min-height:18px;margin-top:6px"></div>
@@ -2667,7 +2686,10 @@ Object.assign(KO,{brWait:'보충대기',brDone:'보충완료',brAll:'전체',brN
  brMNewD:'부족회로 신청 없이 뒷로트 선재를 먼저 쓴 경우 여기에 등록합니다.',brMReqD:'선택 {n}회로 · {q}본 — 이 선재를 먼저 빼 쓴 뒷로트를 입력하세요. 투입 LOT(9999)는 나중에 입력해도 됩니다.',
  brMEdit1:'LOT · 수량을 고친 뒤 확인을 누르세요.',brMEditN:'선택 {n}건 일괄 수정 — 바꿀 칸만 입력하세요 (빈 칸은 그대로 둡니다).',
  brUndoDrop:'출고를 되돌려 뒷로트 선사용 기록 {n}건도 함께 삭제했습니다.',brHint:'LOT 줄을 누르면 회로가 펼쳐집니다 · 행을 체크하면 처리 버튼이 나타납니다.',brDirect:'직접 등록',
- brTagT:'뒷로트 선재 선사용 — 투입 LOT 생산완료 시 이 로트에 보충'});
+ brTagT:'뒷로트 선재 선사용 — 투입 LOT 생산완료 시 이 로트에 보충',
+ brWnNoPn:'뒷로트 LOT(또는 품번)를 입력하면 그 품번의 선번 목록이 여기에 나옵니다.',brWnNoMaster:'서브리스트에 없는 품번입니다 — 위 칸에 선번을 직접 입력하세요.',brWnNoHit:'찾는 선번이 없습니다.',
+ brWnCnt:'선번 {n}개',brWnMulti:'눌러서 선택 (여러 개 가능)',brWnOne:'눌러서 선택',brWnSel:'선택 {n}',brPnAuto:'← LOT 매칭 자동',brPnNoLot:'← LOT 매칭표에 없는 LOT · 품번 직접 입력',
+ brWnManual:'「{w}」는 이 품번 서브리스트에 없는 선번입니다. 그대로 등록하려면 확인을 한 번 더 누르세요.'});
 Object.assign(ES,{tBorrow:'Lote post<span class="xw">erior</span>',
  brTitle:'↺ Uso anticipado de lote posterior · Reposición<small>Se entrega primero con cable de un lote posterior → al terminar el LOT 9999 cargado, se repone a ese lote</small>',
  brNew:'＋ Registro directo',brQPh:'LOT 9999 · lote posterior · No. parte · cable',brByL:'Agrupar por',brByIn:'LOT cargado (9999)',brBySrc:'Lote posterior',
@@ -2686,7 +2708,11 @@ Object.assign(ES,{tBorrow:'Lote post<span class="xw">erior</span>',
  brMNewD:'Para cable de un lote posterior usado sin solicitud de faltante.',brMReqD:'{n} circuitos · {q} pzs seleccionados — capture el lote posterior del que se tomó el cable. El LOT 9999 puede capturarse después.',
  brMEdit1:'Corrija LOT · cantidad y presione Aceptar.',brMEditN:'Edición de {n} registros — capture solo lo que cambia (vacío = sin cambio).',
  brUndoDrop:'Entrega deshecha: también se eliminaron {n} registros de uso anticipado.',brHint:'Toque la fila del LOT para ver los circuitos · marque renglones para ver las acciones.',brDirect:'Registro directo',
- brTagT:'Cable tomado de un lote posterior — reponer a este lote al terminar el LOT cargado'});
+ brTagT:'Cable tomado de un lote posterior — reponer a este lote al terminar el LOT cargado',
+ mQty:'Cant. (por cable)',mWn:'Buscar cable · captura manual',mWnPh:'Toque en la lista o escriba para buscar',brWnClr:'Quitar selección',
+ brWnNoPn:'Capture el lote posterior (o el No. de parte) para ver aquí sus cables.',brWnNoMaster:'No. de parte fuera de la sublista — escriba el cable arriba.',brWnNoHit:'Sin coincidencias.',
+ brWnCnt:'{n} cables',brWnMulti:'toque para elegir (varios)',brWnOne:'toque para elegir',brWnSel:'{n} elegidos',brPnAuto:'← automático por LOT',brPnNoLot:'← LOT sin No. de parte registrado · captúrelo',
+ brWnManual:'«{w}» no está en la sublista de este No. de parte. Presione Aceptar otra vez para registrarlo así.'});
 const brSum=a=>a.reduce((t,b)=>t+(+b.qty||0),0);
 const brIsW=b=>b.status==='보충대기';
 const brTT=(k,o)=>T(k).replace(/\{(\w+)\}/g,(_,x)=>o[x]??'');
@@ -2767,9 +2793,11 @@ async function brDropForReqs(reqIds){
   const ids=BR.rows.filter(b=>reqIds.includes(b.req_id)&&brIsW(b)).map(b=>b.id);if(!ids.length)return;
   try{await sb(`${BRT}?id=in.(${ids.join(',')})&status=eq.${encodeURIComponent('보충대기')}`,{method:'DELETE'});toast(brTT('brUndoDrop',{n:ids.length}));await loadBorrow();}catch(e){console.warn(e);}
 }
-/* 등록 · 수정 창 — mode: new(직접 등록) / req(선택한 출고 건) / edit(기록 수정) */
+/* 등록 · 수정 창 — mode: new(직접 등록) / req(선택한 출고 건) / edit(기록 수정)
+   직접 등록 · 1건 수정: 뒷로트 LOT → LOT 매칭표로 품번 자동 선택 → 그 품번의 선번 목록에서 눌러서 선택 */
+const brPnKey=v=>Object.keys(BYPN).find(p=>U(p)===U(v))||'';
 function brDialog(mode,ctx){return new Promise(res=>{
-  const rows=ctx.rows||[],one=mode==='edit'&&rows.length===1?rows[0]:null,full=mode==='new'||!!one,bulk=mode==='edit'&&!one;
+  const rows=ctx.rows||[],one=mode==='edit'&&rows.length===1?rows[0]:null,full=mode==='new'||!!one,bulk=mode==='edit'&&!one,multi=mode==='new';
   const same=(a,f)=>{const s=[...new Set(a.map(f))];return s.length===1?(s[0]||''):'';};
   const init={in:'',src:'',pn:'',wn:'',qty:'',note:''};
   if(mode==='edit'){init.in=same(rows,b=>U(b.in_lot));init.src=same(rows,b=>U(b.src_lot));init.note=same(rows,b=>b.note||'');if(one){init.pn=one.pn||'';init.wn=one.wn||'';init.qty=String(one.qty);}}
@@ -2779,15 +2807,51 @@ function brDialog(mode,ctx){return new Promise(res=>{
   $('brMD').textContent=mode==='new'?T('brMNewD'):mode==='req'?brTT('brMReqD',{n:ctx.reqs.length,q:brSum(ctx.reqs).toLocaleString()}):one?T('brMEdit1'):brTT('brMEditN',{n:rows.length});
   const L=$('brMList'),list=mode==='req'?ctx.reqs:bulk?rows:[];L.classList.toggle('hidden',!list.length);
   L.innerHTML=list.map(r=>`<b>${esc(r.wn)}</b> ${esc(r.pn||'')} · ${esc(T('qty'))} <b>${r.qty}</b>`).join('<br>');
-  ['Pn','Wn','Qty'].forEach(k=>$('brM'+k+'W').classList.toggle('hidden',!full));
-  $('brMIn').value=init.in;$('brMSrc').value=init.src;$('brMPn').value=init.pn;$('brMWn').value=init.wn;$('brMQty').value=init.qty;$('brMNote').value=init.note;$('brMErr').textContent='';
+  ['brMPnW','brMWnW','brMQtyW','brMWnBox'].forEach(id=>$(id).classList.toggle('hidden',!full));
+  $('brMIn').value=init.in;$('brMSrc').value=init.src;$('brMPn').value=init.pn;$('brMWn').value=init.wn;$('brMQty').value=init.qty;$('brMNote').value=init.note;$('brMErr').textContent='';$('brMPnA').textContent='';
+  /* 선번 목록 */
+  const sel=new Set();let autoPn=false,lastPn=brPnKey(init.pn),warned='';
+  const wires=()=>{const k=brPnKey($('brMPn').value.trim()),seen=new Set(),out=[];(BYPN[k]||[]).forEach(i=>{const r=MASTER.rows[i],w=U(r[C.wn]);if(!w||seen.has(w))return;seen.add(w);out.push({wn:w,r});});return {k,list:out};};
+  const hits=()=>{const {k,list}=wires(),q=U($('brMWn').value);return {k,list,hit:q?list.filter(x=>x.wn.includes(q)):list};};
+  const drawWn=()=>{if(!full)return;const {k,list,hit}=hits(),typed=$('brMPn').value.trim();
+    $('brMWnL').innerHTML=!typed?`<div class="none">${esc(T('brWnNoPn'))}</div>`:!k?`<div class="none">${esc(T('brWnNoMaster'))}</div>`:!hit.length?`<div class="none">${esc(T('brWnNoHit'))}</div>`
+      :hit.map(x=>`<button type="button" class="${sel.has(x.wn)?'on':''}" data-wn="${esc(x.wn)}"><span class="t"><b>${sel.has(x.wn)?'✔ ':''}${esc(x.wn)}</b><em>${esc(x.r[C.len]||'')}</em></span><small><span>${esc(x.r[C.mat]||'')} ${esc(x.r[C.sq]||'')}</span>${chip(x.r[C.col])}</small></button>`).join('');
+    const pick=list.filter(x=>sel.has(x.wn)).map(x=>x.wn);
+    $('brMWnInfo').innerHTML=k?`<b>${esc(k)}</b> · ${esc(brTT('brWnCnt',{n:list.length}))} · ${esc(T(multi?'brWnMulti':'brWnOne'))}${pick.length?` · <b class="s">${esc(brTT('brWnSel',{n:pick.length}))}: ${esc(pick.join(', '))}</b>`:''}`:'';
+    $('brMWnClr').classList.toggle('hidden',!sel.size);};
+  const onPn=()=>{const k=brPnKey($('brMPn').value.trim());if(k!==lastPn){sel.clear();lastPn=k;}drawWn();};
+  const onSrc=()=>{if(!full)return;const lot=U($('brMSrc').value),raw=LOTMAP[lot];
+    if(raw){const pn=brPnKey(raw)||raw;if(U($('brMPn').value.trim())!==U(pn))$('brMPn').value=pn;autoPn=true;$('brMPnA').textContent=T('brPnAuto');}
+    else{if(autoPn){$('brMPn').value='';autoPn=false;}$('brMPnA').textContent=lot.length>=10&&!$('brMPn').value.trim()?T('brPnNoLot'):'';}
+    onPn();};
+  if(full){if(one){const w=U(init.wn);if(wires().list.some(x=>x.wn===w)){sel.add(w);$('brMWn').value='';}}
+    if(init.src&&LOTMAP[U(init.src)]&&!init.pn)onSrc();else drawWn();}
   $('brModal').classList.remove('hidden');(mode==='req'&&!(init.src&&!init.in)?$('brMSrc'):$('brMIn')).focus();
-  const close=v=>{$('brModal').classList.add('hidden');$('brMOk').onclick=$('brMCancel').onclick=null;$('brModal').onkeydown=null;res(v);};
-  $('brMOk').onclick=()=>{const v={in:U($('brMIn').value),src:U($('brMSrc').value),pn:$('brMPn').value.trim(),wn:U($('brMWn').value),qty:parseInt($('brMQty').value,10),note:$('brMNote').value.trim()};
-    const bad=(id,k)=>{$('brMErr').textContent=T(k);$(id).focus();};
+  const els=['brMSrc','brMPn','brMWn','brMWnL','brMWnClr','brMOk','brMCancel','brModal'];
+  const close=v=>{$('brModal').classList.add('hidden');els.forEach(id=>{const e=$(id);e.onclick=e.oninput=e.onchange=e.onkeydown=null;});res(v);};
+  $('brMSrc').oninput=onSrc;
+  // 뒷로트 칸에 선재 바코드(!5726A26004;MC24;1;)를 스캔하면 LOT · 품번 · 선번까지 한 번에
+  $('brMSrc').onkeydown=e=>{if(e.key!=='Enter'||!isScan($('brMSrc').value))return;e.preventDefault();e.stopPropagation();const sc=parseScan($('brMSrc').value);if(!sc){$('brMSrc').value='';return;}
+    $('brMSrc').value=sc.lot;onSrc();if(full&&wires().list.some(x=>x.wn===sc.wn)){if(!multi)sel.clear();sel.add(sc.wn);drawWn();}};
+  $('brMPn').oninput=()=>{autoPn=false;$('brMPnA').textContent='';onPn();};
+  $('brMWn').oninput=()=>{warned='';drawWn();};
+  // 선번 칸에서 Enter: 검색 결과가 하나면 그 선번을 선택
+  $('brMWn').onkeydown=e=>{if(e.key!=='Enter')return;const {hit}=hits(),q=U($('brMWn').value);if(!q||hit.length!==1)return;e.preventDefault();e.stopPropagation();
+    if(!multi)sel.clear();sel.add(hit[0].wn);$('brMWn').value='';drawWn();};
+  $('brMWnL').onclick=e=>{const b=e.target.closest('button[data-wn]');if(!b)return;const w=b.dataset.wn;
+    if(sel.has(w))sel.delete(w);else{if(!multi)sel.clear();sel.add(w);}$('brMErr').textContent='';drawWn();};
+  $('brMWnClr').onclick=()=>{sel.clear();drawWn();};
+  $('brMOk').onclick=()=>{const v={in:U($('brMIn').value),src:U($('brMSrc').value),pn:$('brMPn').value.trim(),wn:'',wns:[],qty:parseInt($('brMQty').value,10),note:$('brMNote').value.trim()};
+    const bad=(id,k,o)=>{$('brMErr').textContent=brTT(k,o||{});$(id).focus();};
     if(!bulk&&!v.src)return bad('brMSrc','brNeedSrc');
     if(v.src&&v.in&&v.src===v.in)return bad('brMSrc','brSameLot');
-    if(full){if(!v.wn)return bad('brMWn','brNeedWn');if(!(v.qty>0))return bad('brMQty','brNeedQty');}
+    if(full){const {k,list,hit}=hits(),typed=U($('brMWn').value);v.pn=k||v.pn;
+      v.wns=list.filter(x=>sel.has(x.wn)).map(x=>x.wn);
+      if(!v.wns.length&&typed){// 목록에서 고르지 않고 입력만 한 경우: 일치·유일 검색 결과는 그 선번, 목록에 없으면 한 번 더 확인
+        const ex=list.find(x=>x.wn===typed)||(hit.length===1?hit[0]:null);
+        if(ex)v.wns=[ex.wn];else if(!k||warned===typed)v.wns=[typed];else{warned=typed;return bad('brMWn','brWnManual',{w:typed});}}
+      if(!v.wns.length)return bad('brMWn','brNeedWn');
+      if(!(v.qty>0))return bad('brMQty','brNeedQty');v.wn=v.wns[0];}
     v.init=init;close(v);};
   $('brMCancel').onclick=()=>close(null);
   $('brModal').onkeydown=e=>{if(e.key==='Escape')close(null);if(e.key==='Enter'){e.preventDefault();$('brMOk').click();}};
@@ -2826,7 +2890,8 @@ $('brEdit').onclick=async()=>{const rows=BR.rows.filter(b=>BR.sel.has(b.id));if(
   else{if(v.in&&v.in!==v.init.in)body.in_lot=v.in;if(v.src&&v.src!==v.init.src)body.src_lot=v.src;if(v.note&&v.note!==v.init.note)body.note=v.note;}
   if(!Object.keys(body).length)return;brPatch(rows.map(b=>b.id),null,body);};
 $('brNew').onclick=async()=>{const v=await brDialog('new',{});if(!v)return;
-  brInsert([{plant:PLANT,req_id:null,req_no:null,pn:v.pn||null,wn:v.wn,qty:v.qty,in_lot:v.in||null,src_lot:v.src,asm_lot:null,line:null,note:v.note||null,lent_at:now(),lent_by:$('brName').value.trim()||null}]);};
+  const at=now(),by=$('brName').value.trim()||null;// 선택한 선번마다 한 건씩 등록
+  brInsert(v.wns.map(wn=>({plant:PLANT,req_id:null,req_no:null,pn:v.pn||null,wn,qty:v.qty,in_lot:v.in||null,src_lot:v.src,asm_lot:null,line:null,note:v.note||null,lent_at:at,lent_by:by})));};
 /* 가공생산 탭: 이미 출고한 건을 골라 뒷로트 선사용으로 등록 */
 $('hpBorrow').onclick=async()=>{const reqs=REQS.filter(r=>H.hp.sel.has(r.id)&&(r.status==='출고'||r.status==='수령'));if(!reqs.length)return toast(T('noSel'));
   const v=await brDialog('req',{reqs});if(!v)return;
