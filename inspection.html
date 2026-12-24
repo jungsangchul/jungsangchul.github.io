@@ -726,9 +726,14 @@ body.tab-in main{padding-top:14px}
 .tl .th{min-width:0;padding:5px 8px 0}
 .tl .tn{display:block;font-family:var(--code);font-size:21px;font-weight:700;line-height:22px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl .tn.long{font-family:var(--body);font-size:13px}
-.tl .wk{display:block;width:100%;height:17px;padding:0;border:0;background:none;text-align:left;font-size:12px;line-height:17px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tl .wk:hover{color:var(--ac2);text-decoration:underline}
-.tl .wk.none{color:#b08a45}
+.tl .wk{display:flex;flex-direction:column;justify-content:center;width:100%;height:35px;margin-top:3px;padding:0;border:0;border-radius:6px;background:none;text-align:left;overflow:hidden}
+.tl .wk .wi,.tl .wk .wn{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .wk .wi{font-family:var(--mono);font-size:12px;line-height:16px;color:var(--ac2)}
+.tl .wk .wn{font-size:12.5px;line-height:17px;color:#fff;font-weight:600}
+.tl .wk:hover .wn{color:var(--ac2);text-decoration:underline}
+.tl .wk.none{flex-direction:row;align-items:center;justify-content:center;gap:4px;border:1px dashed rgba(224,168,74,.55);background:rgba(224,168,74,.06);color:var(--amb);font-size:12.5px;font-weight:700;line-height:1;white-space:nowrap}
+.tl .wk.none:hover{border-color:var(--amb);background:rgba(224,168,74,.15)}
+.tl.ro .wk{cursor:not-allowed}
 .tl .tc{display:flex;gap:1px;padding:1px 5px 4px}
 .tl .c{flex:1;min-width:0;max-width:46px;height:34px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
 .tl .c i{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid #363636;background:#0a0a0a;color:#7a7a7a;font-style:normal;font-size:15px;font-weight:700;line-height:1;transition:transform .08s}
@@ -751,7 +756,7 @@ body.tab-in main{padding-top:14px}
 @media(pointer:coarse){
   .tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
   .tl .th{padding:7px 10px 0}.tl .tn{font-size:24px;line-height:26px}
-  .tl .wk{height:24px;line-height:24px;font-size:13px}
+  .tl .wk{height:42px}.tl .wk .wi{font-size:12.5px;line-height:18px}.tl .wk .wn{font-size:13.5px;line-height:19px}.tl .wk.none{font-size:13.5px}
   .tl .tc{padding:2px 6px 6px}.tl .c{height:48px}.tl .c i{width:44px;height:44px;font-size:19px}
   .tl .tm{height:38px;font-size:16px}
   .ix-pl{width:40px;height:40px}.ix-f button{height:36px}
@@ -799,10 +804,10 @@ body.tab-in main{padding-top:14px}
   .ix-side .pi img{height:110px}
   .tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
   .tiles.wide{grid-template-columns:1fr}
-  .tl .th{display:flex;align-items:baseline;gap:8px;padding:7px 10px 0}
+  .tl .th{display:flex;align-items:center;gap:8px;padding:7px 10px 0}
   .tl .tn{flex:none;font-size:24px;line-height:26px}
   .tl .tn.long{font-size:13px;line-height:1.15;white-space:normal;max-width:92px}
-  .tl .wk{flex:1;min-width:0;height:26px;line-height:26px;font-size:13px;text-align:right}
+  .tl .wk{flex:1;min-width:0;height:40px;margin-top:0;text-align:right;align-items:flex-end}.tl .wk.none{align-items:center}
   .tl .tc{justify-content:space-between;padding:3px 8px 8px}
   .tl .c{max-width:none;height:46px}
   .tl .c i{width:42px;height:42px;font-size:18px}
@@ -1012,7 +1017,7 @@ table.fit td:nth-child(2){white-space:normal}
 
 <!-- ═══ ④ 호기 · 등급 설정 ═══ -->
 <section class="tab" id="t-cf">
-  <div class="fs-head2"><h2 data-t="cf_title">호기 · 기본 작업자 · 등급 기준</h2><span class="fs-pl" id="pl-cf"></span><span class="s">Machines · operators · grades</span></div>
+  <div class="fs-head2"><h2 data-t="cf_title">호기 · 등급 기준</h2><span class="fs-pl" id="pl-cf"></span><span class="s">Machines · grades</span></div>
   <div class="card">
     <h3 data-t="cf_grade">이행률 등급 기준 (급여 인상 반영용)</h3>
     <div class="gcfg" id="cf-grade"></div>
@@ -1028,7 +1033,7 @@ table.fit td:nth-child(2){white-space:normal}
     <div class="tw" style="max-height:none"><table class="fit" id="ci-tbl"></table></div>
   </div>
   <div class="card">
-    <h3 data-t="cf_mc">점검 호기 · 기본 작업자</h3>
+    <h3 data-t="cf_mc">팀별 점검 대상 (호기 · 라인)</h3>
     <div class="row" style="margin-bottom:10px">
       <label class="f" style="min-width:220px"><span data-t="ci_team">점검 담당 팀</span><select id="cf-team" onchange="cfTeamSet(this.value)"></select></label>
       <label class="f" style="flex:1;min-width:200px;max-width:420px"><span data-t="cf_newmc">점검 대상 추가 (여러 개는 쉼표·줄바꿈)</span><input id="cf-new" placeholder="A47, A48" onkeydown="if(event.key==='Enter')cfAdd()"></label>
@@ -1054,7 +1059,7 @@ table.fit td:nth-child(2){white-space:normal}
       <label class="chkl" style="padding:0"><input type="checkbox" id="w-all" onchange="wRender()"><span data-t="w_all">전체 팀</span></label>
       <button class="btn red" onclick="wPick(null)" data-t="w_clear">지정 해제</button>
     </div>
-    <label class="chkl" style="padding:0 2px 8px"><input type="checkbox" id="w-seq"><span data-t="w_seq">지정하면 다음 미지정 호기로 바로 넘어가기 (연속 지정)</span></label>
+    <label class="chkl" style="padding:0 2px 8px"><input type="checkbox" id="w-seq"><span data-t="w_seq">지정하면 다음 미스캔 호기로 바로 넘어가기 (연속 지정)</span></label>
     <div id="w-last"></div>
     <div class="plist" id="w-list"></div>
   </div>
@@ -1158,24 +1163,24 @@ const T={
  in_title:['일별 현장점검 입력','Registro diario de inspección'],date:['점검일','Fecha'],today:['오늘','Hoy'],shift:['근무조','Turno'],
  it_add:['＋<span class="lb"> 점검항목 추가</span>','＋<span class="lb"> Agregar punto</span>'],in_items:['오늘의 점검항목 (지시사항)','Puntos de inspección del día (instrucciones)'],
  mc_find:['호기 찾기','Buscar máquina'],only_ng:['미준수 호기만','Solo con incumplimiento'],only_todo:['미입력 호기만','Solo pendientes'],fill_ok:['미입력 전부 「준수」 처리','Marcar pendientes como «Cumple»'],
- in_hint:['칸을 누를 때마다 <b>○ 준수 → ✕ 미준수 → – 해당없음 → 빈칸</b> 순으로 바뀌고 <b>자동 저장</b>됩니다. 작업자는 사번으로 검색해 지정하며, 오늘 지정한 작업자는 다음 날에도 그대로 불러옵니다. 미준수가 있으면 그 호기 아래에 내용을 적을 수 있습니다.',
-  'Cada toque cambia <b>○ Cumple → ✕ No cumple → – N/A → vacío</b> y se <b>guarda automáticamente</b>. El operador se asigna buscando por número de empleado; el asignado hoy se carga también al día siguiente. Si hay incumplimiento, puede anotar el detalle debajo de la máquina.'],
+ in_hint:['칸을 누를 때마다 <b>○ 준수 → ✕ 미준수 → – 해당없음 → 빈칸</b> 순으로 바뀌고 <b>자동 저장</b>됩니다. 작업자는 미리 지정하지 않고, 호기에서 <b>명찰 QR을 스캔</b>하면 사번·이름이 표시됩니다 (날짜·근무조별). 미준수가 있으면 그 호기 아래에 내용을 적을 수 있습니다.',
+  'Cada toque cambia <b>○ Cumple → ✕ No cumple → – N/A → vacío</b> y se <b>guarda automáticamente</b>. El operador no se asigna de antemano: <b>escanee el QR del gafete</b> en la máquina y se muestran su No. y nombre (por fecha y turno). Si hay incumplimiento, puede anotar el detalle debajo de la máquina.'],
  st_title:['작업자 개인별 지시이행 통계','Cumplimiento de instrucciones por operador'],refresh:['새로고침','Actualizar'],excel:['엑셀 다운로드','Descargar Excel'],
  period:['기간','Periodo'],month:['월','Mes'],from:['시작','Desde'],to:['종료','Hasta'],year:['연도','Año'],find_w:['사번 · 이름 찾기','Buscar No. / nombre'],st_ngonly:['미준수 있는 사람만','Solo con incumplimientos'],
  st_tbl:['개인별 이행률 · 등급','Tasa de cumplimiento · grado'],st_item:['점검항목별 이행률','Cumplimiento por punto'],st_mc:['호기별 미준수 TOP 10','Top 10 máquinas con incumplimiento'],st_day:['일별 점검 · 미준수 추이','Tendencia diaria'],
  it_title:['점검항목(지시사항) 관리','Gestión de puntos de inspección'],it_showend:['종료된 항목 포함','Incluir finalizados'],
  it_hint:['점검항목은 <b>적용 기간</b>으로 관리합니다. 종료일을 비우면 매일 계속 점검하고, 시작일 = 종료일이면 그날 하루만 점검합니다. 점검 기록이 있는 항목은 삭제 대신 「종료」로 처리됩니다 (통계 보존).',
   'Los puntos se gestionan por <b>periodo de vigencia</b>. Sin fecha final se inspecciona todos los días; inicio = fin es solo ese día. Un punto con registros no se borra: se «finaliza» (se conserva la estadística).'],
- cf_title:['호기 · 기본 작업자 · 등급 기준','Máquinas · operadores · criterios de grado'],cf_grade:['이행률 등급 기준 (급여 인상 반영용)','Criterio de grado (para aumento salarial)'],
+ cf_title:['호기 · 등급 기준','Máquinas · criterios de grado'],cf_grade:['이행률 등급 기준 (급여 인상 반영용)','Criterio de grado (para aumento salarial)'],
  cf_grade_hint:['이행률 = 준수 ÷ (준수 + 미준수) — 「해당없음」은 제외합니다. 기간 내 점검 건수가 최소 건수보다 적으면 <b>평가보류</b>로 표시합니다. 통계 탭에서 <b>연간</b>을 선택하면 급여 인상 심사 기간의 개인별 이행률·등급을 한 번에 보고 엑셀로 받을 수 있습니다.',
   'Tasa = Cumple ÷ (Cumple + No cumple); «N/A» se excluye. Con menos registros que el mínimo se muestra <b>pendiente</b>. En la pestaña de estadística elija <b>Anual</b> para ver y descargar la tasa y el grado por operador del periodo de revisión salarial.'],
- cf_mc:['팀별 점검 대상 (호기 · 라인) · 기본 작업자','Objetos de inspección por equipo · operador predeterminado'],cf_newmc:['점검 대상 추가 (여러 개는 쉼표·줄바꿈)','Agregar objetos (separe con coma)'],cf_copy:['가공생산팀 호기 가져오기','Copiar máquinas de Maquinado'],add:['추가','Agregar'],cf_imp:['부산물 관리 호기 불러오기','Importar máquinas de Subproductos'],cf_showoff:['점검 제외 대상 포함','Incluir excluidos'],
- w_all:['전체 팀','Todos los equipos'],w_clear:['지정 해제','Quitar'],w_seq:['지정하면 다음 미지정 호기로 바로 넘어가기 (연속 지정)','Al asignar, pasar a la siguiente máquina sin operador'],
+ cf_mc:['팀별 점검 대상 (호기 · 라인)','Objetos de inspección por equipo'],cf_newmc:['점검 대상 추가 (여러 개는 쉼표·줄바꿈)','Agregar objetos (separe con coma)'],cf_copy:['가공생산팀 호기 가져오기','Copiar máquinas de Maquinado'],add:['추가','Agregar'],cf_imp:['부산물 관리 호기 불러오기','Importar máquinas de Subproductos'],cf_showoff:['점검 제외 대상 포함','Incluir excluidos'],
+ w_all:['전체 팀','Todos los equipos'],w_clear:['지정 해제','Quitar'],w_seq:['지정하면 다음 미스캔 호기로 바로 넘어가기 (연속 지정)','Al asignar, pasar a la siguiente máquina sin escanear'],
  it_ko:['점검항목 (한국어)','Punto (coreano)'],it_es:['점검항목 (Español)','Punto (español)'],it_scope:['대상 (비우면 관련팀 대상 전체)','Objetos (vacío = todos los del equipo)'],it_from:['적용 시작일','Inicio'],it_to:['적용 종료일','Fin'],it_1day:['하루만','Solo un día'],it_cont:['계속 적용','Continuo'],it_ord:['순서','Orden'],it_insp:['점검자 (눌러서 선택 · 비우면 관련팀 지정 점검자 전체)','Inspector (toque para elegir · vacío = todos los designados)'],
  it_mhint:['대상 호기 예: <b>A</b> = A01~A46 전체, <b>A, P</b> = A·P 호기, <b>J01, J02</b> = 해당 호기만. 점검 대상은 <b>관련팀에 설정된 대상 목록</b>(「호기 · 등급 설정」 탭) 안에서 적용됩니다. 한국어·스페인어 중 하나만 입력해도 됩니다.','Ejemplo de máquinas: <b>A</b> = todas las A01~A46, <b>A, P</b> = máquinas A y P, <b>J01, J02</b> = solo esas. Se aplica dentro de la <b>lista de objetos del equipo responsable</b> (pestaña «Máquinas · grados»). Puede escribir solo en un idioma.'],
  cancel:['취소','Cancelar'],save:['저장','Guardar'],
- in_hint2:['<b>① 위 번호</b>로 점검항목을 고릅니다 (PC는 ← → 키). <b>②</b> 호기마다 <b>○ 준수 · ✕ 미준수 · – 미대상</b> 중 하나를 누르면 바로 <b>자동 저장</b>됩니다 (같은 동그라미를 다시 누르면 취소). <b>③</b> 미준수 · 미대상인 호기만 먼저 체크한 뒤 <b>「미입력 전부 준수」</b>를 누르고 <b>「다음 항목」</b>으로 넘어가면 가장 빠릅니다. ✕를 누르면 그 호기 칸에 바로 내용을 적을 수 있고, 호기 아래 이름을 누르면 작업자(사번)를 지정합니다. 가동하지 않는 호기는 <b>–</b> 로 체크해 두면 다음 항목부터는 <b>「이 항목도 미대상으로」</b> 버튼으로 한 번에 처리됩니다. 사진은 누르면 크게 보입니다.',
-  '<b>① Elija el punto</b> con los números de arriba (en PC, teclas ← →). <b>②</b> En cada máquina toque <b>○ Cumple · ✕ No cumple · – No aplica</b>: se <b>guarda automáticamente</b> (tóquelo de nuevo para quitarlo). <b>③</b> Lo más rápido: marque primero solo las máquinas con ✕ / –, luego pulse <b>«Pendientes: Cumple»</b> y pase al <b>«Siguiente punto»</b>. Al marcar ✕ puede escribir el detalle en la misma casilla; toque el nombre bajo la máquina para asignar al operador. Si una máquina no trabaja, márquela con <b>–</b>: en los puntos siguientes podrá aplicarlo de una vez con <b>«Marcar también aquí»</b>. Toque la foto para ampliarla.'],
+ in_hint2:['<b>① 위 번호</b>로 점검항목을 고릅니다 (PC는 ← → 키). <b>②</b> 호기마다 <b>○ 준수 · ✕ 미준수 · – 미대상</b> 중 하나를 누르면 바로 <b>자동 저장</b>됩니다 (같은 동그라미를 다시 누르면 취소). <b>③</b> 미준수 · 미대상인 호기만 먼저 체크한 뒤 <b>「미입력 전부 준수」</b>를 누르고 <b>「다음 항목」</b>으로 넘어가면 가장 빠릅니다. ✕를 누르면 그 호기 칸에 바로 내용을 적을 수 있고, 호기 아래 <b>「📷 QR 스캔」</b>을 눌러 작업자 명찰을 스캔하면 <b>사번·이름</b>이 표시됩니다 (작업자는 미리 지정하지 않습니다). 가동하지 않는 호기는 <b>–</b> 로 체크해 두면 다음 항목부터는 <b>「이 항목도 미대상으로」</b> 버튼으로 한 번에 처리됩니다. 사진은 누르면 크게 보입니다.',
+  '<b>① Elija el punto</b> con los números de arriba (en PC, teclas ← →). <b>②</b> En cada máquina toque <b>○ Cumple · ✕ No cumple · – No aplica</b>: se <b>guarda automáticamente</b> (tóquelo de nuevo para quitarlo). <b>③</b> Lo más rápido: marque primero solo las máquinas con ✕ / –, luego pulse <b>«Pendientes: Cumple»</b> y pase al <b>«Siguiente punto»</b>. Al marcar ✕ puede escribir el detalle en la misma casilla; toque <b>«📷 Escanear»</b> bajo la máquina y escanee el gafete del operador: se muestran su <b>No. y nombre</b> (no se asigna de antemano). Si una máquina no trabaja, márquela con <b>–</b>: en los puntos siguientes podrá aplicarlo de una vez con <b>«Marcar también aquí»</b>. Toque la foto para ampliarla.'],
  ph_good:['○ 모범사례 (이렇게 합니다)','○ Buen ejemplo (así se hace)'],ph_bad:['✕ 안 좋은 사례 (이러면 미준수)','✕ Mal ejemplo (así no cumple)'],ph_add:['＋ 사진','＋ Foto'],hd_btn:['점검이력 삭제','Eliminar historial'],ph_paste:['붙여넣기','Pegar'],ph_hint:['화면을 캡처(Win+Shift+S)하거나 이미지를 복사한 뒤 <b>「붙여넣기」 버튼</b>을 누르면 바로 올라갑니다. 칸을 클릭하고 <b>Ctrl+V</b> 를 눌러도 되고, 이미지 파일을 칸에 끌어다 놓거나 「＋ 사진」으로 선택해도 됩니다.','Capture la pantalla (Win+Shift+S) o copie una imagen y pulse <b>«Pegar»</b>. También puede hacer clic en la casilla y pulsar <b>Ctrl+V</b>, arrastrar un archivo de imagen o elegirlo con «＋ Foto».'],
  team:['관련팀','Equipo responsable'],team_sel:['점검 팀','Equipo'],in_all:['다른 팀 항목도 보기 (읽기 전용)','Ver puntos de otros equipos (solo lectura)'],me_pick:['점검자 선택','Elegir inspector'],
  it_cyc:['점검 주기','Frecuencia'],it_wd:['점검 요일','Días de la semana'],it_md:['점검일 (매월, 쉼표로 여러 날)','Días del mes (separe con coma)'],
@@ -1331,7 +1336,42 @@ async function loadDay(){
   const rows=await sbGet(`insp_check?plant=eq.${PLANT}&d=eq.${D}&shift=eq.${SH}&select=item_id,mc,emp_id,status,memo`);
   CH={};WK={};RM={};UNDO=null;NAX.clear();const has={};
   rows.forEach(r=>{CH[r.item_id+'|'+r.mc]={status:r.status,memo:r.memo||''};has[r.mc]=1;if(r.emp_id&&!WK[r.mc])WK[r.mc]=r.emp_id;if(r.memo&&!RM[r.mc])RM[r.mc]=r.memo});
-  mcsOf(null).forEach(m=>{if(!has[m.mc])WK[m.mc]=defW(m.mc)});
+  /* 작업자는 미리 지정하지 않는다 — 그날·그 근무조에 명찰 QR을 스캔한 사람만 표시 (점검 기록 + 이 기기에 남아 있는 스캔) */
+  const sc=wkCacheGet();let fix=false;
+  Object.keys(sc).forEach(mc=>{
+    if(WK[mc]){if(sc[mc]!==WK[mc]){sc[mc]=WK[mc];fix=true}}          // 다른 기기에서 바뀐 경우: 기록이 우선
+    else if(S.EM[sc[mc]]){WK[mc]=sc[mc];if(has[mc])wkPush(mc)}        // 스캔만 하고 체크 전이던 호기
+  });
+  if(fix)wkCacheSave(sc);
+}
+/* ── 작업자 스캔 결과 보관 · 반영 ──
+   스캔한 작업자는 점검 기록(insp_check.emp_id)에 저장된다. 아직 체크하지 않은 호기의 스캔은 이 기기(localStorage)에 날짜·근무조별로 남겨
+   새로고침해도 유지한다. 이미 저장된 그 호기의 기록에는 작업자만 바꿔 넣는다(점검자 · 준수 여부는 그대로). */
+const wkKey=()=>'insp_scan_'+PLANT+'_'+D+'_'+SH;
+function wkCacheGet(){try{const o=JSON.parse(localStorage.getItem(wkKey())||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}}
+function wkCacheSave(o){try{if(Object.keys(o).length)localStorage.setItem(wkKey(),JSON.stringify(o));else localStorage.removeItem(wkKey())}catch(e){}}
+function wkCachePut(mc,id){const o=wkCacheGet();if(id)o[mc]=id;else delete o[mc];wkCacheSave(o)}
+function wkCachePurge(){try{const pre='insp_scan_'+PLANT+'_',lim=addDays(today(),-3);Object.keys(localStorage).forEach(k=>{if(k.startsWith(pre)&&k.slice(pre.length,pre.length+10)<lim)localStorage.removeItem(k)})}catch(e){}}
+const mcKeys=mc=>Object.keys(CH).filter(k=>k.slice(k.indexOf('|')+1)===mc);
+let wkP=Promise.resolve();
+function wkPush(mc){
+  const d=D,sh=SH,id=WK[mc]||null;setSave('ing');
+  wkP=wkP.then(()=>flush()).then(()=>sbPatch('insp_check',`plant=eq.${PLANT}&d=eq.${d}&shift=eq.${sh}&mc=eq.${encodeURIComponent(mc)}`,{emp_id:id,emp_name:id?empName(id):null,updated_at:new Date().toISOString()}))
+    .then(()=>{ST.key='';if(!dirty.size)setSave('ok')})
+    .catch(e=>{if(d===D&&sh===SH&&mcKeys(mc).length)mcKeys(mc).forEach(mark);else{setSave('err');toast(errMsg(e),true)}});   // 실패 시 자동 저장(재시도) 경로로
+  return wkP;
+}
+function wkSet(mc,id){
+  WK[mc]=id||null;wkCachePut(mc,id);delete WH[mc];
+  rowRefresh(mc);tileUp(mc);oneMeta();
+  wkPush(mc);
+}
+/* 다음 미스캔 호기 (지금 보고 있는 항목 기준 · 이 항목에서 –미대상으로 체크한 호기는 건너뜀) */
+function wkNext(mc){
+  const its=viewItems(),it=VIEW==='item'?its.find(x=>x.id===SEL):null;
+  const ms=viewMcs().filter(m=>it?applies(it,m.mc)&&(CH[it.id+'|'+m.mc]||{}).status!=='na':its.some(x=>applies(x,m.mc))).map(m=>m.mc),i=ms.indexOf(mc);
+  for(let n=1;n<=ms.length;n++){const x=ms[(i+n)%ms.length];if(x!==mc&&!WK[x])return x}
+  return null;
 }
 async function daySet(d){
   if(!d)return;await flush();
@@ -1386,7 +1426,7 @@ function inKpi(){
    <span class="k g${s.ok?'':' z'}"><i>○ ${L('준수','Cumple')}</i><b>${num(s.ok)}</b></span>
    <span class="k r${s.ng?'':' z'}"><i>✕ ${L('미준수','No cumple')}</i><b>${num(s.ng)}</b></span>
    <span class="k ${r==null?'z':r>=S.grade.A?'g':r>=S.grade.C?'a':'r'}"><i>${L('이행률','Tasa')}</i><b>${pct(r)}</b></span>
-   ${s.nw?`<button type="button" class="k a" onclick="filtSet('nw');toWork(true)" title="${L('작업자가 지정되지 않은 호기만 보기','Ver solo las máquinas sin operador')}"><i>${L('작업자 미지정','Sin operador')}</i><b>${num(s.nw)}</b><small>/ ${num(s.mc)}</small></button>`:''}`;
+   ${s.nw?`<button type="button" class="k a" onclick="filtSet('nw');toWork(true)" title="${L('작업자 명찰을 아직 스캔하지 않은 호기만 보기','Ver solo las máquinas sin escanear')}"><i>${L('작업자 미스캔','Sin escanear')}</i><b>${num(s.nw)}</b><small>/ ${num(s.mc)}</small></button>`:''}`;
 }
 /* ══ 항목별 점검: 번호로 항목 선택 → 호기마다 ○ ✕ – ══ */
 let FILT='';            // 빠른 필터: '' 전체 · todo 미입력 · ng 미준수 · na 미대상 · nw 작업자 미지정
@@ -1433,7 +1473,7 @@ function inOne(){
 }
 function tileHtml(it,mc,can){
   const c=CH[it.id+'|'+mc],s=c?c.status:'',w=WK[mc],sn=STN(),m=esc(mc);
-  return `<div class="tl ${s}${can?'':' ro'}" data-mc="${m}"><div class="th"><span class="tn${mc.length>6?' long':''}">${m}</span><button type="button" class="wk${w?'':' none'}" data-w="1" title="${w?esc(w+' · '+empLabel(w)):L('작업자 지정 (사번)','Asignar operador')}">${w?esc(empName(w)):L('＋ 작업자','＋ Operador')}</button></div><div class="tc">${['ok','ng','na'].map(x=>`<button type="button" class="c ${x}${s===x?' on':''}" data-s="${x}" title="${m} · ${sn[x]}" aria-pressed="${s===x}"><i>${SYM[x]}</i></button>`).join('')}</div>${s==='ng'?`<input class="tm" data-ngm="${m}" ${can?'':'disabled'} maxlength="300" value="${esc(c.memo||'')}" placeholder="${L('미준수 내용 · 조치','Detalle / acción')}">`:''}</div>`;
+  return `<div class="tl ${s}${can?'':' ro'}" data-mc="${m}"><div class="th"><span class="tn${mc.length>6?' long':''}">${m}</span>${w?`<button type="button" class="wk" data-w="1" title="${esc(w+' · '+empLabel(w))} — ${L('누르면 다시 스캔 · 해제','toque para volver a escanear / quitar')}"><span class="wi">${esc(w)}</span><span class="wn">${esc(empName(w))}</span></button>`:`<button type="button" class="wk none" data-w="1" title="${m} · ${L('작업자 명찰 QR 스캔','escanear el QR del gafete del operador')}">📷 ${L('QR 스캔','Escanear')}</button>`}</div><div class="tc">${['ok','ng','na'].map(x=>`<button type="button" class="c ${x}${s===x?' on':''}" data-s="${x}" title="${m} · ${sn[x]}" aria-pressed="${s===x}"><i>${SYM[x]}</i></button>`).join('')}</div>${s==='ng'?`<input class="tm" data-ngm="${m}" ${can?'':'disabled'} maxlength="300" value="${esc(c.memo||'')}" placeholder="${L('미준수 내용 · 조치','Detalle / acción')}">`:''}</div>`;
 }
 /* 타일 전체 다시 그리기 — 항목·필터·찾기를 바꿀 때만. 체크할 때는 그 타일만 바꿔서(tileUp) 타일이 움직이지 않게 한다 */
 function oneTiles(){
@@ -1450,7 +1490,7 @@ function oneTiles(){
     :FILT==='todo'?L('✓ 미입력 호기가 없습니다 — 이 항목은 점검을 마쳤습니다.','✓ Sin pendientes: este punto está completo.')
     :FILT==='ng'?L('미준수 호기가 없습니다.','Sin incumplimientos.')
     :FILT==='na'?L('미대상 호기가 없습니다.','Sin «No aplica».')
-    :L('모든 호기에 작업자가 지정되어 있습니다.','Todas las máquinas tienen operador.'));
+    :L('✓ 모든 호기의 작업자를 스캔했습니다.','✓ Todos los operadores están escaneados.'));
 }
 function tileUp(mc){
   const box=$('one-t');if(VIEW!=='item'||!box)return null;
@@ -1463,7 +1503,8 @@ function oneFill(){
   viewMcs().forEach(m=>{const k=it.id+'|'+m.mc;if(applies(it,m.mc)&&!CH[k]){CH[k]={status:'ok'};mark(k);keys.push(k)}});
   if(!keys.length)return;
   UNDO={keys,st:'ok',id:it.id,d:D,sh:SH};naRender();oneTiles();oneMeta();
-  toast(L(`${keys.length}대 준수 처리`,`${keys.length} marcadas como Cumple`),false,{label:L('되돌리기','Deshacer'),fn:fillUndo});
+  const nw=keys.filter(k=>!WK[k.slice(k.indexOf('|')+1)]).length;
+  toast(L(`${keys.length}대 준수 처리`,`${keys.length} marcadas como Cumple`)+(nw?L(` · 작업자 미스캔 ${nw}대는 개인 통계 제외`,` · ${nw} sin escanear: fuera de la estadística personal`):''),false,{label:L('되돌리기','Deshacer'),fn:fillUndo});
 }
 function fillUndo(){
   const u=UNDO;UNDO=null;if(!u||u.d!==D||u.sh!==SH)return;let n=0;
@@ -1492,7 +1533,7 @@ $('in-one').addEventListener('click',e=>{
   const tl=e.target.closest('.tl');if(!tl)return;const mc=tl.dataset.mc,it=viewItems().find(x=>x.id===SEL);if(!it)return;
   const wb=e.target.closest('[data-w]'),cb=e.target.closest('[data-s]');if(!wb&&!cb)return;
   if(!canItem(it)){toast(ME?L('다른 팀 점검항목은 입력할 수 없습니다.','No puede registrar puntos de otro equipo.'):L('먼저 점검자를 선택하세요.','Elija primero un inspector.'),true);return}
-  if(wb){wOpen({type:'day',mc,team:TEAM||mcOwner(mc)});return}
+  if(wb){wkScan(mc);return}
   const k=it.id+'|'+mc,cur=CH[k]?CH[k].status:'',nx=cb.dataset.s===cur?'':cb.dataset.s,had=document.activeElement===cb;
   if(nx)CH[k]={status:nx,memo:nx==='ng'?(CH[k]&&CH[k].memo)||'':''};else delete CH[k];
   mark(k);const n=tileUp(mc);oneMeta();if(!n)return;
@@ -1530,7 +1571,7 @@ function inFilt(){
    +chip('todo',L('미입력','Pend.'),c.todo,L('아직 체크하지 않은 호기만','Solo sin registrar'))
    +chip('ng',`✕<span class="lb"> ${L('미준수','No cumple')}</span>`,c.ng,L('미준수 호기만 (내용 입력 · 확인)','Solo «No cumple» (ver / escribir detalle)'))
    +(VIEW==='item'?chip('na',`–<span class="lb"> ${L('미대상','No aplica')}</span>`,c.na,L('미대상(해당없음) 호기만','Solo «No aplica»')):'')
-   +chip('nw',L('작업자 미지정','Sin operador'),c.nw,L('작업자가 지정되지 않은 호기만','Solo sin operador'));
+   +chip('nw',L('작업자 미스캔','Sin escanear'),c.nw,L('작업자 명찰을 아직 스캔하지 않은 호기만','Solo sin escanear'));
 }
 function filtSet(f){FILT=f||'';inFilt();qSet()}
 $('in-f').addEventListener('click',e=>{const b=e.target.closest('button');if(b)filtSet(FILT===b.dataset.f?'':b.dataset.f)});
@@ -1605,7 +1646,7 @@ function rowHtml(m,its){
     return `<button class="cb ${st}${can?'':' ro'}" ${can?`data-i="${it.id}"`:''} title="${esc(itTitle(it))}${st?' — '+STN()[st]:''}${can?'':' · '+L('읽기 전용','solo lectura')}"><i>${no[it.id]}</i><u>${st?SYM[st]:''}</u></button>`}).join('');
   return `<div class="ig-r${ng?' hasng':''}${!w?' nw':''}" data-mc="${esc(mc)}" data-ng="${ng}" data-todo="${todo}">
     <div class="ig-mc">${esc(mc)}</div>
-    <div class="ig-w"><button class="wbtn${w?'':' none'}" data-w="1">${w?`<span class="id">${esc(w)}</span><span class="nm">${esc(empLabel(w))}</span>`:L('＋ 작업자 지정 (사번)','＋ Asignar operador')}</button></div>
+    <div class="ig-w"><button class="wbtn${w?'':' none'}" data-w="1">${w?`<span class="id">${esc(w)}</span><span class="nm">${esc(empLabel(w))}</span>`:'📷 '+L('작업자 QR 스캔','Escanear operador')}</button></div>
     <div class="ig-c">${cells}${todo?`<button class="btn sec sm" data-rowok="1" title="${L('이 호기 미입력 전부 준수','Marcar pendientes de esta máquina')}">○ ${L('전체','Todo')}</button>`:''}</div>
     ${ng?`<div class="ig-m"><span>✕ ${L('미준수 내용','Detalle')}</span><input data-memo="1" ${ME||its.some(canItem)?'':'disabled'} maxlength="300" value="${esc(RM[mc]||(its.map(it=>CH[it.id+'|'+mc]).find(c=>c&&c.status==='ng'&&c.memo)||{}).memo||'')}" placeholder="${L('미준수 내용 · 조치사항 입력','Detalle del incumplimiento / acción')}"></div>`:''}
   </div>`;
@@ -1630,7 +1671,7 @@ $('in-grid').addEventListener('click',e=>{
   const cb=e.target.closest('.cb');
   if(cb&&cb.dataset.i){const k=cb.dataset.i+'|'+mc,cur=CH[k]?CH[k].status:'',nx=NEXT[cur];if(nx)CH[k]={status:nx};else delete CH[k];mark(k);rowRefresh(mc);oneMeta();return}
   if(e.target.closest('.cb.ro')){toast(ME?L('다른 팀 점검항목은 입력할 수 없습니다.','No puede registrar puntos de otro equipo.'):L('먼저 점검자를 선택하세요.','Elija primero un inspector.'),true);return}
-  if(e.target.closest('[data-w]')){if(!ME&&!viewItems().some(canItem)){toast(L('먼저 점검자를 선택하세요.','Elija primero un inspector.'),true);return}wOpen({type:'day',mc,team:TEAM||mcOwner(mc)});return}
+  if(e.target.closest('[data-w]')){if(!ME&&!viewItems().some(canItem)){toast(L('먼저 점검자를 선택하세요.','Elija primero un inspector.'),true);return}wkScan(mc);return}
   if(e.target.closest('[data-rowok]')){dayItems(D).filter(canItem).forEach(it=>{const k=it.id+'|'+mc;if(applies(it,mc)&&!CH[k]){CH[k]={status:'ok'};mark(k)}});rowRefresh(mc);oneMeta()}
 });
 $('in-grid').addEventListener('change',e=>{
@@ -1641,7 +1682,7 @@ function fillAllOk(){
   if(!ME&&!viewItems().some(canItem)){toast(L('먼저 점검자를 선택하세요.','Elija primero un inspector.'),true);return}
   const its=viewItems().filter(canItem);if(!its.length)return;let n=0;const ms=viewMcs();
   const nw=ms.filter(m=>!WK[m.mc]&&its.some(it=>applies(it,m.mc))).length;
-  if(!confirm(L(`미입력 칸을 전부 「준수」로 처리합니다.${nw?`\n(작업자 미지정 호기 ${nw}대 — 통계에 개인으로 잡히지 않습니다)`:''}\n진행할까요?`,`Se marcarán como «Cumple» todas las casillas pendientes.${nw?`\n(${nw} máquinas sin operador — no cuentan para la estadística personal)`:''}\n¿Continuar?`)))return;
+  if(!confirm(L(`미입력 칸을 전부 「준수」로 처리합니다.${nw?`\n(작업자 미스캔 호기 ${nw}대 — 통계에 개인으로 잡히지 않습니다)`:''}\n진행할까요?`,`Se marcarán como «Cumple» todas las casillas pendientes.${nw?`\n(${nw} máquinas sin escanear — no cuentan para la estadística personal)`:''}\n¿Continuar?`)))return;
   ms.forEach(m=>its.forEach(it=>{const k=it.id+'|'+m.mc;if(applies(it,m.mc)&&!CH[k]){CH[k]={status:'ok'};mark(k);n++}}));
   inRender();toast(L(`${n}건 준수 처리`,`${n} marcados como Cumple`));
 }
@@ -1711,32 +1752,16 @@ async function wPick(id){
   if(c.type==='me'){await flush();ME=id||'';try{localStorage.setItem('insp_me_'+PLANT,ME)}catch(e){}inRender();return}
   if(c.type==='insp'){if(id)ciSave(id);return}
   const seq=!!id&&$('w-seq').checked;
-  try{
-    if(c.type==='day'){
-      WK[c.mc]=id;Object.keys(CH).forEach(k=>{if(k.slice(k.indexOf('|')+1)===c.mc)mark(k)});
-      rowRefresh(c.mc);tileUp(c.mc);oneMeta();
-      if(seq)wSeq(c,id);
-      if(D===today())await saveMc(c.mc,SH==='N'?{emp_n:id}:{emp_d:id});
-    }else{
-      await saveMc(c.mc,c.shift==='N'?{emp_n:id}:{emp_d:id});
-      if(c.shift===SH&&!Object.keys(CH).some(k=>k.slice(k.indexOf('|')+1)===c.mc))WK[c.mc]=id;
-      cfRender();inBody();inKpi();
-      if(seq)wSeq(c,id);
-    }
-  }catch(e){toast(errMsg(e),true)}
+  if(c.type==='day'){wkSet(c.mc,id);if(seq)wSeq(c,id)}      // 그날·그 근무조 기록에만 반영 (기본 작업자로 저장하지 않음)
 }
 /* 연속 지정: 방금 지정한 호기 다음의 「작업자 미지정」 호기로 창을 바로 다시 연다 */
 function wNext(c){
   let ms;
-  if(c.type==='day'){const its=viewItems(),it=VIEW==='item'?its.find(x=>x.id===SEL):null;ms=viewMcs().filter(m=>it?applies(it,m.mc):its.some(x=>applies(x,m.mc))).map(m=>m.mc)}
-  else ms=teamMcs(CFT).filter(m=>m.on).map(m=>m.mc);
-  const i=ms.indexOf(c.mc),has=mc=>c.type==='day'?WK[mc]:defW(mc,c.shift);
-  for(let n=1;n<=ms.length;n++){const mc=ms[(i+n)%ms.length];if(!has(mc))return c.type==='day'?{type:'day',mc,team:TEAM||mcOwner(mc)}:{type:'def',mc,shift:c.shift,team:CFT}}
-  return null;
+  const mc=wkNext(c.mc);return mc?{type:'day',mc,team:TEAM||mcOwner(mc)}:null;
 }
 function wSeq(c,id){
   const nx=wNext(c);
-  if(!nx){toast(L('모든 호기에 작업자를 지정했습니다.','Todas las máquinas tienen operador.'));return}
+  if(!nx){toast(L('✓ 모든 호기의 작업자를 스캔했습니다.','✓ Todos los operadores están escaneados.'));return}
   wOpen(nx,true);$('w-last').textContent='✓ '+c.mc+' → '+empName(id);
 }
 
@@ -1977,7 +2002,6 @@ function itRender(){
 
 /* ══════════ ④ 호기 · 등급 설정 ══════════ */
 const QE=mc=>encodeURIComponent(mc).replace(/'/g,'%27');
-function cfW(q,sh){wOpen({type:'def',mc:decodeURIComponent(q),shift:sh,team:CFT})}
 function ciRender(){
   const tv=$('ci-team').value;$('ci-team').innerHTML=`<option value="">${L('작업자 소속팀으로 지정','Equipo del empleado')}</option>`+teamList().map(t=>`<option value="${esc(t)}">${esc(teamName(t))}</option>`).join('');$('ci-team').value=tv;
   $('ci-tbl').innerHTML=`<thead><tr><th>${L('점검 담당 팀','Equipo')}</th><th>${L('사번','No.')}</th><th>${L('이름','Nombre')}</th><th class="hm">${L('소속','Adscripción')}</th><th></th></tr></thead><tbody>`
@@ -2014,15 +2038,14 @@ function cfRender(){
    ?L('가공생산팀(1공장) 호기는 <b>부산물 관리</b> 앱의 호기 목록(생산호기 · R01)을 그대로 불러옵니다 — 부산물 관리에서 호기를 추가·중지하면 여기에도 바로 반영됩니다. 점검에서만 빼려면 「점검 대상」을 끄세요. 다른 팀의 점검 대상은 위 「점검 담당 팀」을 바꿔서 설정합니다.','Las máquinas de Maquinado (Planta 1) se leen de la app <b>Subproductos</b> (producción · R01); los cambios allí se reflejan aquí. Para excluir solo de la inspección, desactive «Inspeccionar». Para otros equipos, cambie «Equipo» arriba.')
    :L('가공생산팀(2공장)은 호기를 직접 등록합니다. 「부산물 관리 호기 불러오기」로 부산물 관리 앱의 호기 목록을 한 번에 가져올 수도 있습니다. 다른 팀의 점검 대상은 위 「점검 담당 팀」을 바꿔서 설정합니다.','En Maquinado (Planta 2) las máquinas se registran aquí. También puede importarlas de la app Subproductos. Para otros equipos, cambie «Equipo» arriba.');
   const off=$('cf-off').checked,ms=teamMcs(CFT).filter(m=>off||m.on);
-  const wb=(mc,sh)=>{const id=defW(mc,sh);return `<button class="wbtn${id?'':' none'}" style="max-width:300px" onclick="cfW('${QE(mc)}','${sh}')">${id?`<span class="id">${esc(id)}</span><span class="nm">${esc(empLabel(id))}</span>`:L('＋ 지정','＋ Asignar')}</button>`};
+  $('cf-hint').innerHTML+=' '+L('<b>작업자는 미리 지정하지 않습니다</b> — 점검할 때 호기에서 명찰 QR을 스캔하면 그날 기록에 사번·이름이 남습니다.','<b>El operador no se asigna de antemano</b>: al inspeccionar se escanea el QR del gafete en la máquina y queda registrado ese día.');
   const src=m=>fb?['none',L('가공 목록 사용','Lista de Maquinado')]:m.src==='byp'?['xt',L('부산물 연동','Subproductos')]:m.src==='team'?['az',L('팀 지정','Del equipo')]:['none',L('직접 추가','Manual')];
-  $('cf-tbl').innerHTML=`<thead><tr><th>${maq?L('호기','Máquina'):L('점검 대상','Objeto')}</th><th class="hm">${L('구분','Origen')}</th><th>${L('주간 기본 작업자','Operador día')}</th><th>${L('야간 기본 작업자','Operador noche')}</th><th>${L('점검 대상','Inspeccionar')}</th><th></th></tr></thead><tbody>`
+  $('cf-tbl').innerHTML=`<thead><tr><th>${maq?L('호기','Máquina'):L('점검 대상','Objeto')}</th><th class="hm">${L('구분','Origen')}</th><th>${L('점검 대상','Inspeccionar')}</th><th></th></tr></thead><tbody>`
    +(ms.length?ms.map(m=>{const q=QE(m.mc),sr=src(m);return `<tr style="${m.on?'':'opacity:.5'}"><td class="b" style="font-family:var(--code);font-size:18px">${esc(m.mc)}</td>
       <td class="hm"><span class="tag ${sr[0]}" style="margin:0">${sr[1]}</span></td>
-      <td>${wb(m.mc,'D')}</td><td>${wb(m.mc,'N')}</td>
       <td><label class="chkl" style="padding:0"><input type="checkbox" ${m.on?'checked':''} ${fb?'disabled':''} onchange="cfToggle('${q}',this.checked)"></label></td>
       <td style="text-align:right">${!fb&&m.src!=='byp'?`<button class="btn red sm" onclick="cfDel('${q}')">${L('삭제','Eliminar')}</button>`:''}</td></tr>`}).join('')
-    :`<tr><td class="empty" colspan="6">${maq?L('등록된 점검 대상이 없습니다.','No hay objetos de inspección.'):L(teamName(CFT)+' 점검 대상이 아직 없습니다 — 위 「점검 대상 추가」에 이름을 입력해 추가하세요.','Aún no hay objetos para '+teamName(CFT)+' — agréguelos arriba.')}</td></tr>`)+'</tbody>';
+    :`<tr><td class="empty" colspan="4">${maq?L('등록된 점검 대상이 없습니다.','No hay objetos de inspección.'):L(teamName(CFT)+' 점검 대상이 아직 없습니다 — 위 「점검 대상 추가」에 이름을 입력해 추가하세요.','Aún no hay objetos para '+teamName(CFT)+' — agréguelos arriba.')}</td></tr>`)+'</tbody>';
 }
 async function cfGradeSave(){
   const g={S:+$('g-S').value,A:+$('g-A').value,B:+$('g-B').value,C:+$('g-C').value,min:Math.max(0,parseInt($('g-min').value)||0)};
@@ -2032,7 +2055,7 @@ async function cfGradeSave(){
 let CFT='';try{CFT=localStorage.getItem('insp_cft_'+PLANT)||''}catch(e){}
 function cfTeamSet(v){CFT=v||'';try{localStorage.setItem('insp_cft_'+PLANT,CFT)}catch(e){}cfRender()}
 const tmcQ=mc=>`plant=eq.${PLANT}&team=eq.${encodeURIComponent(CFT)}`+(mc==null?'':`&mc=eq.${encodeURIComponent(mc)}`);
-async function tmcReload(){S.tmc=await sbGet(`insp_team_mc?plant=eq.${PLANT}&order=team,ord,mc`);TSC={};mcsOf(null).forEach(m=>{if(!(m.mc in WK))WK[m.mc]=defW(m.mc)})}
+async function tmcReload(){S.tmc=await sbGet(`insp_team_mc?plant=eq.${PLANT}&order=team,ord,mc`);TSC={}}
 async function tmcAdd(names){
   let ord=Math.max(0,...S.tmc.filter(x=>x.team===CFT).map(x=>x.ord||0));const now=new Date().toISOString();
   await sbUpsert('insp_team_mc',names.map(mc=>({plant:PLANT,team:CFT,mc,ord:++ord,active:true,updated_at:now})),'plant,team,mc');await tmcReload();
@@ -2047,7 +2070,7 @@ async function cfAdd(){
     if(maq){
       let ord=Math.max(0,...Object.values(S.imc).map(m=>m.ord||0));
       await sbUpsert('insp_mc',names.map(mc=>({plant:PLANT,mc,ord:++ord,active:true,base:true,emp_d:(S.imc[mc]||{}).emp_d||null,emp_n:(S.imc[mc]||{}).emp_n||null,updated_at:new Date().toISOString()})),'plant,mc');
-      buildMc(await sbGet(`insp_mc?plant=eq.${PLANT}&order=ord,mc`));names.forEach(n=>{if(!(n in WK))WK[n]=defW(n)});
+      buildMc(await sbGet(`insp_mc?plant=eq.${PLANT}&order=ord,mc`));
     }else await tmcAdd(names);
     $('cf-new').value='';renderAll();toast(L(`${names.length}개 추가`,`${names.length} agregados`));
   }catch(e){toast(errMsg(e),true)}
@@ -2064,7 +2087,7 @@ async function cfImport(){
     const bm=(await sbGet(`byp_machine?plant=eq.${PLANT}&select=mc,ord,active,kind&order=ord,mc`)).filter(m=>m.active&&m.kind!=='ext'&&!S.mcAll.some(x=>x.mc===m.mc));
     if(!bm.length){toast(L('새로 가져올 호기가 없습니다.','No hay máquinas nuevas.'));return}
     await sbUpsert('insp_mc',bm.map(m=>({plant:PLANT,mc:m.mc,ord:m.ord||0,active:true,base:true,emp_d:(S.imc[m.mc]||{}).emp_d||null,emp_n:(S.imc[m.mc]||{}).emp_n||null,updated_at:new Date().toISOString()})),'plant,mc');
-    buildMc(await sbGet(`insp_mc?plant=eq.${PLANT}&order=ord,mc`));bm.forEach(m=>{if(!(m.mc in WK))WK[m.mc]=defW(m.mc)});renderAll();toast(L(`${bm.length}대 가져옴`,`${bm.length} importadas`));
+    buildMc(await sbGet(`insp_mc?plant=eq.${PLANT}&order=ord,mc`));renderAll();toast(L(`${bm.length}대 가져옴`,`${bm.length} importadas`));
   }catch(e){toast(errMsg(e),true)}
 }
 async function cfDel(mc){
@@ -2302,12 +2325,12 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
 window.addEventListener('resize',stkFix);
 if(window.ResizeObserver)new ResizeObserver(()=>stkFix()).observe($('in-bar'));
 try{$('w-seq').checked=localStorage.getItem('insp_seq')==='1'}catch(e){}
-$('w-seq').addEventListener('change',e=>{try{localStorage.setItem('insp_seq',e.target.checked?'1':'0')}catch(_){}});
+$('w-seq').addEventListener('change',e=>{try{localStorage.setItem('insp_seq',e.target.checked?'1':'0')}catch(_){}});      /* 스캔 창의 「연속 스캔」과 같은 설정 */
 (async function init(){
   document.body.classList.add('tab-in');
   $('in-d').value=D;$('st-m').value=D.slice(0,7);$('st-f').value=D.slice(0,8)+'01';$('st-t').value=D;$('st-y').value=D.slice(0,4);
   if(new Date().getHours()>=18){SH='N';document.querySelectorAll('#in-sh button').forEach(x=>x.classList.toggle('on',x.dataset.v==='N'))}
-  applyLang();load(true);
+  applyLang();load(true);wkCachePurge();
   try{await loadBase();await loadDay()}catch(e){toast(errMsg(e),true)}
   load(false);applyLang();
 })();
@@ -2351,7 +2374,14 @@ $('w-seq').addEventListener('change',e=>{try{localStorage.setItem('insp_seq',e.t
      +'.yqs-row input:focus{border-color:#c9a84c}'
      +'.yqs-b{height:42px;padding:0 14px;border-radius:8px;border:1px solid #333;background:#1b1b1b;color:#e8e8e8;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}'
      +'.yqs-b.go{background:linear-gradient(135deg,#b8923a,#c9a84c);border:0;color:#0a0a0a}'
-     +'.yqs-b.on{border-color:#c9a84c;color:#e2c46a}';
+     +'.yqs-b.on{border-color:#c9a84c;color:#e2c46a}'
+     +'.yqs-b.red{border-color:rgba(224,92,92,.5);color:#f08a8a}'
+     +'.yqs-b:disabled{opacity:.4;cursor:not-allowed}'
+     +'.yqs-hd b i{display:inline-block;margin-right:9px;padding:0 9px;border-radius:7px;background:#c9a84c;color:#0a0a0a;font-style:normal;font-size:26px;line-height:34px;font-weight:800;vertical-align:middle;letter-spacing:.02em}'
+     +'.yqs-ex:empty{display:none}'
+     +'.yqs-ex .yqs-row{flex-wrap:wrap}'
+     +'.yqs-ex .yqs-b{flex:1 1 30%;height:auto;min-height:42px;padding:4px 8px;white-space:normal;line-height:1.2;font-size:13.5px}'
+     +'.yqs-ex .yqs-b.w{flex-basis:100%}';
     document.head.appendChild(s);
   }
   function loadScript(src){ return new Promise(function(ok,ng){ var s=document.createElement('script'); s.src=src; s.onload=function(){ok();}; s.onerror=function(){ s.remove(); ng(new Error('load '+src)); }; document.head.appendChild(s); }); }
@@ -2377,6 +2407,7 @@ $('w-seq').addEventListener('change',e=>{try{localStorage.setItem('insp_seq',e.t
     try{ if(navigator.vibrate) navigator.vibrate(ok?60:[80,60,80]); }catch(e){}
   }
   function setStatus(txt,cls){ if(!ST) return; ST.st.className='yqs-st'+(cls?' '+cls:''); ST.st.textContent=txt; }
+  function setTitle(txt,tag){ if(!ST) return; ST.ttl.textContent=''; if(tag){ var i=document.createElement('i'); i.textContent=tag; ST.ttl.appendChild(i); } ST.ttl.appendChild(document.createTextNode(txt||'')); }
   function flash(cls){ if(!ST) return; var c=ST.cam; c.classList.remove('hit','miss'); void c.offsetWidth; c.classList.add(cls); clearTimeout(ST.ft); ST.ft=setTimeout(function(){ c.classList.remove('hit','miss'); },700); }
   function handle(raw,manual){
     if(!ST) return;
@@ -2400,7 +2431,7 @@ $('w-seq').addEventListener('change',e=>{try{localStorage.setItem('insp_seq',e.t
       }
       beep(true); flash('hit');
       if(res.keep){
-        if(res.title) ST.ttl.textContent=res.title;
+        if(res.title) setTitle(res.title,res.tag);
         setStatus('✓ '+(res.msg||code),'ok');
         setTimeout(function(){ if(ST===my) ST.pause=false; },700);
       }else close();
@@ -2484,13 +2515,14 @@ $('w-seq').addEventListener('change',e=>{try{localStorage.setItem('insp_seq',e.t
       +'<div class="yqs-st"></div>'
       +'<div class="yqs-row"><input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="yqs-b go" data-a="go"></button></div>'
       +'<div class="yqs-row"><button type="button" class="yqs-b" data-a="flip" style="flex:1"></button><button type="button" class="yqs-b" data-a="torch" style="flex:1;display:none"></button></div>'
+      +'<div class="yqs-ex"></div>'
       +'</div></div>';
     document.body.appendChild(ov);
     var q=function(x){ return ov.querySelector(x); };
     ST={opts:opts||{},ov:ov,ttl:q('.yqs-hd b'),cam:q('.yqs-cam'),video:q('video'),msg:q('.yqs-msg'),st:q('.yqs-st'),inp:q('input'),
         torchBtn:q('[data-a=torch]'),cv:document.createElement('canvas'),facing:'environment',run:false,busy:false,pause:false,nextAt:0,lastCode:'',lastAt:0,torch:false};
     var s=ST;
-    s.ttl.textContent=s.opts.title||T('📷 사번 QR 스캔','📷 Escanear QR');
+    setTitle(s.opts.title||T('📷 사번 QR 스캔','📷 Escanear QR'),s.opts.tag);
     s.inp.placeholder=T('사번 직접 입력 / 바코드 스캐너','No. de empleado / lector');
     q('[data-a=go]').textContent=T('확인','OK');
     q('[data-a=flip]').textContent=T('🔄 카메라 전환','🔄 Cambiar cámara');
@@ -2507,6 +2539,8 @@ $('w-seq').addEventListener('change',e=>{try{localStorage.setItem('insp_seq',e.t
     s.onKey=function(e){ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } };
     document.addEventListener('keydown',s.onKey,true);
     setStatus('');
+    if(s.opts.extra){ try{ s.opts.extra(q('.yqs-ex'),{title:setTitle,status:setStatus,close:close}); }catch(e){} }
+    if(s.opts.focusInput) setTimeout(function(){ if(ST===s){ try{ s.inp.focus(); }catch(e){} } },80);   /* PC: 바코드 스캐너·키보드로 바로 입력 */
     start();
   }
   window.YuraQRScan={open:open,close:close,isOpen:function(){ return !!ST; }};
@@ -2543,6 +2577,40 @@ $('w-seq').addEventListener('change',e=>{try{localStorage.setItem('insp_seq',e.t
         toast('🔳 '+msg);return{ok:true,msg};
       });
     }});
+  };
+  /* 호기 타일의 「QR 스캔」 — 그 호기 작업자의 명찰을 스캔해 사번·이름을 기록 (미리 지정하지 않음).
+     연속 스캔을 켜면 스캔 직후 다음 미스캔 호기로 넘어가며 창이 유지된다. */
+  window.wkScan=function(mc){
+    if(!window.YuraQRScan){wOpen({type:'day',mc,team:TEAM||mcOwner(mc)});return}
+    let cur=mc,last=null,box=null,api=null,SEQ=$('w-seq').checked;      // 연속 스캔 설정은 목록 창의 「연속 지정」과 공유
+    const ttl=()=>L('작업자 QR 스캔','Escanear operador');
+    const hint=()=>{const w=WK[cur];return w?L('현재','Actual')+': '+w+' · '+empName(w)+' — '+L('다른 명찰을 스캔하면 바뀝니다','escanee otro gafete para cambiar')
+      :L(cur+' 작업자의 명찰 QR을 네모 안에 비추세요.','Coloque el QR del gafete del operador de '+cur+' dentro del recuadro.')};
+    const draw=()=>{if(!box)return;const w=WK[cur],nx=wkNext(cur);
+      box.innerHTML=`<div class="yqs-row"><button type="button" class="yqs-b w${SEQ?' on':''}" data-x="seq" aria-pressed="${SEQ}">${SEQ?'☑':'☐'} ${L('연속 스캔 — 스캔하면 다음 미스캔 호기로','Escaneo continuo: pasar a la siguiente máquina')}</button></div>
+        <div class="yqs-row"><button type="button" class="yqs-b" data-x="skip" ${nx?'':'disabled'}>${L('건너뛰기','Omitir')}${nx?' → '+esc(nx):''}</button><button type="button" class="yqs-b" data-x="list">☰ ${L('목록에서 선택','Elegir de la lista')}</button>${w?`<button type="button" class="yqs-b red" data-x="clr">✕ ${L('스캔 해제','Quitar')}</button>`:''}</div>`};
+    const go=to=>{cur=to;api.title(ttl(),cur);api.status(hint());draw()};
+    YuraQRScan.open({title:ttl(),tag:cur,hint:hint(),focusInput:finePtr(),
+      extra:(el,a)=>{box=el;api=a;a.status(hint());draw();
+        el.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b||b.disabled)return;const x=b.dataset.x;
+          if(x==='seq'){SEQ=!SEQ;try{localStorage.setItem('insp_seq',SEQ?'1':'0')}catch(_){}$('w-seq').checked=SEQ;draw()}
+          else if(x==='skip'){const nx=wkNext(cur);if(nx)go(nx)}
+          else if(x==='list'){const m=cur;YuraQRScan.close();wOpen({type:'day',mc:m,team:TEAM||mcOwner(m)})}
+          else if(x==='clr'){const m=cur;wkSet(m,null);YuraQRScan.close();toast(m+' · '+L('작업자 스캔을 해제했습니다','operador quitado'))}})},
+      onCode:code=>{
+        const e=findEmp(code);
+        if(!e)return{ok:false,msg:L('등록되지 않은 사번','No. no registrado')+': '+code};
+        if(e.active===false)return{ok:false,msg:e.employee_id+' · '+e.name+' — '+L('퇴사자입니다','dado de baja')};
+        const id=e.employee_id,m=cur;
+        if(last&&last.id===id&&last.mc!==m&&Date.now()-last.at<4000)return{ok:false,msg:L('방금 '+last.mc+'에 기록한 명찰입니다 — '+m+' 작업자의 명찰을 비추세요','Gafete recién registrado en '+last.mc+' — muestre el del operador de '+m)};
+        const dup=Object.keys(WK).filter(k=>k!==m&&WK[k]===id);
+        wkSet(m,id);last={id,mc:m,at:Date.now()};
+        const msg=m+' → '+id+' · '+e.name+(dup.length?' ('+L('다른 호기에도 기록됨','también en')+': '+dup.slice(0,3).join(', ')+(dup.length>3?' …':'')+')':'');
+        if(SEQ){const nx=wkNext(m);
+          if(nx){cur=nx;draw();return{ok:true,keep:true,msg,title:ttl(),tag:nx}}
+          toast('✓ '+L('모든 호기의 작업자를 스캔했습니다.','Todos los operadores están escaneados.'));return{ok:true,msg}}
+        toast('🔳 '+msg);return{ok:true,msg};
+      }});
   };
   window.yqrStScan=function(){
     if(!window.YuraQRScan)return;
