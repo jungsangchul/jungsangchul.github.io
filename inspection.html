@@ -818,6 +818,26 @@ body.tab-in main{padding-top:14px}
 .w-mc.flash{animation:wflash .5s ease-out}
 @keyframes wflash{0%{color:#fff;transform:scale(1.3)}100%{color:var(--ac2);transform:none}}
 #w-last{margin:-2px 2px 8px;color:var(--grn);font-size:13px}
+/* 스캔 창: 스캔 → 바로 평가 (상태줄 아래에 평가 버튼, 사번 입력칸은 그 아래) */
+#yqs-ov.insp .yqs-bd{display:flex;flex-direction:column}
+#yqs-ov.insp .yqs-st{order:1}#yqs-ov.insp .yqs-ex{order:2}#yqs-ov.insp .yqs-bd>.yqs-row{order:3}
+#yqs-ov .yqs-who{margin-top:12px;padding:9px 12px;border-radius:8px;border:1px solid rgba(201,168,76,.5);background:rgba(201,168,76,.1);font-size:16px;font-weight:700;color:#fff;line-height:1.35;word-break:break-word}
+#yqs-ov .yqs-who b{font-family:var(--mono);font-weight:700;color:var(--ac2);margin-right:8px}
+#yqs-ov .yqs-who.none{border-style:dashed;border-color:rgba(224,168,74,.55);background:none;color:var(--amb);font-size:14.5px}
+#yqs-ov .yqs-it{margin-top:12px;font-size:14.5px;font-weight:700;color:#f0f0f0;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#yqs-ov .yqs-ev{flex-wrap:nowrap}
+#yqs-ov .yqs-ev .yqs-b.ev{flex:1 1 0;min-width:0;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;font-size:14px;border-width:2px}
+#yqs-ov .yqs-ev .yqs-b.ev i{font-style:normal;font-size:25px;line-height:1;font-weight:800}
+#yqs-ov .yqs-b.ev.ok{border-color:rgba(76,175,125,.6);color:#7fe0a8}
+#yqs-ov .yqs-b.ev.ng{border-color:rgba(224,92,92,.6);color:#ff9a9a}
+#yqs-ov .yqs-b.ev.na{border-color:#555;color:#cfcfcf}
+#yqs-ov .yqs-b.ev.ok.on{background:#3f9a6c;border-color:#5fd39a;color:#fff}
+#yqs-ov .yqs-b.ev.ng.on{background:#e05c5c;border-color:#ff9a9a;color:#fff}
+#yqs-ov .yqs-b.ev.na.on{background:#666;border-color:#aaa;color:#fff}
+#yqs-ov .yqs-b.ev.wait{border-style:dashed;opacity:.6}
+#yqs-ov .yqs-b.ev.pend{border-style:dashed;opacity:1;box-shadow:0 0 0 3px rgba(201,168,76,.35)}
+#yqs-ov .yqs-note{margin-top:8px;font-size:13.5px;line-height:1.4;color:var(--amb)}
+@media(max-width:760px){#yqs-ov.insp.ev .yqs-cam{aspect-ratio:4/3}}
 #w-last:empty{display:none}
 .toast{align-items:center;gap:12px;cursor:pointer}
 .toast button{flex:none;height:28px;padding:0 12px;border-radius:999px;border:1px solid rgba(201,168,76,.6);background:rgba(201,168,76,.14);color:var(--ac2);font-weight:700;font-size:13px}
@@ -1043,6 +1063,7 @@ table.fit td:nth-child(2){white-space:normal}
       <span class="sp"></span>
       <label class="chkl"><input type="checkbox" id="cf-off" onchange="cfRender()"><span data-t="cf_showoff">점검 제외 호기 포함</span></label>
     </div>
+    <label class="chkl" style="padding:0 0 10px;color:var(--ac2);font-weight:700"><input type="checkbox" id="cf-scanreq" onchange="cfScanSave(this.checked)"><span data-t="cf_scanreq">작업자 명찰 QR을 스캔한 호기만 평가(○ 준수 · ✕ 미준수) 가능 — 「– 미대상」은 스캔 없이 가능</span></label>
     <div class="hint" id="cf-hint" style="margin-bottom:10px"></div>
     <div class="tw" style="max-height:none"><table class="fit" id="cf-tbl"></table></div>
   </div>
@@ -1146,7 +1167,9 @@ const STN=()=>({ok:L('준수','Cumple'),ng:L('미준수','No cumple'),na:L('해�
 const SHN=v=>v==='N'?L('야간','Noche'):L('주간','Día');
 
 /* ── 상태 ── */
-const S={emps:[],EM:{},items:[],mcAll:[],imc:{},tmc:[],insp:[],ph:[],grade:{S:98,A:95,B:90,C:80,min:10}};
+const S={emps:[],EM:{},items:[],mcAll:[],imc:{},tmc:[],insp:[],ph:[],grade:{S:98,A:95,B:90,C:80,min:10},scan:{req:true}};
+/* 작업자 명찰 QR을 스캔한 호기만 ○ 준수 · ✕ 미준수 평가 가능 (– 미대상은 스캔 없이 가능) — 「호기 · 등급 설정」에서 끌 수 있음 */
+const scanReq=()=>!(S.scan&&S.scan.req===false);
 let ME='',TEAM='';try{ME=localStorage.getItem('insp_me_'+PLANT)||'';TEAM=localStorage.getItem('insp_team_'+PLANT)||''}catch(e){}
 let D=today(),SH='D';
 let VIEW='item',SEL=null;try{VIEW=localStorage.getItem('insp_view')==='grid'?'grid':'item'}catch(e){}
@@ -1179,8 +1202,9 @@ const T={
  it_ko:['점검항목 (한국어)','Punto (coreano)'],it_es:['점검항목 (Español)','Punto (español)'],it_scope:['대상 (비우면 관련팀 대상 전체)','Objetos (vacío = todos los del equipo)'],it_from:['적용 시작일','Inicio'],it_to:['적용 종료일','Fin'],it_1day:['하루만','Solo un día'],it_cont:['계속 적용','Continuo'],it_ord:['순서','Orden'],it_insp:['점검자 (눌러서 선택 · 비우면 관련팀 지정 점검자 전체)','Inspector (toque para elegir · vacío = todos los designados)'],
  it_mhint:['대상 호기 예: <b>A</b> = A01~A46 전체, <b>A, P</b> = A·P 호기, <b>J01, J02</b> = 해당 호기만. 점검 대상은 <b>관련팀에 설정된 대상 목록</b>(「호기 · 등급 설정」 탭) 안에서 적용됩니다. 한국어·스페인어 중 하나만 입력해도 됩니다.','Ejemplo de máquinas: <b>A</b> = todas las A01~A46, <b>A, P</b> = máquinas A y P, <b>J01, J02</b> = solo esas. Se aplica dentro de la <b>lista de objetos del equipo responsable</b> (pestaña «Máquinas · grados»). Puede escribir solo en un idioma.'],
  cancel:['취소','Cancelar'],save:['저장','Guardar'],
- in_hint2:['<b>① 위 번호</b>로 점검항목을 고릅니다 (PC는 ← → 키). <b>②</b> 호기마다 <b>○ 준수 · ✕ 미준수 · – 미대상</b> 중 하나를 누르면 바로 <b>자동 저장</b>됩니다 (같은 동그라미를 다시 누르면 취소). <b>③</b> 미준수 · 미대상인 호기만 먼저 체크한 뒤 <b>「미입력 전부 준수」</b>를 누르고 <b>「다음 항목」</b>으로 넘어가면 가장 빠릅니다. ✕를 누르면 그 호기 칸에 바로 내용을 적을 수 있고, 호기 아래 <b>「📷 QR 스캔」</b>을 눌러 작업자 명찰을 스캔하면 <b>사번·이름</b>이 표시됩니다 (작업자는 미리 지정하지 않습니다). 가동하지 않는 호기는 <b>–</b> 로 체크해 두면 다음 항목부터는 <b>「이 항목도 미대상으로」</b> 버튼으로 한 번에 처리됩니다. 사진은 누르면 크게 보입니다.',
-  '<b>① Elija el punto</b> con los números de arriba (en PC, teclas ← →). <b>②</b> En cada máquina toque <b>○ Cumple · ✕ No cumple · – No aplica</b>: se <b>guarda automáticamente</b> (tóquelo de nuevo para quitarlo). <b>③</b> Lo más rápido: marque primero solo las máquinas con ✕ / –, luego pulse <b>«Pendientes: Cumple»</b> y pase al <b>«Siguiente punto»</b>. Al marcar ✕ puede escribir el detalle en la misma casilla; toque <b>«📷 Escanear»</b> bajo la máquina y escanee el gafete del operador: se muestran su <b>No. y nombre</b> (no se asigna de antemano). Si una máquina no trabaja, márquela con <b>–</b>: en los puntos siguientes podrá aplicarlo de una vez con <b>«Marcar también aquí»</b>. Toque la foto para ampliarla.'],
+ cf_scanreq:['작업자 명찰 QR을 스캔한 호기만 평가(○ 준수 · ✕ 미준수) 가능 — 「– 미대상」은 스캔 없이 가능','Solo se puede evaluar (○ Cumple · ✕ No cumple) tras escanear el QR del gafete del operador — «– No aplica» no requiere escaneo'],
+ in_hint2:['<b>① 위 번호</b>로 점검항목을 고릅니다 (PC는 ← → 키). <b>②</b> 호기의 <b>「📷 QR 스캔」</b>(또는 「QR 스캔 점검」 버튼)을 눌러 <b>작업자 명찰 QR을 스캔</b>하면 사번·이름이 표시되고, 스캔 창에서 바로 <b>○ 준수 · ✕ 미준수 · – 미대상</b>을 평가합니다 — 「연속」을 켜 두면 평가 후 다음 호기로 자동으로 넘어갑니다. <b>③</b> 이미 스캔한 호기는 타일의 동그라미로 바로 평가하고 (같은 동그라미를 다시 누르면 취소), <b>「스캔 완료 N대 전부 준수」</b>로 한 번에 처리할 수 있습니다. 스캔하지 않은 호기의 ○ · ✕ 를 누르면 스캔 창이 먼저 열립니다. 가동하지 않는 호기는 스캔 없이 <b>–</b> 로 체크하며, 다음 항목부터는 <b>「이 항목도 미대상으로」</b> 버튼으로 한 번에 처리됩니다. ✕를 누르면 내용을 적을 수 있고, 사진은 누르면 크게 보입니다. 작업자는 미리 지정하지 않으며 스캔은 날짜·근무조별로 기록됩니다.',
+  '<b>① Elija el punto</b> con los números de arriba (en PC, teclas ← →). <b>②</b> Toque <b>«📷 Escanear»</b> en la máquina (o el botón «Escanear y evaluar») y <b>escanee el QR del gafete del operador</b>: se muestran su No. y nombre y en la misma ventana se evalúa <b>○ Cumple · ✕ No cumple · – No aplica</b>; con «Continuo» pasa sola a la siguiente máquina. <b>③</b> En las máquinas ya escaneadas evalúe con los círculos de la casilla (tóquelo de nuevo para quitarlo) o use <b>«Escaneadas: Cumple»</b> para marcarlas de una vez. Si toca ○ / ✕ en una máquina sin escanear, primero se abre el escáner. Si una máquina no trabaja, márquela con <b>–</b> sin escanear: en los puntos siguientes podrá aplicarlo con <b>«Marcar también aquí»</b>. Al marcar ✕ puede escribir el detalle; toque la foto para ampliarla. El operador no se asigna de antemano; el escaneo se registra por fecha y turno.'],
  ph_good:['○ 모범사례 (이렇게 합니다)','○ Buen ejemplo (así se hace)'],ph_bad:['✕ 안 좋은 사례 (이러면 미준수)','✕ Mal ejemplo (así no cumple)'],ph_add:['＋ 사진','＋ Foto'],hd_btn:['점검이력 삭제','Eliminar historial'],ph_paste:['붙여넣기','Pegar'],ph_hint:['화면을 캡처(Win+Shift+S)하거나 이미지를 복사한 뒤 <b>「붙여넣기」 버튼</b>을 누르면 바로 올라갑니다. 칸을 클릭하고 <b>Ctrl+V</b> 를 눌러도 되고, 이미지 파일을 칸에 끌어다 놓거나 「＋ 사진」으로 선택해도 됩니다.','Capture la pantalla (Win+Shift+S) o copie una imagen y pulse <b>«Pegar»</b>. También puede hacer clic en la casilla y pulsar <b>Ctrl+V</b>, arrastrar un archivo de imagen o elegirlo con «＋ Foto».'],
  team:['관련팀','Equipo responsable'],team_sel:['점검 팀','Equipo'],in_all:['다른 팀 항목도 보기 (읽기 전용)','Ver puntos de otros equipos (solo lectura)'],me_pick:['점검자 선택','Elegir inspector'],
  it_cyc:['점검 주기','Frecuencia'],it_wd:['점검 요일','Días de la semana'],it_md:['점검일 (매월, 쉼표로 여러 날)','Días del mes (separe con coma)'],
@@ -1263,6 +1287,7 @@ async function loadBase(){
   S.ph=await sbGet(`insp_item_photo?plant=eq.${PLANT}&select=id,item_id,kind,thumb&order=id`).catch(()=>[]);
   buildMc(im,bm);
   const g=cfg.find(c=>c.key==='grade');if(g&&g.val)S.grade={...S.grade,...g.val};
+  const sq=cfg.find(c=>c.key==='scan');S.scan={req:!(sq&&sq.val&&sq.val.req===false)};
 }
 function buildMc(im,bm){
   S.imc={};im.forEach(m=>S.imc[m.mc]=m);S.byp=bm||S.byp||[];
@@ -1500,11 +1525,24 @@ function tileUp(mc){
 function oneMeta(){inKpi();inBar();if(LIST)inItems()}        // 진행 숫자만 갱신 (타일은 그대로)
 function oneFill(){
   const it=viewItems().find(x=>x.id===SEL);if(!it||!canItem(it))return;const keys=[];
-  viewMcs().forEach(m=>{const k=it.id+'|'+m.mc;if(applies(it,m.mc)&&!CH[k]){CH[k]={status:'ok'};mark(k);keys.push(k)}});
-  if(!keys.length)return;
+  const req=scanReq();let skip=0;
+  viewMcs().forEach(m=>{const k=it.id+'|'+m.mc;if(applies(it,m.mc)&&!CH[k]){if(req&&!WK[m.mc]){skip++;return}CH[k]={status:'ok'};mark(k);keys.push(k)}});
+  if(!keys.length){if(skip)toast(L('스캔한 미입력 호기가 없습니다 — 작업자 명찰 QR을 스캔한 뒤 평가하세요.','No hay máquinas escaneadas pendientes: escanee el gafete y evalúe.'),true);return}
   UNDO={keys,st:'ok',id:it.id,d:D,sh:SH};naRender();oneTiles();oneMeta();
-  const nw=keys.filter(k=>!WK[k.slice(k.indexOf('|')+1)]).length;
-  toast(L(`${keys.length}대 준수 처리`,`${keys.length} marcadas como Cumple`)+(nw?L(` · 작업자 미스캔 ${nw}대는 개인 통계 제외`,` · ${nw} sin escanear: fuera de la estadística personal`):''),false,{label:L('되돌리기','Deshacer'),fn:fillUndo});
+  const nw=req?0:keys.filter(k=>!WK[k.slice(k.indexOf('|')+1)]).length;
+  toast(L(`${keys.length}대 준수 처리`,`${keys.length} marcadas como Cumple`)+(skip?L(` · 미스캔 ${skip}대는 QR 스캔 후 평가`,` · ${skip} sin escanear: escanee para evaluar`):'')+(nw?L(` · 작업자 미스캔 ${nw}대는 개인 통계 제외`,` · ${nw} sin escanear: fuera de la estadística personal`):''),false,{label:L('되돌리기','Deshacer'),fn:fillUndo});
+}
+/* 스캔 점검 시작: 이 항목의 첫 미입력 호기부터 스캔 창을 연다 */
+const scTodo=it=>viewMcs().filter(m=>applies(it,m.mc)&&!CH[it.id+'|'+m.mc]&&WK[m.mc]).length;
+function scanStart(){
+  const it=viewItems().find(x=>x.id===SEL);if(!it||!canItem(it))return;
+  const m=viewMcs().find(m=>applies(it,m.mc)&&!CH[it.id+'|'+m.mc]);if(m)wkScan(m.mc);
+}
+/* 이 항목에서 아직 평가하지 않은 다음 호기 */
+function evNext(it,mc){
+  const ms=viewMcs().filter(m=>applies(it,m.mc)).map(m=>m.mc),i=ms.indexOf(mc);
+  for(let n=1;n<=ms.length;n++){const x=ms[(i+n)%ms.length];if(x!==mc&&!CH[it.id+'|'+x])return x}
+  return null;
 }
 function fillUndo(){
   const u=UNDO;UNDO=null;if(!u||u.d!==D||u.sh!==SH)return;let n=0;
@@ -1535,6 +1573,7 @@ $('in-one').addEventListener('click',e=>{
   if(!canItem(it)){toast(ME?L('다른 팀 점검항목은 입력할 수 없습니다.','No puede registrar puntos de otro equipo.'):L('먼저 점검자를 선택하세요.','Elija primero un inspector.'),true);return}
   if(wb){wkScan(mc);return}
   const k=it.id+'|'+mc,cur=CH[k]?CH[k].status:'',nx=cb.dataset.s===cur?'':cb.dataset.s,had=document.activeElement===cb;
+  if(nx&&nx!=='na'&&scanReq()&&!WK[mc]){wkScan(mc,{st:nx});return}      // 작업자 명찰을 먼저 스캔 → 스캔되면 누른 평가가 바로 기록
   if(nx)CH[k]={status:nx,memo:nx==='ng'?(CH[k]&&CH[k].memo)||'':''};else delete CH[k];
   mark(k);const n=tileUp(mc);oneMeta();if(!n)return;
   if(nx==='ng'&&finePtr()){const m=n.querySelector('.tm');if(m)m.focus({preventScroll:true})}   // PC: ✕를 누르면 바로 내용 입력
@@ -1621,6 +1660,9 @@ function inBar(){
   const nx=nextTodo();let mid;
   if(!ME&&!can)mid=`<button type="button" class="btn go" onclick="meOpen()">${L('점검자 선택','Elegir inspector')}</button>`;
   else if(!can)mid=`<span class="tag none" title="${esc(itInspNames(it))}">${itInsp(it).length&&(!it.team||myTeams().includes(it.team))?L('읽기 전용 · 점검자: ','Solo lectura · inspector: ')+esc(itInspNames(it)):L('읽기 전용 · 다른 팀 항목','Solo lectura · otro equipo')}</span>`;
+  else if(st.todo&&scanReq()){const sc=scTodo(it),qt=L('작업자 명찰 QR 스캔 → 평가 (미입력 호기부터)','Escanear el gafete del operador y evaluar (desde la primera pendiente)');
+    mid=sc?`${sc<st.todo?`<button type="button" class="btn sec nv" onclick="scanStart()" title="${qt}" aria-label="${qt}">📷</button>`:''}<button type="button" class="btn go" onclick="oneFill()" title="${L('작업자를 스캔한 호기 중 아직 체크하지 않은 호기를 모두 ○ 준수로','Marca como «Cumple» las máquinas escaneadas sin registrar')}">○ ${L(`스캔 완료 <b>${sc}</b>대 전부 준수`,`Escaneadas (<b>${sc}</b>): Cumple`)}</button>`
+      :`<button type="button" class="btn go" onclick="scanStart()" title="${qt}">📷 ${L(`QR 스캔 점검 · 미입력 <b>${st.todo}</b>대`,`Escanear y evaluar · <b>${st.todo}</b> pend.`)}</button>`}
   else if(st.todo)mid=`<button type="button" class="btn go" onclick="oneFill()" title="${L('아직 체크하지 않은 호기를 모두 ○ 준수로','Marca como «Cumple» todas las máquinas sin registrar')}">○ ${L(`미입력 <b>${st.todo}</b>대 전부 준수`,`Pendientes (<b>${st.todo}</b>): Cumple`)}</button>`;
   else if(nx)mid=`<button type="button" class="btn go" onclick="selItem(${nx.id})">${L('다음 항목','Siguiente punto')} <b>${no[nx.id]}</b> ›</button>`;
   else mid=`<span class="tag ok">✓ ${L('전 항목 점검 완료','Todos los puntos completos')}</span>`;
@@ -1669,10 +1711,13 @@ const NEXT={'':'ok',ok:'ng',ng:'na',na:''};
 $('in-grid').addEventListener('click',e=>{
   const row=e.target.closest('.ig-r');if(!row)return;const mc=row.dataset.mc;
   const cb=e.target.closest('.cb');
-  if(cb&&cb.dataset.i){const k=cb.dataset.i+'|'+mc,cur=CH[k]?CH[k].status:'',nx=NEXT[cur];if(nx)CH[k]={status:nx};else delete CH[k];mark(k);rowRefresh(mc);oneMeta();return}
+  if(cb&&cb.dataset.i){const k=cb.dataset.i+'|'+mc,cur=CH[k]?CH[k].status:'',nx=NEXT[cur];
+    if(nx&&nx!=='na'&&scanReq()&&!WK[mc]){wkScan(mc,{st:nx,item:cb.dataset.i});return}      // 작업자 명찰을 먼저 스캔
+    if(nx)CH[k]={status:nx};else delete CH[k];mark(k);rowRefresh(mc);oneMeta();return}
   if(e.target.closest('.cb.ro')){toast(ME?L('다른 팀 점검항목은 입력할 수 없습니다.','No puede registrar puntos de otro equipo.'):L('먼저 점검자를 선택하세요.','Elija primero un inspector.'),true);return}
   if(e.target.closest('[data-w]')){if(!ME&&!viewItems().some(canItem)){toast(L('먼저 점검자를 선택하세요.','Elija primero un inspector.'),true);return}wkScan(mc);return}
-  if(e.target.closest('[data-rowok]')){dayItems(D).filter(canItem).forEach(it=>{const k=it.id+'|'+mc;if(applies(it,mc)&&!CH[k]){CH[k]={status:'ok'};mark(k)}});rowRefresh(mc);oneMeta()}
+  if(e.target.closest('[data-rowok]')){if(scanReq()&&!WK[mc]){toast(L('먼저 작업자 명찰 QR을 스캔하세요.','Primero escanee el gafete del operador.'),true);wkScan(mc);return}
+    dayItems(D).filter(canItem).forEach(it=>{const k=it.id+'|'+mc;if(applies(it,mc)&&!CH[k]){CH[k]={status:'ok'};mark(k)}});rowRefresh(mc);oneMeta()}
 });
 $('in-grid').addEventListener('change',e=>{
   if(!e.target.dataset.memo)return;const mc=e.target.closest('.ig-r').dataset.mc;RM[mc]=e.target.value.trim();
@@ -1681,9 +1726,10 @@ $('in-grid').addEventListener('change',e=>{
 function fillAllOk(){
   if(!ME&&!viewItems().some(canItem)){toast(L('먼저 점검자를 선택하세요.','Elija primero un inspector.'),true);return}
   const its=viewItems().filter(canItem);if(!its.length)return;let n=0;const ms=viewMcs();
-  const nw=ms.filter(m=>!WK[m.mc]&&its.some(it=>applies(it,m.mc))).length;
-  if(!confirm(L(`미입력 칸을 전부 「준수」로 처리합니다.${nw?`\n(작업자 미스캔 호기 ${nw}대 — 통계에 개인으로 잡히지 않습니다)`:''}\n진행할까요?`,`Se marcarán como «Cumple» todas las casillas pendientes.${nw?`\n(${nw} máquinas sin escanear — no cuentan para la estadística personal)`:''}\n¿Continuar?`)))return;
-  ms.forEach(m=>its.forEach(it=>{const k=it.id+'|'+m.mc;if(applies(it,m.mc)&&!CH[k]){CH[k]={status:'ok'};mark(k);n++}}));
+  const nw=ms.filter(m=>!WK[m.mc]&&its.some(it=>applies(it,m.mc))).length,req=scanReq();
+  if(!confirm(req?L(`작업자를 스캔한 호기의 미입력 칸을 전부 「준수」로 처리합니다.${nw?`\n(미스캔 호기 ${nw}대는 제외 — QR 스캔 후 평가하세요)`:''}\n진행할까요?`,`Se marcarán como «Cumple» las casillas pendientes de las máquinas escaneadas.${nw?`\n(${nw} máquinas sin escanear quedan fuera: escanee para evaluar)`:''}\n¿Continuar?`)
+    :L(`미입력 칸을 전부 「준수」로 처리합니다.${nw?`\n(작업자 미스캔 호기 ${nw}대 — 통계에 개인으로 잡히지 않습니다)`:''}\n진행할까요?`,`Se marcarán como «Cumple» todas las casillas pendientes.${nw?`\n(${nw} máquinas sin escanear — no cuentan para la estadística personal)`:''}\n¿Continuar?`)))return;
+  ms.forEach(m=>{if(req&&!WK[m.mc])return;its.forEach(it=>{const k=it.id+'|'+m.mc;if(applies(it,m.mc)&&!CH[k]){CH[k]={status:'ok'};mark(k);n++}})});
   inRender();toast(L(`${n}건 준수 처리`,`${n} marcados como Cumple`));
 }
 
@@ -2019,8 +2065,13 @@ async function ciDel(i){
   const x=S.insp[i];if(!x||!confirm(L(`${x.emp_id} ${empName(x.emp_id)} — ${teamName(x.team)} 점검자 지정을 해제할까요?`,`¿Quitar a ${x.emp_id} ${empName(x.emp_id)} como inspector de ${teamName(x.team)}?`)))return;
   try{await sbDel('insp_inspector',`plant=eq.${PLANT}&emp_id=eq.${encodeURIComponent(x.emp_id)}&team=eq.${encodeURIComponent(x.team)}`);S.insp.splice(i,1);if(ME&&!S.insp.some(y=>y.emp_id===ME)){ME='';try{localStorage.removeItem('insp_me_'+PLANT)}catch(e){}}renderAll()}catch(e){toast(errMsg(e),true)}
 }
+async function cfScanSave(on){
+  try{await sbUpsert('insp_config',[{plant:PLANT,key:'scan',val:{req:!!on}}],'plant,key');S.scan={req:!!on};renderAll();
+    toast(on?L('QR 스캔 후에만 평가하도록 설정했습니다.','Evaluación solo tras escanear: activado.'):L('QR 스캔 없이도 평가할 수 있게 설정했습니다.','Evaluación sin escanear: permitida.'))}
+  catch(e){toast(errMsg(e),true);$('cf-scanreq').checked=scanReq()}
+}
 function cfRender(){
-  ciRender();const g=S.grade;
+  ciRender();const g=S.grade;$('cf-scanreq').checked=scanReq();
   $('cf-grade').innerHTML=['S','A','B','C'].map(k=>`<label class="f"><span><span class="gr ${k}">${k}</span> ≥ %</span><input type="number" step="0.1" min="0" max="100" id="g-${k}" value="${g[k]}"></label>`).join('')
    +`<label class="f"><span><span class="gr D">D</span></span><input disabled value="< ${g.C}%"></label>
      <label class="f"><span>${L('최소 점검 건수','Mín. de registros')}</span><input type="number" min="0" id="g-min" value="${g.min}"></label>
@@ -2324,7 +2375,7 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
 });
 window.addEventListener('resize',stkFix);
 if(window.ResizeObserver)new ResizeObserver(()=>stkFix()).observe($('in-bar'));
-try{$('w-seq').checked=localStorage.getItem('insp_seq')==='1'}catch(e){}
+try{$('w-seq').checked=localStorage.getItem('insp_seq')!=='0'}catch(e){$('w-seq').checked=true}
 $('w-seq').addEventListener('change',e=>{try{localStorage.setItem('insp_seq',e.target.checked?'1':'0')}catch(_){}});      /* 스캔 창의 「연속 스캔」과 같은 설정 */
 (async function init(){
   document.body.classList.add('tab-in');
@@ -2376,6 +2427,7 @@ $('w-seq').addEventListener('change',e=>{try{localStorage.setItem('insp_seq',e.t
      +'.yqs-b.go{background:linear-gradient(135deg,#b8923a,#c9a84c);border:0;color:#0a0a0a}'
      +'.yqs-b.on{border-color:#c9a84c;color:#e2c46a}'
      +'.yqs-b.red{border-color:rgba(224,92,92,.5);color:#f08a8a}'
+     +'.yqs-cam.off{aspect-ratio:auto;height:92px}.yqs-cam.off .yqs-fr{display:none}.yqs-cam.off .yqs-msg{padding:8px 14px;font-size:13.5px;line-height:1.45}'
      +'.yqs-b:disabled{opacity:.4;cursor:not-allowed}'
      +'.yqs-hd b i{display:inline-block;margin-right:9px;padding:0 9px;border-radius:7px;background:#c9a84c;color:#0a0a0a;font-style:normal;font-size:26px;line-height:34px;font-weight:800;vertical-align:middle;letter-spacing:.02em}'
      +'.yqs-ex:empty{display:none}'
@@ -2460,8 +2512,9 @@ $('w-seq').addEventListener('change',e=>{try{localStorage.setItem('insp_seq',e.t
   }
   function camMsg(html){ if(!ST) return; ST.msg.style.display=html?'flex':'none'; ST.msg.innerHTML=html||''; }
   function start(){
-    var s=ST;
+    var s=ST; s.cam.classList.remove('off');
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      s.cam.classList.add('off');
       camMsg(T('이 기기·브라우저에서는 카메라를 쓸 수 없습니다.<br>아래 칸에 사번을 입력하거나 바코드 스캐너로 읽으세요.','La cámara no está disponible en este equipo.<br>Escriba el No. abajo o use un lector de códigos.')); return;
     }
     camMsg(T('카메라를 켜는 중…','Encendiendo la cámara…'));
@@ -2487,7 +2540,7 @@ $('w-seq').addEventListener('change',e=>{try{localStorage.setItem('insp_seq',e.t
       });
     }).catch(function(e){
       if(ST!==s) return;
-      var n=e&&e.name||'';
+      var n=e&&e.name||''; s.cam.classList.add('off');
       camMsg(n==='NotAllowedError'||n==='SecurityError'
         ? T('카메라 사용이 허용되지 않았습니다.<br>주소창의 카메라 권한을 「허용」으로 바꾼 뒤 다시 여세요.','Permiso de cámara denegado.<br>Permita la cámara en el navegador y abra de nuevo.')
         : T('카메라를 찾을 수 없습니다.<br>아래 칸에 사번을 입력하거나 바코드 스캐너로 읽으세요.','No se encontró cámara.<br>Escriba el No. abajo o use un lector de códigos.'));
@@ -2578,23 +2631,53 @@ $('w-seq').addEventListener('change',e=>{try{localStorage.setItem('insp_seq',e.t
       });
     }});
   };
-  /* 호기 타일의 「QR 스캔」 — 그 호기 작업자의 명찰을 스캔해 사번·이름을 기록 (미리 지정하지 않음).
-     연속 스캔을 켜면 스캔 직후 다음 미스캔 호기로 넘어가며 창이 유지된다. */
-  window.wkScan=function(mc){
+  /* 호기별 작업자 명찰 QR 스캔 → 평가.
+     점검자가 호기에서 작업자 명찰을 스캔하면 사번·이름이 그 호기에 기록되고, 같은 창에서 바로 ○ ✕ – 를 평가한다 (작업자는 미리 지정하지 않음).
+     opt.st: 타일·표에서 ○ ✕ 를 눌러 연 경우 — 스캔되면 그 평가를 바로 기록하고 닫는다.  opt.item: 평가할 항목(전체 표). 평가할 항목이 없으면 작업자만 기록.
+     「연속」: 평가(또는 스캔) 뒤 다음 미입력(미스캔) 호기로 넘어가며 창을 유지한다. */
+  window.wkScan=function(mc,opt){
+    opt=opt||{};
     if(!window.YuraQRScan){wOpen({type:'day',mc,team:TEAM||mcOwner(mc)});return}
-    let cur=mc,last=null,box=null,api=null,SEQ=$('w-seq').checked;      // 연속 스캔 설정은 목록 창의 「연속 지정」과 공유
-    const ttl=()=>L('작업자 QR 스캔','Escanear operador');
-    const hint=()=>{const w=WK[cur];return w?L('현재','Actual')+': '+w+' · '+empName(w)+' — '+L('다른 명찰을 스캔하면 바뀝니다','escanee otro gafete para cambiar')
+    const it0=opt.item?S.items.find(x=>x.id===+opt.item):(VIEW==='item'?viewItems().find(x=>x.id===SEL):null),it=it0&&canItem(it0)?it0:null;
+    const one=!!opt.st;
+    let cur=mc,last=null,box=null,api=null,SEQ=$('w-seq').checked,pend=it&&opt.st||null;
+    const key=()=>it.id+'|'+cur,stOf=()=>it&&CH[key()]?CH[key()].status:'',need=()=>scanReq()&&!WK[cur];
+    const next=m=>it?evNext(it,m):wkNext(m),lab=x=>x==='na'?L('미대상','No aplica'):STN()[x];
+    const ttl=()=>it?L('작업자 QR 스캔 · 평가','Escanear y evaluar'):L('작업자 QR 스캔','Escanear operador');
+    const hint=()=>{const w=WK[cur];return w?w+' · '+empName(w)+' — '+(it?L('아래에서 평가하세요 (다른 사람이면 그 명찰을 스캔)','evalúe abajo (si es otra persona, escanee su gafete)'):L('다른 명찰을 스캔하면 바뀝니다','escanee otro gafete para cambiar'))
       :L(cur+' 작업자의 명찰 QR을 네모 안에 비추세요.','Coloque el QR del gafete del operador de '+cur+' dentro del recuadro.')};
-    const draw=()=>{if(!box)return;const w=WK[cur],nx=wkNext(cur);
-      box.innerHTML=`<div class="yqs-row"><button type="button" class="yqs-b w${SEQ?' on':''}" data-x="seq" aria-pressed="${SEQ}">${SEQ?'☑':'☐'} ${L('연속 스캔 — 스캔하면 다음 미스캔 호기로','Escaneo continuo: pasar a la siguiente máquina')}</button></div>
-        <div class="yqs-row"><button type="button" class="yqs-b" data-x="skip" ${nx?'':'disabled'}>${L('건너뛰기','Omitir')}${nx?' → '+esc(nx):''}</button><button type="button" class="yqs-b" data-x="list">☰ ${L('목록에서 선택','Elegir de la lista')}</button>${w?`<button type="button" class="yqs-b red" data-x="clr">✕ ${L('스캔 해제','Quitar')}</button>`:''}</div>`};
-    const go=to=>{cur=to;api.title(ttl(),cur);api.status(hint());draw()};
+    const draw=()=>{if(!box)return;const w=WK[cur],nx=next(cur),s=stOf(),nd=need();let h='';
+      h+=`<div class="yqs-who${w?'':' none'}">${w?`<b>${esc(w)}</b>${esc(empName(w))}`:'📷 '+L('작업자 미스캔 — 명찰 QR을 스캔하세요','Sin escanear: escanee el QR del gafete')}</div>`;
+      if(it){
+        h+=`<div class="yqs-it">${esc(itTitle(it))}</div><div class="yqs-row yqs-ev">`+['ok','ng','na'].map(x=>`<button type="button" class="yqs-b ev ${x}${s===x?' on':''}${x!=='na'&&nd?(pend===x?' pend':' wait'):''}" data-ev="${x}" aria-pressed="${s===x}"><i>${SYM[x]}</i>${lab(x)}</button>`).join('')+'</div>';
+        if(nd)h+=`<div class="yqs-note">${pend?L(`명찰을 스캔하면 바로 「${SYM[pend]} ${lab(pend)}」(으)로 기록됩니다.`,`Al escanear el gafete se registra «${SYM[pend]} ${lab(pend)}».`):L('작업자 명찰을 스캔한 뒤 ○ · ✕ 를 누르세요. 가동하지 않는 호기는 스캔 없이 「– 미대상」.','Escanee el gafete y luego toque ○ / ✕. Si la máquina no trabaja: «– No aplica» sin escanear.')}</div>`;
+        if(s==='ng')h+=`<div class="yqs-row"><input type="text" data-memo="1" maxlength="300" value="${esc(CH[key()].memo||'')}" placeholder="${L('미준수 내용 · 조치','Detalle / acción')}"><button type="button" class="yqs-b go" data-x="done">${SEQ&&!one&&nx?L('다음','Siguiente')+' › '+esc(nx):L('완료','Listo')}</button></div>`;
+      }
+      if(!one)h+=`<div class="yqs-row"><button type="button" class="yqs-b w${SEQ?' on':''}" data-x="seq" aria-pressed="${SEQ}">${SEQ?'☑':'☐'} ${it?L('연속 — 평가하면 다음 미입력 호기로','Continuo: al evaluar, pasar a la siguiente pendiente'):L('연속 스캔 — 스캔하면 다음 미스캔 호기로','Escaneo continuo: pasar a la siguiente máquina')}</button></div>`;
+      h+=`<div class="yqs-row">${one?'':`<button type="button" class="yqs-b" data-x="skip" ${nx?'':'disabled'}>${L('건너뛰기','Omitir')}${nx?' → '+esc(nx):''}</button>`}<button type="button" class="yqs-b" data-x="list">☰ ${L('목록에서 선택','Elegir de la lista')}</button>${w?`<button type="button" class="yqs-b red" data-x="clr">✕ ${L('스캔 해제','Quitar')}</button>`:''}</div>`;
+      box.innerHTML=h};
+    const go=to=>{cur=to;pend=null;if(last)last.at=Date.now();api.title(ttl(),cur);api.status(hint());draw()};
+    const apply=st=>{const k=key();CH[k]={status:st,memo:st==='ng'?(CH[k]&&CH[k].memo)||'':''};mark(k);tileUp(cur);rowRefresh(cur);oneMeta()};
+    const doneMsg=(m,st)=>m+' '+SYM[st]+' '+lab(st)+(WK[m]&&st!=='na'?' · '+empName(WK[m]):'');
+    /* 평가를 마친 뒤: 연속이면 다음 미입력 호기로, 아니면 닫기 */
+    const finish=st=>{const m=cur,nx=SEQ&&!one?next(m):null;
+      if(nx){go(nx);api.status('✓ '+doneMsg(m,st)+'  →  '+nx,'ok');return}
+      YuraQRScan.close();toast(doneMsg(m,st)+(SEQ&&!one&&it&&!nx?' — '+L('이 항목의 모든 호기를 평가했습니다','todas las máquinas de este punto están evaluadas'):''))};
     YuraQRScan.open({title:ttl(),tag:cur,hint:hint(),focusInput:finePtr(),
-      extra:(el,a)=>{box=el;api=a;a.status(hint());draw();
-        el.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b||b.disabled)return;const x=b.dataset.x;
+      extra:(el,a)=>{box=el;api=a;const ov=el.closest('#yqs-ov');ov.classList.add('insp');if(it)ov.classList.add('ev');a.status(hint());draw();
+        el.addEventListener('input',e=>{if(!e.target.dataset.memo||!it)return;const k=key();if(CH[k]&&CH[k].status==='ng'){CH[k].memo=e.target.value.trim();mark(k)}});
+        el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.memo){e.preventDefault();e.stopPropagation();tileUp(cur);rowRefresh(cur);finish('ng')}});
+        el.addEventListener('click',e=>{
+          const v=e.target.closest('[data-ev]');
+          if(v&&it){const st=v.dataset.ev;
+            if(st!=='na'&&need()){pend=pend===st?null:st;draw();return}          // 아직 스캔 전: 눌러 두면 스캔되는 순간 기록
+            pend=null;apply(st);
+            if(st==='ng'){draw();if(finePtr()){const i=box.querySelector('[data-memo]');if(i)i.focus()}return}
+            finish(st);return}
+          const b=e.target.closest('[data-x]');if(!b||b.disabled)return;const x=b.dataset.x;
           if(x==='seq'){SEQ=!SEQ;try{localStorage.setItem('insp_seq',SEQ?'1':'0')}catch(_){}$('w-seq').checked=SEQ;draw()}
-          else if(x==='skip'){const nx=wkNext(cur);if(nx)go(nx)}
+          else if(x==='done'){tileUp(cur);rowRefresh(cur);finish('ng')}
+          else if(x==='skip'){const nx=next(cur);if(nx)go(nx)}
           else if(x==='list'){const m=cur;YuraQRScan.close();wOpen({type:'day',mc:m,team:TEAM||mcOwner(m)})}
           else if(x==='clr'){const m=cur;wkSet(m,null);YuraQRScan.close();toast(m+' · '+L('작업자 스캔을 해제했습니다','operador quitado'))}})},
       onCode:code=>{
@@ -2604,8 +2687,16 @@ $('w-seq').addEventListener('change',e=>{try{localStorage.setItem('insp_seq',e.t
         const id=e.employee_id,m=cur;
         if(last&&last.id===id&&last.mc!==m&&Date.now()-last.at<4000)return{ok:false,msg:L('방금 '+last.mc+'에 기록한 명찰입니다 — '+m+' 작업자의 명찰을 비추세요','Gafete recién registrado en '+last.mc+' — muestre el del operador de '+m)};
         const dup=Object.keys(WK).filter(k=>k!==m&&WK[k]===id);
-        wkSet(m,id);last={id,mc:m,at:Date.now()};
+        if(WK[m]!==id)wkSet(m,id);last={id,mc:m,at:Date.now()};
         const msg=m+' → '+id+' · '+e.name+(dup.length?' ('+L('다른 호기에도 기록됨','también en')+': '+dup.slice(0,3).join(', ')+(dup.length>3?' …':'')+')':'');
+        if(it){
+          if(pend){const st=pend;pend=null;apply(st);
+            if(st==='ng'){draw();if(finePtr())setTimeout(()=>{const i=box.querySelector('[data-memo]');if(i)i.focus()},60);return{ok:true,keep:true,msg:msg+'  '+SYM[st]}}
+            const nx=SEQ&&!one?next(m):null;
+            if(nx){cur=nx;last.at=Date.now();draw();return{ok:true,keep:true,msg:msg+'  '+SYM[st]+' '+lab(st),title:ttl(),tag:nx}}
+            toast(doneMsg(m,st));return{ok:true,msg}}
+          draw();return{ok:true,keep:true,msg};          // 스캔 완료 → 아래 버튼으로 평가
+        }
         if(SEQ){const nx=wkNext(m);
           if(nx){cur=nx;draw();return{ok:true,keep:true,msg,title:ttl(),tag:nx}}
           toast('✓ '+L('모든 호기의 작업자를 스캔했습니다.','Todos los operadores están escaneados.'));return{ok:true,msg}}
