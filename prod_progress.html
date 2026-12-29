@@ -723,6 +723,7 @@ table.lt.sp.sm col.c-q{width:6%}table.lt.sp.sm col.c-sl{width:8%}table.lt.sp.sm 
       <button class="btn sec" id="gReload">↻ <span data-t="b_reload">새로고침</span></button>
       <button class="btn" id="gInv"><span data-t="b_inv">출고 · 재고 현황</span></button>
       <button class="btn sec xl" id="gXlsx"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span data-t="b_xlsx">엑셀</span></button>
+      <button class="btn sec xl" id="gPend"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span data-t="b_pend">미완료 회로 엑셀</span></button>
     </div>
     <div class="row r2">
       <div class="f tyf"><span data-t="f_car">차종</span><div class="tyc" id="gCar"></div></div>
@@ -2593,11 +2594,37 @@ const xStL=()=>({out:L('출고','Enviado'),stock:L('재고','Stock'),wip:L('진�
 const xcol=(h,o)=>({h:Array.isArray(h)?L(h[0],h[1]):h,...o});
 const xGrp=pn=>{const g=pn?grpOf(pn):null;return[(g&&g.car)||'',(g&&g.pname)||'']};
 
+/* 생산진도 화면의 조회 조건(작업장 · 차종 · 품명 · 상태 · 지시일자 · 검색) — 엑셀 머리말용 */
+function xlProgCond(){
+  const stL=xStL(),all=L('전체','todos');
+  return[L('작업장','Área')+' '+(S.line==='all'?all:S.line),L('차종','Modelo')+' '+(S.cars.size?[...S.cars].map(naL).join(', '):all),L('품명','Producto')+' '+(S.pnms.size?[...S.pnms].map(naL).join(', '):all),L('상태','Estado')+' '+(S.st==='all'?all:stL[S.st]),
+    (S.d0||S.d1)?L('지시일자','Fecha')+` ${S.d0||'…'} ~ ${S.d1||'…'}`:'',S.q.trim()?L('검색','Buscar')+` "${S.q.trim()}"`:''].filter(Boolean).join(' · ');
+}
+/* ①-2 생산진도 — 화면 조건에 나온 LOT 의 미완료 회로만(SET완료에 남아 있는 회로 · MES 32190).
+   열 순서: 차종 · 품명 · 지시일자 · 품번 · 지시수량 · LOT · 회로(선번) → WIRE · 공정별 미완료. 행도 같은 순서로 정렬(지시일자는 화면의 최신순/과거순을 따름) */
+async function xlPend(){
+  const list=progList(),pm=new Map(list.map(r=>[r.lot,r]));
+  const det=await sel('pprog_detail',`select=line,lot,seq,wn,wire,st&plant=eq.${PLANT}&st-%3E%3Eset=not.is.null&order=id.asc`);
+  const live=det.filter(d=>pm.has(d.lot)&&LOTD.has(d.lot)&&hasSet(d));
+  if(!live.length)throw new Error(L('화면 조건에 맞는 미완료 회로가 없습니다','No hay circuitos pendientes con este filtro'));
+  const key=new Map(list.map(r=>[r.lot,[carK(r.pn),pnmK(r.pn),String(r.odate||''),String(r.pn||'')]])),na=x=>x===NA?1:0,dir=S.desc?-1:1;
+  live.sort((a,b)=>{const A=key.get(a.lot),B=key.get(b.lot);
+    return na(A[0])-na(B[0])||A[0].localeCompare(B[0])||na(A[1])-na(B[1])||A[1].localeCompare(B[1])||dir*A[2].localeCompare(B[2])||A[3].localeCompare(B[3])||String(a.lot).localeCompare(String(b.lot))||String(a.wn).localeCompare(String(b.wn),undefined,{numeric:true})||(Number(a.seq)||0)-(Number(b.seq)||0)});
+  const DP=DPROC.filter(p=>p.k!=='set'),nLot=new Set(live.map(d=>d.lot)).size,miss=list.filter(r=>lotState(r)==='wip'&&!LOTD.has(r.lot)).length;
+  const cols=[xcol(['차종','Modelo'],{w:8,al:'center',k:'gold'}),xcol(['품명','Producto'],{w:12}),xcol(['지시일자','Fecha orden'],{w:11,t:'d'}),xcol(['품번','No. parte'],{w:17}),xcol(['지시수량','Cant.'],{w:8.5,t:'n'}),xcol('LOT',{w:13,al:'center'}),xcol(['회로 (선번)','Circuito'],{w:10,al:'center',k:'b',bl:1}),
+    xcol('WIRE',{w:16,bl:1}),...DP.map((p,i)=>xcol([p.ko,p.es],{w:9.5,al:'center',k:'mc',bl:i===0}))];
+  const rows=live.map(d=>{const r=pm.get(d.lot),st=d.st||{};return[...xGrp(r.pn),xd(r.odate),r.pn,Number(r.qty)||0,r.lot,d.wn,d.wire||'',...DP.map(p=>p.k in st?(st[p.k]||'●'):'')]});
+  const foot=[[L('합계','Total')+` · ${nLot} LOT · ${L('미완료 회로','circuitos pendientes')} ${fmt(live.length)}${L('건','')}`,...Array(cols.length-1).fill('')]];
+  return xlSave(xlFile(L('생산진도_미완료회로','Avance_circuitos_pendientes')),[
+    {name:L('미완료 회로','Circuitos pend.'),title:L('생산진도 — 미완료 회로 (SET완료에 남아 있는 회로)','Avance de producción — circuitos pendientes de SET'),
+      sub:[xlHead(L('조건','Filtro')+': '+xlProgCond()+' · '+L(`LOT ${nLot}개 · 미완료 회로 ${fmt(live.length)}건`,`${nLot} LOT · ${fmt(live.length)} circuitos pendientes`)+(miss?' · '+L(`32190 미등록 진행중 LOT ${miss}개는 회로 없음`,`${miss} LOT en proceso sin 32190 (sin circuitos)`):'')),
+        L('SET완료에 남아 있는 회로만 (MES 32190 의 SET완료 칸에 선번이 있는 회로) · 공정 칸: 호기 번호 또는 ● = 그 공정도 미완료 · 빈칸 = 해당 없음 또는 완료','Solo circuitos pendientes de SET (MES 32190) · Proceso: máquina o ● = también pendiente · vacío = no aplica o completo')+' · '+xlBase()],
+      cols,rows,foot,fm:7,fx:7,sep:(a,b)=>a[5]!==b[5]}]);
+}
 /* ① 생산진도 — 화면에 보이는 조건 그대로 + 차종·품명별 요약 */
 async function xlProg(){
   const list=progList(),stL=xStL(),all=L('전체','todos');
-  const cond=[L('작업장','Área')+' '+(S.line==='all'?all:S.line),L('차종','Modelo')+' '+(S.cars.size?[...S.cars].map(naL).join(', '):all),L('품명','Producto')+' '+(S.pnms.size?[...S.pnms].map(naL).join(', '):all),L('상태','Estado')+' '+(S.st==='all'?all:stL[S.st]),
-    (S.d0||S.d1)?L('지시일자','Fecha')+` ${S.d0||'…'} ~ ${S.d1||'…'}`:'',S.q.trim()?L('검색','Buscar')+` "${S.q.trim()}"`:''].filter(Boolean).join(' · ');
+  const cond=xlProgCond();
   const cols=[xcol(['작업장','Área'],{w:7,al:'center'}),xcol(['차종','Modelo'],{w:8,al:'center',k:'gold'}),xcol(['품명','Producto'],{w:12}),xcol(['지시일자','Fecha orden'],{w:11,t:'d'}),xcol(['품번','No. parte'],{w:17}),xcol(['지시수량','Cant.'],{w:8.5,t:'n'}),xcol('LOT',{w:13,al:'center'}),...xlProcCols(),
     xcol(['상태','Estado'],{w:9,al:'center',bl:1}),xcol(['재고 SAP처리','Stock SAP'],{w:11,al:'center'}),xcol(['출고 SAP처리','Salida SAP'],{w:11,al:'center'}),xcol(['최근 출고일','Últ. salida'],{w:11,t:'d'}),xcol(['출고수량','Cant. enviada'],{w:9,t:'n'}),xcol(['특이사항','Notas'],{w:8.5,t:'n',k:'note'}),xcol(['REWORK 회로','REWORK'],{w:9,t:'n',k:'rw'}),
     xcol(['SAP 작업오더','Orden SAP'],{w:14,al:'center',bl:1}),xcol(['SAP 실적','SAP conf.'],{w:11,al:'center'}),xcol(['SAP 이전','SAP trasp.'],{w:11,al:'center'}),xcol(['전기일','Contab.'],{w:11,t:'d'})];
@@ -2812,7 +2839,7 @@ async function xlSapM(){
   sheets.push(xlMapSheet());
   return xlSave(xlFile(L('SAP이전_ZPPR1250','SAP_Traspaso_ZPPR1250')),sheets);
 }
-[['gXlsx',xlProg],['nXlsx',xlNote],['pXlsx',xlPlan],['dXlsx',xlDetail],['jXlsx',xlJl],['sXlsx',xlShip],['fXlsx',xlDefect],['ivXlsx',xlInv],['ckXlsx',xlCheck],['rXlsx',xlSapR],['mXlsx',xlSapM]].forEach(([id,fn])=>{$(id).onclick=()=>xlRun(fn)});
+[['gXlsx',xlProg],['gPend',xlPend],['nXlsx',xlNote],['pXlsx',xlPlan],['dXlsx',xlDetail],['jXlsx',xlJl],['sXlsx',xlShip],['fXlsx',xlDefect],['ivXlsx',xlInv],['ckXlsx',xlCheck],['rXlsx',xlSapR],['mXlsx',xlSapM]].forEach(([id,fn])=>{$(id).onclick=()=>xlRun(fn)});
 
 /* ═══════════════ LOT 을 누르면 그 번호를 클립보드에 복사 ═══════════════ */
 async function copyText(t){
@@ -2851,7 +2878,7 @@ const I18N={
               'LOT con unión manual pendiente: <b>pendiente de 32000 (por circuito)</b> y <b>pendiente por unión</b>. Pase el cursor sobre el número para ver los circuitos — <span class="jg">007</span> unión completa pendiente · <span class="jg pt">033</span> solo algunos circuitos pendientes · <span class="jg one">AB12</span> circuito sin unión en el maestro (cuenta 1). Los LOT sin 32190 conservan el valor de 32000.'],
   tab_prog:['생산진도','Avance'],tab_note:['특이사항','Notas'],h_note:['SET 미완료 회로 특이사항','Notas de circuitos pendientes de SET'],n_q:['검색 (LOT · 품번 · 선번 · 자재 · 내용)','Buscar (LOT · No. parte · circuito · material · nota)'],n_gone:['SET 완료된 회로의 기록도 보기','Incluir circuitos con SET completo'],b_tr:['한글 번역','Traducir'],
   n_hint:['SET완료에 남아 있는 회로의 특이사항 목록입니다. <b>자재 부족</b>(자재관리 부족예상)과 <b>REWORK</b>(MES 51250 불량내역에 재작업일이 없는 회로)는 적지 않아도 <b>자동 입력</b>되고, 스페인어 기록에는 <b>한글 번역</b>(자동 · 참고용)이 함께 표시됩니다. 선번 · CHECK 를 누르면 그 회로의 기록 창이 열립니다.','Notas de los circuitos pendientes de SET. La <b>falta de material</b> (Gestión de materiales) y el <b>REWORK</b> (defecto sin fecha de retrabajo en MES 51250) se registran <b>automáticamente</b>; no hace falta escribirlos. Toque el circuito o CHECK para abrir su ventana de notas.'],
-  f_line:['작업장','Área'],o_all:['전체','Todas'],f_car:['차종','Modelo'],f_pnm:['품명','Producto'],f_date:['지시일자','Fecha de orden'],f_st:['상태','Estado'],b_xlsx:['엑셀','Excel'],b_reset:['조건 초기화','Limpiar filtros'],ck_nt:['특이사항 있는 회로만','Solo con notas'],f_q:['검색 (품번 · LOT)','Buscar (No. parte · LOT)'],f_q2:['검색 (품번 · LOT · 작업자)','Buscar (No. parte · LOT · operador)'],
+  f_line:['작업장','Área'],o_all:['전체','Todas'],f_car:['차종','Modelo'],f_pnm:['품명','Producto'],f_date:['지시일자','Fecha de orden'],f_st:['상태','Estado'],b_xlsx:['엑셀','Excel'],b_pend:['미완료 회로 엑셀','Excel circ. pend.'],b_reset:['조건 초기화','Limpiar filtros'],ck_nt:['특이사항 있는 회로만','Solo con notas'],f_q:['검색 (품번 · LOT)','Buscar (No. parte · LOT)'],f_q2:['검색 (품번 · LOT · 작업자)','Buscar (No. parte · LOT · operador)'],
   b_reload:['새로고침','Actualizar'],b_inv:['출고 · 재고 현황','Salidas · Stock'],b_close:['닫기','Cerrar'],h_prog:['지시일자별 생산진도','Avance por fecha de orden'],
   p_hint:['MES <b>[32000]</b> 조회 결과를 <b>지시일자부터 품질검사 진도율까지(A~AY열)</b> 그대로 복사해 붙여넣으세요. 제목 행과 SUM 행은 자동으로 건너뜁니다. 저장하면 교체가 아니라 LOT 기준으로 <b>업데이트</b>됩니다 — 이미 있는 LOT은 달라진 진도·수량만 갱신하고, 새 LOT은 추가하며, 붙여넣지 않은 LOT은 그대로 유지합니다. 화면에는 엑셀의 음영 항목(지시일자·품번·지시수량·LOT, 공정별 미완료수·진도율)만 표시하고 99순위는 제외합니다.',
           'Copie y pegue la consulta MES <b>[32000]</b> completa <b>(columnas A~AY)</b>. Se omiten encabezados y la fila SUM. Al guardar no se reemplaza: se <b>actualiza</b> por LOT — los LOT existentes solo cambian donde hay diferencia, los nuevos se agregan y los no pegados se conservan. Se muestran solo las columnas sombreadas y se excluye la prioridad 99.'],
