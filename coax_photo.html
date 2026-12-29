@@ -133,6 +133,19 @@ select:focus,input[type=text]:focus{border-color:var(--gold)}
 .shotStrip img{flex:none;width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--gold)}
 .scan.flash::after{content:'';position:absolute;inset:0;background:#fff;opacity:.55;z-index:5;pointer-events:none}
 #btnXlsx{margin-top:10px}
+.histBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.histBar b{font-size:15px;white-space:nowrap}
+.histBar b span+span{font-family:'Space Mono',monospace;font-size:13px;color:var(--mut);font-weight:400}
+.histBar input{flex:1 1 220px;font-size:15px;font-weight:500;padding:10px 12px}
+.hi{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.hi:last-child{border-bottom:0}
+.hi .hx{flex:1;min-width:0}
+.hi .hn{font-family:'Space Mono',monospace;font-size:13px;color:var(--gold);overflow-wrap:anywhere;word-break:break-all;line-height:1.45}
+.hi .hm{margin-top:4px;font-size:13px;color:#cfcfcf;line-height:1.7}
+.hi .hs{display:inline-block;margin-left:4px;padding:0 8px;border-radius:999px;border:1px solid var(--line);font-size:12px;white-space:nowrap}
+.hi .hs.live{border-color:#4a3f1e;color:var(--gold)} .hi .hs.done{border-color:#27543b;color:var(--ok)}
+.hi .sm{flex:none}
+.st.dup{color:var(--bad)}
 .btnRow .big{flex:1 1 0;min-width:0;padding:15px 6px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bcFull{margin-top:8px;font-family:'Space Mono',monospace;font-size:13px;color:var(--gold);overflow-wrap:anywhere;word-break:break-all;line-height:1.5}
 .bcFull:empty{display:none}
@@ -176,7 +189,7 @@ col.c-n{width:70px} col.c-sz{width:92px} col.c-dt{width:132px} col.c-del{width:7
 .modalBg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:18px;z-index:50}
 .modal{background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:20px;max-width:440px;width:100%}
 .modal h3{margin:0 0 8px;font-size:18px}
-.modal p{margin:0 0 16px;color:#cfcfcf;line-height:1.6;font-size:14px}
+.modal p{margin:0 0 16px;color:#cfcfcf;line-height:1.6;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
 .modal .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1f1f1f;border:1px solid var(--gold);color:var(--txt);padding:11px 18px;border-radius:18px;font-size:14px;z-index:60;width:max-content;max-width:92vw;overflow-wrap:anywhere;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
@@ -307,6 +320,16 @@ col.c-n{width:70px} col.c-sz{width:92px} col.c-dt{width:132px} col.c-del{width:7
       <tbody id="grpBody"></tbody>
     </table>
   </div>
+
+  <div class="card">
+    <div class="histBar">
+      <b><span data-i18n="hTitle"></span> <span id="histCnt"></span></b>
+      <input type="text" id="histQ" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <button class="sm" id="btnHist" data-i18n="refresh"></button>
+    </div>
+    <div class="hint" data-i18n="hHint"></div>
+    <div id="histList" style="margin-top:6px"></div>
+  </div>
 </section>
 </main>
 
@@ -414,7 +437,17 @@ ko:{
   hintFs:'다운로드가 끝난 사진은 서버에서 자동 삭제됩니다. 저장 구조: 저장 폴더 / 차종 / 품명 / 회로(스캔 텍스트) / 사진',
   hintZip:'이 브라우저는 폴더 직접 저장을 지원하지 않아 ZIP(차종/품명/회로 폴더 포함)으로 받습니다. PC의 Chrome·Edge에서는 폴더로 바로 저장되고 서버 사진이 자동 삭제됩니다.',
   empty:'서버에 대기 중인 사진이 없습니다', del:'삭제',
-  confirmDel:'{0} · {1}\n회로 {2}개({3}장)를 다운로드하지 않고 서버에서 삭제합니다. 되돌릴 수 없습니다.',
+  confirmDel:'{0} · {1}\n회로 {2}개({3}장)를 다운로드하지 않고 서버에서 삭제합니다. 폴더 이력도 함께 삭제되며 되돌릴 수 없습니다.',
+  dupTitle:'이미 등록된 폴더입니다',
+  dupBody:'{0}\n\n{1} / {2} · {3} 등록 · {4}\n\n같은 폴더 이름은 다시 저장할 수 없습니다. 다시 올리려면 다운로드 탭의 「폴더 이력」에서 기존 데이터를 먼저 삭제하세요.',
+  dupLocal:'{0}\n\n이 기기의 업로드 대기 목록에 같은 폴더가 있습니다.',
+  dupErr:'이미 등록된 폴더', stDup:'중복 폴더', dupToast:'이미 등록된 폴더라 업로드하지 않았습니다',
+  hTitle:'폴더 이력', hSearch:'폴더번호 · 차종 · 품명 검색 (바코드 스캔 가능)',
+  hHint:'한 번 올린 폴더 이름은 다운로드한 뒤에도 이력에 남아, 같은 이름으로 다시 올릴 수 없습니다. 다시 올리려면 여기서 삭제하세요.',
+  hLive:'서버 보관 중', hDone:'다운로드 완료', hEmpty:'이력이 없습니다', hMore:'최근 {0}건만 표시합니다. 나머지는 검색으로 찾으세요.', hReg:'등록',
+  hDelLive:'{0}\n\n이력과 서버에 남아 있는 사진을 삭제합니다. 아직 다운로드하지 않은 사진은 되돌릴 수 없습니다.',
+  hDelDone:'{0}\n\n이력을 삭제합니다. 삭제하면 이 폴더를 다시 업로드할 수 있습니다. (PC에 받은 사진은 그대로 남습니다)',
+  hDeleted:'이력을 삭제했습니다',
   deleted:'삭제했습니다', loadFail:'목록을 불러오지 못했습니다: {0}',
   pSave:'{0} / {1}  저장 중 · {2}', pZip:'ZIP 만드는 중… {0}%',
   resOk:'✓ 회로 {0}개 · {1}장 저장 완료 — 서버에서 삭제했습니다.', resPath:'저장 위치: {0}',
@@ -461,7 +494,17 @@ es:{
   hintFs:'Las fotos descargadas se eliminan automáticamente del servidor. Estructura: Carpeta destino / Modelo / Producto / Circuito (texto escaneado) / Fotos',
   hintZip:'Este navegador no permite guardar directo en carpeta; se descarga un ZIP (con carpetas Modelo/Producto/Circuito). En Chrome o Edge de PC se guarda en carpeta y el servidor se limpia automáticamente.',
   empty:'No hay fotos pendientes en el servidor', del:'Borrar',
-  confirmDel:'{0} · {1}\nSe eliminarán {2} circuitos ({3} fotos) del servidor SIN descargar. No se puede deshacer.',
+  confirmDel:'{0} · {1}\nSe eliminarán {2} circuitos ({3} fotos) del servidor SIN descargar, junto con su historial de carpetas. No se puede deshacer.',
+  dupTitle:'Carpeta ya registrada',
+  dupBody:'{0}\n\n{1} / {2} · registrada {3} · {4}\n\nNo se puede guardar otra vez el mismo nombre de carpeta. Para subirla de nuevo, primero elimine el registro en «Historial de carpetas» de la pestaña Descargar.',
+  dupLocal:'{0}\n\nLa misma carpeta ya está en la lista de subida de este dispositivo.',
+  dupErr:'Carpeta ya registrada', stDup:'Duplicada', dupToast:'No se subió: la carpeta ya está registrada',
+  hTitle:'Historial de carpetas', hSearch:'Buscar carpeta · modelo · producto (se puede escanear)',
+  hHint:'Una carpeta ya subida queda en el historial aunque se haya descargado, y no se puede subir otra vez con el mismo nombre. Para volver a subirla, elimínela aquí.',
+  hLive:'En servidor', hDone:'Descargada', hEmpty:'Sin historial', hMore:'Solo se muestran los últimos {0}. Use la búsqueda para el resto.', hReg:'registro',
+  hDelLive:'{0}\n\nSe eliminará el registro y las fotos que siguen en el servidor. Las fotos no descargadas no se pueden recuperar.',
+  hDelDone:'{0}\n\nSe eliminará el registro. Después podrá subir esta carpeta otra vez. (Las fotos ya guardadas en la PC no se tocan)',
+  hDeleted:'Registro eliminado',
   deleted:'Eliminado', loadFail:'No se pudo cargar la lista: {0}',
   pSave:'{0} / {1}  guardando · {2}', pZip:'Creando ZIP… {0}%',
   resOk:'✓ {0} circuitos · {1} fotos guardadas — eliminadas del servidor.', resPath:'Ubicación: {0}',
@@ -490,6 +533,7 @@ function fmtSize(n){ n = Number(n)||0; if(n >= 1073741824) return (n/1073741824)
 const p2 = n => String(n).padStart(2,'0');
 function stamp(d){ d = new Date(d); return `${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`; }
 function fmtDT(d){ d = new Date(d); return `${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; }
+function fmtYDT(d){ d = new Date(d); return `${String(d.getFullYear()).slice(2)}-${fmtDT(d)}`; }
 function fmtT(d){ d = new Date(d); return `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`; }
 /* 폴더·파일명에 못 쓰는 문자 정리 (F_A/BAG → F_A_BAG) */
 function safeName(s){ s = String(s ?? '').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/\s+/g,' ').trim().replace(/[. ]+$/,''); return s || '_'; }
@@ -702,10 +746,28 @@ function closeScan(){
   stopCam(); $('scan').hidden = true; $('scanStat').textContent = ''; lsSet('coax_scan_pending', '');
   if (camMode === 'shoot'){ camMode = 'scan'; renderShoot(); }
 }
+/* 폴더 이력: 같은 공장에서 같은 폴더 이름은 한 번만 올릴 수 있다 (다운로드로 서버 사진이 지워져도 이력은 남음) */
+async function findFolder(pl, folder){
+  const r = await rest('rpc/coax_folder_check', { method:'POST', body: JSON.stringify({ p_plant: pl, p_folder: folder }) });
+  return (Array.isArray(r) ? r[0] : r) || null;
+}
+const dupErr = h => { const e = new Error(t('dupErr') + (h ? ` (${h.car} / ${h.pname} · ${fmtYDT(h.created_at)})` : '')); e.dup = true; return e; };
+let dupTok = 0;
+async function checkDraftDup(){                 // 스캔·입력한 폴더가 이미 등록돼 있으면 받지 않는다
+  const d = draft, name = d.barcode, tok = ++dupTok; if (!name) return;
+  const folder = folderOf(d), local = queue.some(s => s.id !== d.id && s.plant === plant && folderOf(s) === folder);
+  let h = null;
+  if (!local){ try{ h = await findFolder(plant, folder); }catch(e){ return; } }     // 연결이 안 되면 업로드할 때 다시 확인
+  if (tok !== dupTok || d !== draft || d.barcode !== name) return;
+  if (!local && (!h || h.set_id === d.id)) return;
+  d.barcode = ''; if (document.activeElement === $('inBc')) $('inBc').blur(); $('inBc').value = ''; persistDraft(); renderShoot();
+  if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
+  ask(t('dupTitle'), local ? t('dupLocal', folder) : t('dupBody', folder, h.car, h.pname, fmtYDT(h.created_at), t(h.downloaded_at ? 'hDone' : 'hLive')), t('ok'), t('ok'));
+}
 function applyScan(raw){
   const name = folderFromScan(raw);
   if (!name) return false;
-  draft.barcode = name; persistDraft(); renderShoot();
+  draft.barcode = name; persistDraft(); renderShoot(); checkDraftDup();
   if (navigator.vibrate) navigator.vibrate(80);
   toast(t('scanned', name));
   $('step2').scrollIntoView({ behavior:'smooth', block:'center' });
@@ -932,6 +994,7 @@ $('inBc').onkeydown = e=>{ if (e.key === 'Enter'){ e.preventDefault(); $('inBc')
 $('inBc').onchange = ()=>{            // 핸디 스캐너로 입력했거나 스캔값을 붙여넣은 경우: 내용은 그대로, 보이지 않는 문자만 정리
   const n = folderFromScan($('inBc').value);
   if (n !== draft.barcode || n !== $('inBc').value){ draft.barcode = n; $('inBc').value = n; persistDraft(); renderShoot(); }
+  checkDraftDup();
 };
 
 $('btnSend').onclick = ()=>{
@@ -979,15 +1042,23 @@ function filesOf(s){
   return s.terminals.map((p,i)=>({ kind:'terminal', idx:i+1, p, path:`${base}/terminal_${i+1}.${p.ext}` }));
 }
 async function uploadSet(s){
-  const fs = filesOf(s);
+  const fs = filesOf(s), folder = folderOf(s);
+  const h = await findFolder(s.plant, folder);                       // 올리기 전에 이력 확인
+  if (h && h.set_id !== s.id) throw dupErr(h);
   for (let i = 0; i < fs.length; i++){
     upProg = { id:s.id, i:i+1, n:fs.length }; renderQueue();
     await putObj(fs[i].path, fs[i].p.blob, fs[i].p.type);
   }
-  await rest(`${TABLE}?on_conflict=path`, {
-    method:'POST', headers:{ Prefer:'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify(fs.map(f=>({ plant:s.plant, set_id:s.id, car:s.car, pname:s.pname, barcode:s.barcode || null, kind:f.kind, idx:f.idx, path:f.path, size_bytes:f.p.blob.size, shot_at:s.shotAt || new Date().toISOString() })))
-  });
+  try{
+    await rest(`${TABLE}?on_conflict=path`, {
+      method:'POST', headers:{ Prefer:'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(fs.map(f=>({ plant:s.plant, set_id:s.id, car:s.car, pname:s.pname, barcode:s.barcode || null, folder, kind:f.kind, idx:f.idx, path:f.path, size_bytes:f.p.blob.size, shot_at:s.shotAt || new Date().toISOString() })))
+    });
+  }catch(e){
+    if (!/COAX_DUP/.test(e.message)) throw e;                        // 그 사이 다른 기기가 같은 폴더를 등록함 → 방금 올린 사진은 지운다
+    await removeObjs(fs.map(f => f.path)).catch(()=>{});
+    throw dupErr();
+  }
 }
 async function pump(){
   if (pumping) return; pumping = true;
@@ -999,14 +1070,15 @@ async function pump(){
         await uploadSet(s);
         await dropSet(s.id); queue.splice(queue.indexOf(s), 1); doneCount++;
       }catch(err){
-        s.status = 'failed'; s.error = String(err && err.message || err); saveSet({ ...s });
+        s.status = err && err.dup ? 'dup' : 'failed'; s.error = String(err && err.message || err); saveSet({ ...s });
+        if (err && err.dup) toast(t('dupToast'));
       }
       upProg = null; renderQueue();
     }
   }finally{ pumping = false; upProg = null; renderQueue(); }
 }
 function retryFailed(){ queue.forEach(s=>{ if(s.status === 'failed') s.status = 'queued'; }); renderQueue(); pump(); }
-$('btnRetry').onclick = retryFailed;
+$('btnRetry').onclick = ()=>{ queue.forEach(s=>{ if (s.status === 'dup') s.status = 'queued'; }); retryFailed(); };   // 중복 건은 이력을 지운 뒤 직접 눌렀을 때만 다시 시도
 window.addEventListener('online', retryFailed);
 $('qList').onclick = async e=>{
   const b = e.target.closest('[data-drop]'); if(!b) return;
@@ -1015,7 +1087,7 @@ $('qList').onclick = async e=>{
   queue.splice(queue.indexOf(s), 1); dropSet(s.id); renderQueue();
 };
 function renderQueue(){
-  const fail = queue.filter(s => s.status === 'failed').length, left = queue.length - fail;
+  const fail = queue.filter(s => s.status === 'failed' || s.status === 'dup').length, left = queue.length - fail;
   $('qDot').className = 'dot' + (left ? ' busy' : fail ? ' err' : '');
   $('qTitle').textContent = left ? t('qBusy', left) : fail ? t('qFail', fail) : t('qIdle');
   $('qSub').textContent = (left ? t('qKeep') + ' ' : '') + t('qDone', doneCount);
@@ -1024,11 +1096,12 @@ function renderQueue(){
     const n = s.terminals.length;
     const st = s.status === 'uploading' ? `<span class="st up">${esc(t('stUp', upProg && upProg.id === s.id ? upProg.i : 1, n))}</span>`
              : s.status === 'failed' ? `<span class="st fail" title="${esc(s.error)}">${esc(t('stFail'))}</span>`
+             : s.status === 'dup' ? `<span class="st dup" title="${esc(s.error)}">${esc(t('stDup'))}</span>`
              : `<span class="st wait">${esc(t('stWait'))}</span>`;
     return `<div class="qi"><span class="nm">${esc(s.barcode)} · ${esc(s.car)} · ${esc(s.pname)} · ${esc(t('photosN', n))}</span>${st}${s.status !== 'uploading' ? `<button class="x" data-drop="${esc(s.id)}">✕</button>` : ''}</div>`;
   }).join('');
 }
-window.addEventListener('beforeunload', e=>{ if (queue.some(s => s.status !== 'failed')){ e.preventDefault(); e.returnValue = t('leave'); } });
+window.addEventListener('beforeunload', e=>{ if (queue.some(s => s.status !== 'failed' && s.status !== 'dup')){ e.preventDefault(); e.returnValue = t('leave'); } });
 
 /* ═════════════ 다운로드 목록 ═════════════ */
 async function fetchRows(){
@@ -1075,9 +1148,50 @@ $('grpBody').onclick = async e=>{
   const sets = groupSets(rows).filter(s => s.car === x.car && s.pname === x.pname);
   try{
     await removeObjs(sets.flatMap(s => s.files.map(f => f.path)));
-    await delRows(sets.map(s => s.id)); toast(t('deleted'));
+    await delRows(sets.map(s => s.id)); await delFolders(sets.map(s => s.id)); toast(t('deleted'));
   }catch(err){ toast(err.message); }
-  refreshList(true);
+  refreshList(true); loadHist(true);
+};
+
+/* ═════════════ 폴더 이력 (다운로드 후에도 남는 등록 기록 — 지워야 같은 폴더를 다시 올릴 수 있음) ═════════════ */
+const HIST_MAX = 200;
+let hist = [], histTok = 0, histTm = 0;
+async function delFolders(setIds){
+  for (let i = 0; i < setIds.length; i += 50)
+    await rest(`coax_folders?plant=eq.${plant}&set_id=in.(${setIds.slice(i,i+50).join(',')})`, { method:'DELETE', headers:{ Prefer:'return=minimal' } });
+}
+function histTerm(){ const raw = folderFromScan($('histQ').value); return raw ? safeName(raw.replace(/^\[\)>/, '[)')) : ''; }     // 스캐너로 찍은 값도 폴더 이름 형태로 맞춰 검색
+async function loadHist(silent){
+  const tok = ++histTok;
+  try{
+    const r = await rest('rpc/coax_folder_list', { method:'POST', body: JSON.stringify({ p_plant: plant, p_q: histTerm(), p_limit: HIST_MAX }) });
+    if (tok !== histTok) return; hist = r || [];
+  }catch(e){ if (tok !== histTok) return; if (!silent) toast(t('loadFail', e.message)); hist = []; }
+  renderHist();
+}
+function renderHist(){
+  $('histQ').placeholder = t('hSearch');
+  $('histCnt').textContent = hist.length ? (hist.length >= HIST_MAX ? HIST_MAX + '+' : String(hist.length)) : '';
+  $('histList').innerHTML = (hist.length ? hist.map((h,i)=>`<div class="hi"><div class="hx"><div class="hn">${esc(h.folder)}</div>`
+      + `<div class="hm">${esc(h.car)} · ${esc(h.pname)} · ${esc(t('photosN', h.photos))} · ${esc(t('hReg'))} ${fmtYDT(h.created_at)} `
+      + (h.downloaded_at ? `<span class="hs done">${esc(t('hDone'))} ${fmtYDT(h.downloaded_at)}</span>` : `<span class="hs live">${esc(t('hLive'))}</span>`)
+      + `</div></div><button class="sm danger" data-hdel="${i}">${esc(t('del'))}</button></div>`).join('')
+    : `<div class="empty">${esc(t('hEmpty'))}</div>`) + (hist.length >= HIST_MAX ? `<div class="hint">${esc(t('hMore', HIST_MAX))}</div>` : '');
+}
+$('histQ').oninput = ()=>{ clearTimeout(histTm); histTm = setTimeout(()=>loadHist(true), 350); };
+$('histQ').onkeydown = e=>{ if (e.key === 'Enter'){ e.preventDefault(); clearTimeout(histTm); loadHist(); } };
+$('btnHist').onclick = ()=>loadHist();
+$('histList').onclick = async e=>{
+  const b = e.target.closest('[data-hdel]'); if (!b || downBusy) return;
+  const h = hist[+b.dataset.hdel]; if (!h) return;
+  if (!confirm(t(h.downloaded_at ? 'hDelDone' : 'hDelLive', h.folder))) return;
+  b.disabled = true;
+  try{
+    const left = await rest(`${TABLE}?plant=eq.${plant}&set_id=eq.${h.set_id}&select=path`);      // 서버에 남은 사진이 있으면 같이 삭제
+    if (left.length){ await removeObjs(left.map(x => x.path)); await delRows([h.set_id]); }
+    await delFolders([h.set_id]); toast(t('hDeleted'));
+  }catch(err){ toast(err.message); }
+  refreshList(true); loadHist(true);
 };
 
 /* ═════════════ 사진 확인 (서버에 보관 중인 사진 보기) ═════════════ */
@@ -1270,7 +1384,7 @@ $('btnDown').onclick = async ()=>{
     if (!total){ renderDown(); return; }
     if (FS_OK) await downToFolder(root, sets, total); else await downToZip(sets, total);
   }catch(e){ showResult(false, esc(e.message)); }
-  finally{ downBusy = false; $('prog').hidden = true; await refreshList(true); renderDown(); }
+  finally{ downBusy = false; $('prog').hidden = true; await refreshList(true); renderDown(); loadHist(true); }
 };
 
 async function downToFolder(root, sets, total){
@@ -1409,6 +1523,7 @@ function showTab(tab){
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   if (tab !== 'shoot') closeScan();
   if (tab === 'down' || tab === 'view') refreshList();
+  if (tab === 'down') loadHist(true);
 }
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = ()=>showTab(b.dataset.tab));
 
@@ -1417,7 +1532,7 @@ function applyLang(){
   document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
   document.querySelectorAll('#langPill button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
   $('selQ').innerHTML = [['std','qStd'],['high','qHigh'],['orig','qOrig']].map(([v,k])=>`<option value="${v}"${v === tmlQ ? ' selected' : ''}>${esc(t(k))}</option>`).join('');
-  fillCar(); renderShoot(); renderQueue(); renderDown();
+  fillCar(); renderShoot(); renderQueue(); renderDown(); renderHist();
 }
 $('selQ').onchange = ()=>{ tmlQ = $('selQ').value in TML_Q ? $('selQ').value : 'std'; lsSet('coax_q', tmlQ); };
 document.querySelectorAll('#langPill button').forEach(b => b.onclick = ()=>{ lang = b.dataset.lang; lsSet('lang', lang); applyLang(); });
@@ -1429,7 +1544,7 @@ function applyPlant(){
 document.querySelectorAll('#plantPill button').forEach(b => b.onclick = async ()=>{
   if (+b.dataset.plant === plant || downBusy) return;
   plant = +b.dataset.plant; lsSet('coax_plant', String(plant)); applyPlant();
-  rows = []; renderDown(); await loadMaster(); refreshList(true);
+  rows = []; hist = []; renderDown(); renderHist(); await loadMaster(); refreshList(true); if (curTab === 'down') loadHist(true);
 });
 
 function closeApp(){
