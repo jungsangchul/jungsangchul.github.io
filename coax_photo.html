@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>동축케이블 단자 사진</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0a; --card:#141414; --card2:#1b1b1b; --line:#2a2a2a;
+  --gold:#c9a84c; --gold2:#e3c877; --txt:#ececec; --mut:#8d8d8d;
+  --ok:#4caf7a; --bad:#e2574c; --warn:#e0a23a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'IBM Plex Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-size:15px;-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+button,select,input{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 18px 12px;border-bottom:1px solid var(--line)}
+.cap{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
+h1{margin:4px 0 0;font-size:24px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.hbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.pill button{border:0;background:transparent;padding:7px 13px;font-size:13px;color:var(--mut);font-weight:500}
+.pill button.on{background:var(--gold);color:#111;font-weight:700}
+.pill.mono button{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.06em}
+.btnClose{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--txt)}
+.btnClose small{font-family:'Space Mono',monospace;font-size:12px;color:var(--mut);margin-left:6px}
+.btnClose:hover{border-color:var(--bad);color:var(--bad)}
+
+nav.tabs{display:flex;gap:8px;padding:12px 18px;overflow:hidden}
+nav.tabs button{flex:1 1 0;max-width:260px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:11px 14px;font-weight:600;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav.tabs button.on{border-color:var(--gold);color:var(--gold);background:#1a160b}
+nav.tabs .badge{display:inline-block;min-width:20px;padding:1px 6px;margin-left:6px;border-radius:999px;background:var(--gold);color:#111;font-family:'Space Mono',monospace;font-size:12px;font-weight:700}
+
+main{padding:4px 18px 40px}
+section{margin:0 auto}
+#tabShoot{max-width:640px}
+#tabDown{max-width:980px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.lbl{display:block;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;color:var(--mut);text-transform:uppercase;margin-bottom:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2.one{grid-template-columns:1fr}
+select,input[type=text]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:13px 12px;font-size:17px;font-weight:600;outline:none;min-width:0}
+select:focus,input[type=text]:focus{border-color:var(--gold)}
+.hint{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.5}
+
+.step{transition:border-color .2s,opacity .2s}
+.step.cur{border-color:var(--gold)}
+.step.lock{opacity:.45}
+.stepHead{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin-bottom:12px;font-weight:700;font-size:16px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line);font-family:'Space Mono',monospace;font-size:13px;color:var(--mut)}
+.step.cur .num{background:var(--gold);border-color:var(--gold);color:#111}
+.step.done .num{background:var(--ok);border-color:var(--ok);color:#06140c}
+.tag{margin-left:auto;font-family:'Space Mono',monospace;font-size:12px;color:var(--gold);border:1px solid #4a3f1e;border-radius:999px;padding:2px 9px;white-space:nowrap}
+
+.big{display:block;width:100%;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:17px 14px;font-size:17px;font-weight:700}
+.big:active{transform:scale(.99)}
+.big.gold{background:var(--gold);border-color:var(--gold);color:#111}
+.big.gold:disabled{background:#2a2617;border-color:#2a2617;color:#6f6748;cursor:not-allowed}
+.big:disabled{opacity:.5;cursor:not-allowed}
+.ghost{display:block;width:100%;background:transparent;border:0;color:var(--mut);padding:12px;font-size:13px;text-decoration:underline}
+.sm{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:7px 13px;font-size:13px}
+.sm:hover{border-color:var(--gold);color:var(--gold)}
+.sm.danger:hover{border-color:var(--bad);color:var(--bad)}
+
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-bottom:12px}
+.thumbs:empty{display:none}
+.th{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000}
+.th img{display:block;width:100%;height:132px;object-fit:cover}
+.th .meta{font-family:'Space Mono',monospace;font-size:12px;color:#cfcfcf;padding:5px 7px;background:#0f0f0f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th .x{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;font-size:16px;line-height:1}
+.th.wide img{height:170px}
+
+.scan{position:fixed;inset:0;background:#000;z-index:40;display:flex;flex-direction:column}
+.scan video{flex:1;min-height:0;width:100%;object-fit:cover;background:#000}
+.scanFrame{position:absolute;left:50%;top:44%;width:min(64vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--gold);border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);pointer-events:none}
+.scanTop{position:absolute;top:0;left:0;right:0;padding:calc(16px + env(safe-area-inset-top)) 16px 16px;text-align:center;font-weight:600;font-size:15px;text-shadow:0 1px 4px #000}
+.scanMsg{position:absolute;left:18px;right:18px;top:38%;text-align:center;background:rgba(20,20,20,.94);border:1px solid var(--line);border-radius:14px;padding:18px;line-height:1.6}
+.scanBtns{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;padding:16px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.scanBtns .big{flex:1}
+.bcFull{margin-top:8px;font-family:'Space Mono',monospace;font-size:13px;color:var(--gold);overflow-wrap:anywhere;line-height:1.5}
+.bcFull:empty{display:none}
+#queueCard .qh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#queueCard .qh b{font-size:15px}
+.qlist{margin-top:10px;display:grid;gap:6px}
+.qi{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.qi .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qi .st{font-family:'Space Mono',monospace;font-size:12px;white-space:nowrap}
+.st.up{color:var(--gold)} .st.wait{color:var(--mut)} .st.fail{color:var(--bad)}
+.qi .x{border:0;background:transparent;color:var(--mut);font-size:16px;padding:0 4px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.dot.busy{background:var(--gold);animation:bl 1s infinite}
+.dot.err{background:var(--bad)}
+@keyframes bl{50%{opacity:.25}}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:10px;align-items:stretch;margin-bottom:14px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.stat b{display:block;font-size:26px;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat span{font-family:'Space Mono',monospace;font-size:12px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.stats .sm{border-radius:12px;padding:0 16px}
+.dirRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:14px}
+.dirRow b{color:var(--gold);word-break:break-all}
+.bar{height:10px;background:var(--card2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .2s}
+.ptxt{font-family:'Space Mono',monospace;font-size:12px;color:var(--mut);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res{margin-top:12px;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.6;border:1px solid var(--line);background:var(--card2);word-break:break-all}
+.res.ok{border-color:#27543b;background:#0f1a14}
+.res.bad{border-color:#5a2a26;background:#1c100f}
+.res ul{margin:6px 0 0;padding-left:18px;color:var(--mut);font-size:13px}
+
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+th{font-family:'Space Mono',monospace;font-size:12px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase;font-weight:400}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.car{font-weight:700;color:var(--gold)}
+td.pn{font-weight:600}
+col.c-n{width:70px} col.c-sz{width:92px} col.c-dt{width:132px} col.c-del{width:76px}
+.empty{padding:28px 8px;text-align:center;color:var(--mut)}
+
+.modalBg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:18px;z-index:50}
+.modal{background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:20px;max-width:440px;width:100%}
+.modal h3{margin:0 0 8px;font-size:18px}
+.modal p{margin:0 0 16px;color:#cfcfcf;line-height:1.6;font-size:14px}
+.modal .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1f1f1f;border:1px solid var(--gold);color:var(--txt);padding:11px 18px;border-radius:18px;font-size:14px;z-index:60;width:max-content;max-width:92vw;overflow-wrap:anywhere;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+
+@media (max-width:640px){
+  header{padding:14px 14px 10px} h1{font-size:20px}
+  nav.tabs{padding:10px 14px} main{padding:4px 14px 40px}
+  .btnClose small{display:none}
+  .hbtns{gap:6px} .pill button{padding:6px 8px;font-size:12px} .pill.mono button{letter-spacing:0} .btnClose{padding:6px 10px;font-size:12px}
+  .stats{grid-template-columns:repeat(3,1fr)} .stats .sm{grid-column:1/-1;padding:10px}
+  .stat b{font-size:20px}
+  col.c-sz,col.c-dt{width:0} th.h-m,td.h-m{display:none}
+  col.c-n{width:52px} col.c-del{width:64px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="cap">COAX PHOTO · <span id="capPlant">PLANT 1</span></div>
+    <h1 data-i18n="title"></h1>
+  </div>
+  <div class="hbtns">
+    <div class="pill mono" id="plantPill">
+      <button data-plant="1">PLANT 1</button><button data-plant="2">PLANT 2</button>
+    </div>
+    <div class="pill" id="langPill">
+      <button data-lang="ko">한국어</button><button data-lang="es">Español</button>
+    </div>
+    <button class="btnClose" id="btnClose"><span data-i18n="close"></span><small>ESC</small></button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button data-tab="shoot"><span data-i18n="tabShoot"></span></button>
+  <button data-tab="down"><span data-i18n="tabDown"></span><span class="badge" id="pendBadge" hidden>0</span></button>
+</nav>
+
+<main>
+<!-- ───────────── 촬영 · 업로드 ───────────── -->
+<section id="tabShoot" hidden>
+  <div class="card">
+    <div class="row2">
+      <div><label class="lbl" for="selCar" data-i18n="car"></label><select id="selCar"></select></div>
+      <div id="pnSelWrap"><label class="lbl" for="selPn" data-i18n="pname"></label><select id="selPn"></select></div>
+    </div>
+    <div class="row2" id="customRow" hidden style="margin-top:10px">
+      <div><label class="lbl" for="inCar" data-i18n="carIn"></label><input type="text" id="inCar" autocomplete="off"></div>
+      <div><label class="lbl" for="inPn" data-i18n="pnameIn"></label><input type="text" id="inPn" autocomplete="off"></div>
+    </div>
+  </div>
+
+  <div class="card step" id="step1">
+    <div class="stepHead"><span class="num">1</span><span data-i18n="s1"></span></div>
+    <button class="big" id="btnScan"></button>
+    <div style="margin-top:12px">
+      <label class="lbl" for="inBc" data-i18n="bc"></label>
+      <input type="text" id="inBc" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
+      <div class="bcFull" id="bcFull"></div>
+      <div class="hint" data-i18n="bcHint"></div>
+    </div>
+  </div>
+
+  <div class="card step" id="step2">
+    <div class="stepHead"><span class="num">2</span><span data-i18n="s2"></span><span class="tag" data-i18n="hq"></span></div>
+    <div class="thumbs" id="tmlPrev"></div>
+    <button class="big" id="btnTml"></button>
+  </div>
+
+  <button class="big gold" id="btnSend" disabled></button>
+  <button class="ghost" id="btnReset" hidden data-i18n="resetSet"></button>
+
+  <div class="card" id="queueCard" style="margin-top:12px">
+    <div class="qh"><span class="dot" id="qDot"></span><b id="qTitle"></b><span style="flex:1"></span>
+      <button class="sm" id="btnRetry" hidden data-i18n="retry"></button></div>
+    <div class="hint" id="qSub"></div>
+    <div class="qlist" id="qList"></div>
+  </div>
+
+  <input type="file" id="fScan" accept="image/*" capture="environment" hidden>
+  <input type="file" id="fTml" accept="image/*" capture="environment" hidden>
+</section>
+
+<!-- ───────────── 다운로드 ───────────── -->
+<section id="tabDown" hidden>
+  <div class="card">
+    <div class="stats">
+      <div class="stat"><b id="stSets">–</b><span data-i18n="stSets"></span></div>
+      <div class="stat"><b id="stPhotos">–</b><span data-i18n="stPhotos"></span></div>
+      <div class="stat"><b id="stSize">–</b><span data-i18n="stSize"></span></div>
+      <button class="sm" id="btnRefresh" data-i18n="refresh"></button>
+    </div>
+    <div class="dirRow" id="dirRow">
+      <span data-i18n="saveDir"></span><b id="dirName"></b>
+      <button class="sm" id="btnDir" data-i18n="pickDir"></button>
+    </div>
+    <button class="big gold" id="btnDown" disabled></button>
+    <div class="hint" id="downHint"></div>
+    <div id="prog" hidden><div class="bar"><i id="barI"></i></div><div class="ptxt" id="pTxt"></div></div>
+    <div id="result"></div>
+  </div>
+
+  <div class="card" style="padding:6px 12px 10px">
+    <table>
+      <colgroup><col><col><col class="c-n"><col class="c-n"><col class="c-sz"><col class="c-dt"><col class="c-del"></colgroup>
+      <thead><tr>
+        <th data-i18n="car"></th><th data-i18n="pname"></th>
+        <th class="n" data-i18n="thSets"></th><th class="n" data-i18n="thPhotos"></th>
+        <th class="n h-m" data-i18n="stSize"></th><th class="h-m" data-i18n="thLast"></th><th></th>
+      </tr></thead>
+      <tbody id="grpBody"></tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<div class="scan" id="scan" hidden>
+  <video id="scanV" playsinline muted autoplay></video>
+  <div class="scanFrame" id="scanFrame"></div>
+  <div class="scanTop" id="scanTop" data-i18n="scanGuide"></div>
+  <div class="scanMsg" id="scanMsg" hidden></div>
+  <div class="scanBtns">
+    <button class="big" id="scanTorch" hidden data-i18n="torch"></button>
+    <button class="big" id="scanPhoto" hidden data-i18n="scanPhoto"></button>
+    <button class="big" id="scanCancel" data-i18n="cancel"></button>
+  </div>
+</div>
+
+<div class="modalBg" id="modal" hidden>
+  <div class="modal">
+    <h3 id="mTitle"></h3><p id="mBody"></p>
+    <div class="acts"><button class="big" id="mNo"></button><button class="big gold" id="mYes"></button></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ═════════════ 설정 ═════════════ */
+const SB_URL = 'https://lrjurjhavlalhlwaplxd.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxyanVyamhhdmxhbGhsd2FwbHhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwNzUxNDAsImV4cCI6MjA5NTY1MTE0MH0.DVFmZaT37R9CXSMHdnLx4YAVNTnlBGijkOIaoUo7Qsk';
+const BUCKET = 'coax-photos';
+const TABLE  = 'coax_photos';
+/* 회로라벨(DataMatrix) 스캔 → 폴더명으로 쓸 항목. ISO 15434 라벨의 식별자: S=라벨명(LP2) P=품번 T=추적코드 V=업체 C=기타 */
+const FOLDER_FIELDS = ['S', 'P', 'T'];
+const SCAN_FORMATS = ['data_matrix', 'qr_code', 'code_128', 'code_39'];
+const BD_URL = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/dist/iife/ponyfill.js';   // 기본 스캔 기능이 없는 브라우저(iPhone 등)용
+const JSZIP_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+const AUTH = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY };
+const CUSTOM = '__custom__';
+
+/* ═════════════ 다국어 ═════════════ */
+const I18N = {
+ko:{
+  title:'동축케이블 단자 사진', close:'✕ 닫기', tabShoot:'📷 촬영 · 업로드', tabDown:'⬇ 다운로드',
+  car:'차종', pname:'품명', carIn:'차종 입력', pnameIn:'품명 입력', choose:'선택', custom:'✎ 직접 입력',
+  s1:'회로라벨 스캔', s2:'동축케이블 단자 촬영', hq:'고화질 · 원본',
+  scanBtn:'▣ 회로라벨 바코드 스캔', rescanBtn:'↻ 다시 스캔',
+  shootTml:'📷 단자 촬영', addTml:'＋ 단자사진 추가 촬영',
+  bc:'회로 (폴더명)', bcHint:'스캔한 텍스트로 폴더가 만들어지고 그 안에 단자사진이 저장됩니다. 직접 입력·수정도 가능합니다.',
+  scanGuide:'바코드를 사각형 안에 맞추세요', cancel:'취소', torch:'🔦 조명', scanPhoto:'📷 사진으로 스캔',
+  camFail:'카메라를 열 수 없습니다. 사진으로 스캔하거나 직접 입력하세요.', scanNone:'바코드를 찾지 못했습니다. 더 가까이서 다시 시도하세요.',
+  scanLoad:'스캔 준비 중…', scanLibFail:'스캔 모듈을 불러오지 못했습니다. 직접 입력하세요.', scanned:'스캔 완료: {0}',
+  send:'⬆ 업로드 · 다음 회로', sendN:'⬆ 업로드 ({0}장) · 다음 회로', resetSet:'이 회로 취소',
+  needSel:'차종·품명을 먼저 선택하세요', needLabel:'회로라벨을 먼저 스캔하세요', processing:'사진 처리 중…',
+  qIdle:'업로드 대기 없음', qBusy:'업로드 중 · 남은 회로 {0}개', qFail:'업로드 실패 회로 {0}개',
+  qDone:'이번 접속 업로드 완료: 회로 {0}개', qKeep:'업로드가 끝날 때까지 화면을 닫지 마세요.',
+  stUp:'업로드 중 {0}/{1}', stWait:'대기', stFail:'실패', retry:'↻ 실패 재시도', photosN:'{0}장',
+  queued:'업로드 목록에 추가 — 다음 회로 촬영하세요', discardQ:'이 회로를 업로드 목록에서 삭제할까요?',
+  restored:'촬영 중이던 회로를 복원했습니다',
+  stSets:'회로', stPhotos:'사진', stSize:'용량', refresh:'↻ 새로고침', thSets:'회로', thPhotos:'사진', thLast:'최근 촬영',
+  saveDir:'저장 폴더:', noDir:'미선택', pickDir:'폴더 선택', changeDir:'폴더 변경',
+  downBtn:'⬇ 전체 다운로드 ({0}장)', downBtn0:'⬇ 다운로드할 사진 없음', downing:'다운로드 중…',
+  hintFs:'다운로드가 끝난 사진은 서버에서 자동 삭제됩니다. 저장 구조: 저장 폴더 / 차종 / 품명 / 회로(스캔 텍스트) / 사진',
+  hintZip:'이 브라우저는 폴더 직접 저장을 지원하지 않아 ZIP(차종/품명/회로 폴더 포함)으로 받습니다. PC의 Chrome·Edge에서는 폴더로 바로 저장되고 서버 사진이 자동 삭제됩니다.',
+  empty:'서버에 대기 중인 사진이 없습니다', del:'삭제',
+  confirmDel:'{0} · {1}\n회로 {2}개({3}장)를 다운로드하지 않고 서버에서 삭제합니다. 되돌릴 수 없습니다.',
+  deleted:'삭제했습니다', loadFail:'목록을 불러오지 못했습니다: {0}',
+  pSave:'{0} / {1}  저장 중 · {2}', pZip:'ZIP 만드는 중… {0}%',
+  resOk:'✓ 회로 {0}개 · {1}장 저장 완료 — 서버에서 삭제했습니다.', resPath:'저장 위치: {0}',
+  resFail:'회로 {0}개는 처리하지 못해 서버에 남아 있습니다. 다시 다운로드하세요.',
+  resZip:'✓ 회로 {0}개 · {1}장을 ZIP으로 저장했습니다.',
+  zipTitle:'서버 사진 삭제', zipBody:'ZIP 파일({0})이 PC에 저장된 것을 확인했으면 서버 사진을 삭제하세요.',
+  zipYes:'서버에서 삭제', zipNo:'남겨두기', zipKept:'서버 사진을 남겨 두었습니다.', zipDeleted:'서버에서 삭제했습니다.',
+  dirGone:'저장 폴더에 쓸 수 없습니다. 폴더를 다시 선택하세요.', errMissing:'서버에 파일 없음', errDel:'저장됨 · 서버 삭제 실패',
+  leave:'업로드 대기 중인 사진이 있습니다.'
+},
+es:{
+  title:'Fotos de Terminal Coaxial', close:'✕ Cerrar', tabShoot:'📷 Tomar · Subir', tabDown:'⬇ Descargar',
+  car:'Modelo', pname:'Producto', carIn:'Escribir modelo', pnameIn:'Escribir producto', choose:'Seleccionar', custom:'✎ Escribir manual',
+  s1:'Escanear etiqueta de circuito', s2:'Foto de terminal coaxial', hq:'Alta calidad',
+  scanBtn:'▣ Escanear código de etiqueta', rescanBtn:'↻ Escanear de nuevo',
+  shootTml:'📷 Tomar terminal', addTml:'＋ Agregar otra foto de terminal',
+  bc:'Circuito (nombre de carpeta)', bcHint:'Con el texto escaneado se crea la carpeta y dentro se guardan las fotos de terminal. También se puede escribir o corregir.',
+  scanGuide:'Coloque el código dentro del cuadro', cancel:'Cancelar', torch:'🔦 Luz', scanPhoto:'📷 Escanear con foto',
+  camFail:'No se puede abrir la cámara. Escanee con foto o escriba el texto.', scanNone:'No se encontró código. Acérquese e intente de nuevo.',
+  scanLoad:'Preparando escáner…', scanLibFail:'No se pudo cargar el módulo de escaneo. Escriba el texto.', scanned:'Escaneado: {0}',
+  send:'⬆ Subir · Siguiente circuito', sendN:'⬆ Subir ({0} fotos) · Siguiente', resetSet:'Cancelar este circuito',
+  needSel:'Primero seleccione modelo y producto', needLabel:'Primero escanee la etiqueta del circuito', processing:'Procesando foto…',
+  qIdle:'Sin subidas pendientes', qBusy:'Subiendo · faltan {0} circuitos', qFail:'Falló la subida de {0} circuitos',
+  qDone:'Subidos en esta sesión: {0} circuitos', qKeep:'No cierre la pantalla hasta terminar la subida.',
+  stUp:'Subiendo {0}/{1}', stWait:'En espera', stFail:'Falló', retry:'↻ Reintentar', photosN:'{0} fotos',
+  queued:'Agregado a la cola — tome el siguiente circuito', discardQ:'¿Eliminar este circuito de la cola de subida?',
+  restored:'Se restauró el circuito en curso',
+  stSets:'Circuitos', stPhotos:'Fotos', stSize:'Tamaño', refresh:'↻ Actualizar', thSets:'Circ.', thPhotos:'Fotos', thLast:'Última toma',
+  saveDir:'Carpeta destino:', noDir:'Sin elegir', pickDir:'Elegir carpeta', changeDir:'Cambiar carpeta',
+  downBtn:'⬇ Descargar todo ({0} fotos)', downBtn0:'⬇ No hay fotos para descargar', downing:'Descargando…',
+  hintFs:'Las fotos descargadas se eliminan automáticamente del servidor. Estructura: Carpeta destino / Modelo / Producto / Circuito (texto escaneado) / Fotos',
+  hintZip:'Este navegador no permite guardar directo en carpeta; se descarga un ZIP (con carpetas Modelo/Producto/Circuito). En Chrome o Edge de PC se guarda en carpeta y el servidor se limpia automáticamente.',
+  empty:'No hay fotos pendientes en el servidor', del:'Borrar',
+  confirmDel:'{0} · {1}\nSe eliminarán {2} circuitos ({3} fotos) del servidor SIN descargar. No se puede deshacer.',
+  deleted:'Eliminado', loadFail:'No se pudo cargar la lista: {0}',
+  pSave:'{0} / {1}  guardando · {2}', pZip:'Creando ZIP… {0}%',
+  resOk:'✓ {0} circuitos · {1} fotos guardadas — eliminadas del servidor.', resPath:'Ubicación: {0}',
+  resFail:'{0} circuitos no se pudieron procesar y siguen en el servidor. Descargue de nuevo.',
+  resZip:'✓ {0} circuitos · {1} fotos guardadas en ZIP.',
+  zipTitle:'Eliminar fotos del servidor', zipBody:'Si ya confirmó que el ZIP ({0}) se guardó en la PC, elimine las fotos del servidor.',
+  zipYes:'Eliminar del servidor', zipNo:'Conservar', zipKept:'Las fotos se conservaron en el servidor.', zipDeleted:'Eliminado del servidor.',
+  dirGone:'No se puede escribir en la carpeta. Elija la carpeta de nuevo.', errMissing:'archivo no existe en servidor', errDel:'guardado · falló borrar en servidor',
+  leave:'Hay fotos pendientes de subir.'
+}};
+let lang = lsGet('lang') === 'es' ? 'es' : 'ko';
+function t(k, ...a){ let s = (I18N[lang][k] ?? I18N.ko[k] ?? k); a.forEach((v,i)=>{ s = s.split('{'+i+'}').join(v); }); return s; }
+
+/* ═════════════ 공통 유틸 ═════════════ */
+const $ = id => document.getElementById(id);
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function uuid(){
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6]&0x0f|0x40; b[8] = b[8]&0x3f|0x80;
+  const h = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+  return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+}
+function fmtSize(n){ n = Number(n)||0; if(n >= 1073741824) return (n/1073741824).toFixed(2)+' GB'; if(n >= 1048576) return (n/1048576).toFixed(1)+' MB'; return Math.max(1,Math.round(n/1024))+' KB'; }
+const p2 = n => String(n).padStart(2,'0');
+function stamp(d){ d = new Date(d); return `${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`; }
+function fmtDT(d){ d = new Date(d); return `${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; }
+function fmtT(d){ d = new Date(d); return `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`; }
+/* 폴더·파일명에 못 쓰는 문자 정리 (F_A/BAG → F_A_BAG) */
+function safeName(s){ s = String(s ?? '').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/\s+/g,' ').trim().replace(/[. ]+$/,''); return s || '_'; }
+let toastTm;
+function toast(msg){ const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastTm); toastTm = setTimeout(()=>el.classList.remove('on'), 2600); }
+function ask(title, body, yes, no){
+  return new Promise(res=>{
+    $('mTitle').textContent = title; $('mBody').textContent = body; $('mYes').textContent = yes; $('mNo').textContent = no;
+    $('modal').hidden = false;
+    const done = v => { $('modal').hidden = true; $('mYes').onclick = $('mNo').onclick = null; res(v); };
+    $('mYes').onclick = ()=>done(true); $('mNo').onclick = ()=>done(false);
+  });
+}
+
+/* ═════════════ Supabase REST / Storage ═════════════ */
+async function rest(path, opt = {}){
+  const r = await fetch(`${SB_URL}/rest/v1/${path}`, { ...opt, headers: { ...AUTH, 'Content-Type':'application/json', ...(opt.headers||{}) } });
+  const txt = await r.text();
+  if (!r.ok) throw new Error(`DB ${r.status} ${txt.slice(0,160)}`);
+  return txt ? JSON.parse(txt) : null;
+}
+const objUrl = path => `${SB_URL}/storage/v1/object/${BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`;
+async function putObj(path, blob, type){
+  const r = await fetch(objUrl(path), { method:'POST', headers:{ ...AUTH, 'Content-Type': type || 'image/jpeg', 'x-upsert':'true', 'cache-control':'no-cache' }, body: blob });
+  if (!r.ok) throw new Error(`UPLOAD ${r.status} ${(await r.text()).slice(0,160)}`);
+}
+async function getObj(path){
+  const r = await fetch(objUrl(path) + '?t=' + Date.now(), { headers: AUTH, cache:'no-store' });
+  if (!r.ok){ const e = new Error(r.status === 400 || r.status === 404 ? t('errMissing') : `DOWNLOAD ${r.status}`); e.missing = (r.status === 400 || r.status === 404); throw e; }
+  return await r.blob();
+}
+/* 스토리지 파일 삭제 → 실제 삭제된 개수 반환 */
+async function removeObjs(paths){
+  let n = 0;
+  for (let i = 0; i < paths.length; i += 100){
+    const r = await fetch(`${SB_URL}/storage/v1/object/${BUCKET}`, { method:'DELETE', headers:{ ...AUTH, 'Content-Type':'application/json' }, body: JSON.stringify({ prefixes: paths.slice(i, i+100) }) });
+    if (!r.ok) throw new Error(`DELETE ${r.status} ${(await r.text()).slice(0,160)}`);
+    const j = await r.json(); n += Array.isArray(j) ? j.length : 0;
+  }
+  return n;
+}
+async function delRows(setIds){
+  for (let i = 0; i < setIds.length; i += 50)
+    await rest(`${TABLE}?set_id=in.(${setIds.slice(i,i+50).join(',')})`, { method:'DELETE', headers:{ Prefer:'return=minimal' } });
+}
+
+/* ═════════════ IndexedDB (촬영 중 세트·업로드 대기·저장 폴더 보관) ═════════════ */
+let _db;
+function idb(){
+  return _db || (_db = new Promise((res, rej)=>{
+    const r = indexedDB.open('coax_photo_app', 1);
+    r.onupgradeneeded = ()=>{ const d = r.result; d.createObjectStore('sets', { keyPath:'id' }); d.createObjectStore('kv'); };
+    r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error);
+  }));
+}
+async function idbDo(store, mode, fn){
+  try{
+    const d = await idb();
+    return await new Promise((res, rej)=>{ const tx = d.transaction(store, mode); const rq = fn(tx.objectStore(store)); tx.oncomplete = ()=>res(rq ? rq.result : undefined); tx.onerror = tx.onabort = ()=>rej(tx.error); });
+  }catch(e){ console.warn('idb', e); return undefined; }
+}
+const saveSet = s => idbDo('sets', 'readwrite', st => st.put(s));
+const dropSet = id => idbDo('sets', 'readwrite', st => st.delete(id));
+
+/* ═════════════ 상태 ═════════════ */
+let plant = (()=>{ const q = new URLSearchParams(location.search).get('plant'); const v = q || lsGet('coax_plant') || '1'; return v === '2' ? 2 : 1; })();
+let master = {};            // { 차종: [품명, …] }
+let draft = null;           // 촬영 중인 세트
+let queue = [];             // 업로드 대기/실패 세트
+let doneCount = 0, pumping = false, upProg = null;
+let rows = [], downBusy = false, dirHandle = null, curTab = 'shoot';
+const FS_OK = typeof window.showDirectoryPicker === 'function';
+
+/* ═════════════ 차종 · 품명 (회로조회 마스터 circuit_pn_group 기준) ═════════════ */
+async function loadMaster(){
+  const tbl = plant === 2 ? 'circuit_pn_group_2' : 'circuit_pn_group';
+  const ck = 'coax_master_' + plant;
+  try{
+    const r = await rest(`${tbl}?select=car,pname`);
+    const m = {};
+    r.forEach(x=>{ const c = (x.car||'').trim(), p = (x.pname||'').trim(); if(!c || !p) return; (m[c] = m[c] || new Set()).add(p); });
+    master = {}; Object.keys(m).sort().forEach(c => master[c] = [...m[c]].sort());
+    lsSet(ck, JSON.stringify(master));
+  }catch(e){
+    try{ master = JSON.parse(lsGet(ck) || '{}'); }catch(_){ master = {}; }
+  }
+  fillCar();
+}
+function fillCar(){
+  const sel = $('selCar'), keep = lsGet('coax_car_' + plant) || '';
+  const cars = Object.keys(master);
+  sel.innerHTML = `<option value="">${esc(t('choose'))}</option>` + cars.map(c=>`<option>${esc(c)}</option>`).join('') + `<option value="${CUSTOM}">${esc(t('custom'))}</option>`;
+  if (keep === CUSTOM || cars.includes(keep)) sel.value = keep;
+  fillPn();
+}
+function fillPn(){
+  const car = $('selCar').value, isC = car === CUSTOM;
+  $('customRow').hidden = !isC; $('pnSelWrap').hidden = isC; $('pnSelWrap').parentNode.classList.toggle('one', isC);
+  if (isC){ $('inCar').value = lsGet('coax_ccar_' + plant) || ''; $('inPn').value = lsGet('coax_cpn_' + plant) || ''; return; }
+  const sel = $('selPn'), keep = lsGet('coax_pn_' + plant) || '', list = master[car] || [];
+  sel.innerHTML = `<option value="">${esc(t('choose'))}</option>` + list.map(p=>`<option>${esc(p)}</option>`).join('');
+  if (list.includes(keep)) sel.value = keep;
+}
+function getSel(){
+  let car, pname;
+  if ($('selCar').value === CUSTOM){ car = $('inCar').value.trim(); pname = $('inPn').value.trim(); }
+  else { car = $('selCar').value; pname = $('selPn').value; }
+  return car && pname ? { car, pname } : null;
+}
+$('selCar').onchange = ()=>{ lsSet('coax_car_' + plant, $('selCar').value); fillPn(); };
+$('selPn').onchange  = ()=> lsSet('coax_pn_' + plant, $('selPn').value);
+$('inCar').oninput   = ()=> lsSet('coax_ccar_' + plant, $('inCar').value);
+$('inPn').oninput    = ()=> lsSet('coax_cpn_' + plant, $('inPn').value);
+
+/* ═════════════ 사진 처리 ═════════════ */
+const EXT = { 'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp', 'image/heic':'heic', 'image/heif':'heif' };
+function extOf(file){ if (EXT[file.type]) return EXT[file.type]; const m = /\.([a-z0-9]{2,5})$/i.exec(file.name || ''); return m ? m[1].toLowerCase() : 'jpg'; }
+async function withImg(blob, fn){
+  const url = URL.createObjectURL(blob);
+  try{ const img = new Image(); img.src = url; await img.decode(); return await fn(img); }
+  finally{ URL.revokeObjectURL(url); }
+}
+/* 단자: 원본 파일 그대로 (재압축 없음) */
+async function prepTml(file){
+  const out = { blob:file, type:file.type || 'image/jpeg', ext:extOf(file), w:0, h:0 };
+  try{ await withImg(file, async img=>{ out.w = img.naturalWidth; out.h = img.naturalHeight; }); }catch(e){}
+  return out;
+}
+const urls = new Map();
+function urlOf(blob){ let u = urls.get(blob); if(!u){ u = URL.createObjectURL(blob); urls.set(blob, u); } return u; }
+function freeUrl(blob){ const u = urls.get(blob); if(u){ URL.revokeObjectURL(u); urls.delete(blob); } }
+function metaTxt(p){ return (p.w ? `${p.w}×${p.h} · ` : '') + fmtSize(p.blob.size); }
+
+/* ═════════════ 회로라벨 스캔 → 폴더명 ═════════════ */
+/* 예) [)>␞06␝VEEL2␝P91500FC240␝SLP2␝E␝T2612…␝MN␝C…␝␞␄  →  LP2_91500FC240_2612…
+   ISO 15434 형식이 아니면(일반 바코드·QR) 읽은 텍스트를 그대로 사용 */
+function folderFromScan(raw){
+  let s = String(raw ?? '').replace(/\u241e/g, '\x1e').replace(/\u241d/g, '\x1d').replace(/\u2404/g, '\x04');
+  const m = /^\[\)>\x1e?\d\d\x1d([\s\S]*)$/.exec(s);
+  if (m){
+    const f = {}, all = [];
+    m[1].replace(/[\x1e\x04]/g, '').split('\x1d').forEach(x=>{ const k = /^(\d{0,3}[A-Z])(.*)$/.exec(x.trim()); if (k && k[2]){ if (!(k[1] in f)) f[k[1]] = k[2].trim(); all.push(k[2].trim()); } });
+    const pick = FOLDER_FIELDS.map(k => f[k]).filter(Boolean);
+    s = (pick.length ? pick : all).join('_');
+  }
+  return s.replace(/[\u0000-\u001f\u007f]+/g, '_').replace(/\s+/g, ' ').trim().replace(/^_+|_+$/g, '').slice(0, 100);
+}
+const folderOf = s => safeName(s.barcode || stamp(s.shotAt)).slice(0, 100);
+
+function loadScript(src, ready){ return new Promise((res, rej)=>{ if (ready()) return res(); const s = document.createElement('script'); s.src = src; s.onload = ()=> ready() ? res() : rej(new Error('load failed')); s.onerror = ()=>rej(new Error('load failed: ' + src)); document.head.appendChild(s); }); }
+let detectorP = null;
+function getDetector(){
+  return detectorP || (detectorP = (async ()=>{
+    if ('BarcodeDetector' in window){
+      try{ const sup = await BarcodeDetector.getSupportedFormats(); if (sup.includes('data_matrix')) return new BarcodeDetector({ formats: SCAN_FORMATS.filter(f => sup.includes(f)) }); }catch(e){}
+    }
+    await loadScript(BD_URL, ()=>!!window.BarcodeDetectionAPI);
+    return new BarcodeDetectionAPI.BarcodeDetector({ formats: SCAN_FORMATS });
+  })().catch(e=>{ detectorP = null; throw e; }));
+}
+let scanStream = null, scanOn = false, torchOn = false;
+function scanUi(mode, msg){            // mode: 'live' | 'msg'
+  $('scan').hidden = false;
+  $('scanFrame').hidden = $('scanTop').hidden = mode !== 'live';
+  $('scanMsg').hidden = mode !== 'msg'; $('scanMsg').textContent = msg || '';
+  $('scanPhoto').hidden = mode !== 'msg';
+  if (mode !== 'live') $('scanTorch').hidden = true;
+}
+function closeScan(){
+  scanOn = false; torchOn = false;
+  if (scanStream){ scanStream.getTracks().forEach(tr => tr.stop()); scanStream = null; }
+  $('scanV').srcObject = null; $('scan').hidden = true;
+}
+function applyScan(raw){
+  const name = folderFromScan(raw);
+  if (!name) return false;
+  draft.barcode = name; persistDraft(); renderShoot();
+  if (navigator.vibrate) navigator.vibrate(80);
+  toast(t('scanned', name));
+  $('step2').scrollIntoView({ behavior:'smooth', block:'center' });
+  return true;
+}
+function centerMost(list, w, h){       // 여러 개가 보이면 화면 가운데에 가장 가까운 코드
+  const d = r => { const b = r.boundingBox || { x:0, y:0, width:w, height:h }; return Math.hypot(b.x + b.width/2 - w/2, b.y + b.height/2 - h*0.44); };
+  return list.slice().sort((a, b)=> d(a) - d(b))[0];
+}
+async function openScan(){
+  if (!getSel()){ toast(t('needSel')); return; }
+  const md = navigator.mediaDevices;
+  const camP = md && md.getUserMedia ? md.getUserMedia({ audio:false, video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1920 }, height:{ ideal:1080 } } }) : Promise.reject(new Error('no camera api'));
+  camP.catch(()=>{});
+  scanUi('msg', t('scanLoad')); $('scanPhoto').hidden = true;
+  let det;
+  try{ det = await getDetector(); }
+  catch(e){ camP.then(st => st.getTracks().forEach(tr => tr.stop()), ()=>{}); closeScan(); toast(t('scanLibFail')); $('inBc').focus(); return; }
+  try{ scanStream = await camP; }
+  catch(e){ if (!$('scan').hidden) scanUi('msg', t('camFail')); return; }
+  if ($('scan').hidden){ closeScan(); return; }          // 준비 중 취소
+  const v = $('scanV'); v.srcObject = scanStream; scanUi('live'); scanOn = true;
+  try{ await v.play(); }catch(e){}
+  const track = scanStream.getVideoTracks()[0];
+  try{ const caps = track.getCapabilities ? track.getCapabilities() : {}; $('scanTorch').hidden = !caps.torch;
+       if (caps.focusMode && caps.focusMode.includes('continuous')) track.applyConstraints({ advanced:[{ focusMode:'continuous' }] }).catch(()=>{}); }catch(e){}
+  $('scanTorch').onclick = ()=>{ torchOn = !torchOn; track.applyConstraints({ advanced:[{ torch: torchOn }] }).catch(()=>{}); };
+  while (scanOn){
+    if (v.readyState >= 2 && v.videoWidth){
+      try{
+        const found = (await det.detect(v)).filter(r => r.rawValue);
+        if (found.length && scanOn){ const raw = centerMost(found, v.videoWidth, v.videoHeight).rawValue; closeScan(); applyScan(raw); return; }
+      }catch(e){}
+    }
+    await new Promise(r => setTimeout(r, 120));
+  }
+}
+$('btnScan').onclick = openScan;
+$('scanCancel').onclick = closeScan;
+$('scanPhoto').onclick = ()=> $('fScan').click();
+$('fScan').onchange = async e=>{                         // 카메라 미리보기가 안 될 때: 사진 한 장으로 스캔
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  try{
+    const det = await getDetector(), bmp = await createImageBitmap(f);
+    const found = (await det.detect(bmp)).filter(r => r.rawValue);
+    if (found.length){ const raw = centerMost(found, bmp.width, bmp.height).rawValue; closeScan(); applyScan(raw); }
+    else scanUi('msg', t('scanNone'));
+  }catch(err){ scanUi('msg', t('scanNone')); }
+};
+
+/* ═════════════ 촬영 흐름 ═════════════ */
+function newDraft(){ return { id: uuid(), status:'draft', barcode:'', shotAt:null, terminals:[] }; }
+function persistDraft(){ if (draft.barcode || draft.terminals.length) saveSet(draft); else dropSet(draft.id); }
+
+$('btnTml').onclick = ()=>{ if(!getSel()){ toast(t('needSel')); return; } if(!draft.barcode){ toast(t('needLabel')); return; } $('fTml').click(); };
+$('fTml').onchange = async e=>{
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  toast(t('processing'));
+  const d = draft, p = await prepTml(f);
+  d.terminals.push(p);
+  persistDraft(); renderShoot();
+  $('btnSend').scrollIntoView({ behavior:'smooth', block:'center' });
+};
+$('inBc').oninput = ()=>{ draft.barcode = $('inBc').value.trim(); persistDraft(); renderShoot(); };
+$('inBc').onkeydown = e=>{ if (e.key === 'Enter'){ e.preventDefault(); $('inBc').blur(); } };
+
+$('btnSend').onclick = ()=>{
+  const sel = getSel(); if(!sel){ toast(t('needSel')); return; }
+  if(!draft.barcode || !draft.terminals.length) return;
+  const s = draft; s.status = 'queued'; s.plant = plant; s.car = sel.car; s.pname = sel.pname; s.error = ''; s.shotAt = new Date().toISOString();
+  saveSet(s); queue.push(s);
+  s.terminals.forEach(p => freeUrl(p.blob));
+  draft = newDraft(); $('inBc').value = ''; renderShoot(); renderQueue(); pump();
+  toast(t('queued')); window.scrollTo({ top:0, behavior:'smooth' });
+};
+$('btnReset').onclick = ()=>{
+  draft.terminals.forEach(p => freeUrl(p.blob));
+  dropSet(draft.id); draft = newDraft(); $('inBc').value = ''; renderShoot();
+};
+
+function renderShoot(){
+  const hasB = !!draft.barcode, nT = draft.terminals.length;
+  $('step1').className = 'card step ' + (hasB ? 'done' : 'cur');
+  $('step2').className = 'card step ' + (!hasB ? 'lock' : nT ? 'done' : 'cur');
+  $('btnScan').textContent = t(hasB ? 'rescanBtn' : 'scanBtn');
+  $('btnTml').textContent = t(nT ? 'addTml' : 'shootTml');
+  if (document.activeElement !== $('inBc')) $('inBc').value = draft.barcode || '';
+  $('bcFull').textContent = hasB ? '📁 ' + folderOf(draft) : '';
+  $('tmlPrev').innerHTML = draft.terminals.map((p,i)=>`<div class="th"><img alt="" src="${urlOf(p.blob)}"><button class="x" data-rm="${i}" aria-label="remove">✕</button><div class="meta">${esc(metaTxt(p))}</div></div>`).join('');
+  const ready = hasB && nT > 0;
+  $('btnSend').disabled = !ready;
+  $('btnSend').textContent = ready ? t('sendN', nT) : t('send');
+  $('btnReset').hidden = !(hasB || nT);
+}
+$('tmlPrev').onclick = e=>{
+  const b = e.target.closest('[data-rm]'); if(!b) return;
+  const [p] = draft.terminals.splice(+b.dataset.rm, 1); if(p) freeUrl(p.blob);
+  persistDraft(); renderShoot();
+};
+
+/* ═════════════ 업로드 큐 ═════════════ */
+function filesOf(s){
+  const base = `p${s.plant}/${s.id}`;
+  return s.terminals.map((p,i)=>({ kind:'terminal', idx:i+1, p, path:`${base}/terminal_${i+1}.${p.ext}` }));
+}
+async function uploadSet(s){
+  const fs = filesOf(s);
+  for (let i = 0; i < fs.length; i++){
+    upProg = { id:s.id, i:i+1, n:fs.length }; renderQueue();
+    await putObj(fs[i].path, fs[i].p.blob, fs[i].p.type);
+  }
+  await rest(`${TABLE}?on_conflict=path`, {
+    method:'POST', headers:{ Prefer:'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify(fs.map(f=>({ plant:s.plant, set_id:s.id, car:s.car, pname:s.pname, barcode:s.barcode || null, kind:f.kind, idx:f.idx, path:f.path, size_bytes:f.p.blob.size, shot_at:s.shotAt || new Date().toISOString() })))
+  });
+}
+async function pump(){
+  if (pumping) return; pumping = true;
+  try{
+    for(;;){
+      const s = queue.find(x => x.status === 'queued'); if(!s) break;
+      s.status = 'uploading'; renderQueue();
+      try{
+        await uploadSet(s);
+        await dropSet(s.id); queue.splice(queue.indexOf(s), 1); doneCount++;
+      }catch(err){
+        s.status = 'failed'; s.error = String(err && err.message || err); saveSet({ ...s });
+      }
+      upProg = null; renderQueue();
+    }
+  }finally{ pumping = false; upProg = null; renderQueue(); }
+}
+function retryFailed(){ queue.forEach(s=>{ if(s.status === 'failed') s.status = 'queued'; }); renderQueue(); pump(); }
+$('btnRetry').onclick = retryFailed;
+window.addEventListener('online', retryFailed);
+$('qList').onclick = async e=>{
+  const b = e.target.closest('[data-drop]'); if(!b) return;
+  const s = queue.find(x => x.id === b.dataset.drop); if(!s || s.status === 'uploading') return;
+  if (!confirm(t('discardQ'))) return;
+  queue.splice(queue.indexOf(s), 1); dropSet(s.id); renderQueue();
+};
+function renderQueue(){
+  const fail = queue.filter(s => s.status === 'failed').length, left = queue.length - fail;
+  $('qDot').className = 'dot' + (left ? ' busy' : fail ? ' err' : '');
+  $('qTitle').textContent = left ? t('qBusy', left) : fail ? t('qFail', fail) : t('qIdle');
+  $('qSub').textContent = (left ? t('qKeep') + ' ' : '') + t('qDone', doneCount);
+  $('btnRetry').hidden = !fail;
+  $('qList').innerHTML = queue.map(s=>{
+    const n = s.terminals.length;
+    const st = s.status === 'uploading' ? `<span class="st up">${esc(t('stUp', upProg && upProg.id === s.id ? upProg.i : 1, n))}</span>`
+             : s.status === 'failed' ? `<span class="st fail" title="${esc(s.error)}">${esc(t('stFail'))}</span>`
+             : `<span class="st wait">${esc(t('stWait'))}</span>`;
+    return `<div class="qi"><span class="nm">${esc(s.barcode)} · ${esc(s.car)} · ${esc(s.pname)} · ${esc(t('photosN', n))}</span>${st}${s.status !== 'uploading' ? `<button class="x" data-drop="${esc(s.id)}">✕</button>` : ''}</div>`;
+  }).join('');
+}
+window.addEventListener('beforeunload', e=>{ if (queue.some(s => s.status !== 'failed')){ e.preventDefault(); e.returnValue = t('leave'); } });
+
+/* ═════════════ 다운로드 목록 ═════════════ */
+async function fetchRows(){
+  const out = [];
+  for (let off = 0; ; off += 1000){
+    const r = await rest(`${TABLE}?plant=eq.${plant}&select=set_id,car,pname,barcode,kind,idx,path,size_bytes,shot_at&order=shot_at.asc,set_id.asc,kind.asc,idx.asc&limit=1000&offset=${off}`);
+    out.push(...r); if (r.length < 1000) break;
+  }
+  return out;
+}
+function groupSets(list){
+  const m = new Map();
+  list.forEach(r=>{ let s = m.get(r.set_id); if(!s){ s = { id:r.set_id, car:r.car, pname:r.pname, barcode:r.barcode, shotAt:r.shot_at, files:[] }; m.set(r.set_id, s); } s.files.push(r); });
+  return [...m.values()];
+}
+async function refreshList(silent){
+  try{ rows = await fetchRows(); }
+  catch(e){ if(!silent) toast(t('loadFail', e.message)); return; }
+  renderDown();
+}
+function renderDown(){
+  const sets = groupSets(rows), size = rows.reduce((a,r)=>a + (Number(r.size_bytes)||0), 0);
+  $('stSets').textContent = sets.length.toLocaleString(); $('stPhotos').textContent = rows.length.toLocaleString(); $('stSize').textContent = rows.length ? fmtSize(size) : '0';
+  $('pendBadge').hidden = !sets.length; $('pendBadge').textContent = sets.length;
+  if (!downBusy){ $('btnDown').disabled = !rows.length; $('btnDown').textContent = rows.length ? t('downBtn', rows.length.toLocaleString()) : t('downBtn0'); }
+  $('dirRow').hidden = !FS_OK;
+  $('dirName').textContent = dirHandle ? dirHandle.name : t('noDir');
+  $('btnDir').textContent = t(dirHandle ? 'changeDir' : 'pickDir');
+  $('downHint').textContent = t(FS_OK ? 'hintFs' : 'hintZip');
+  const g = new Map();
+  sets.forEach(s=>{ const k = s.car + '\u0001' + s.pname; let x = g.get(k); if(!x){ x = { car:s.car, pname:s.pname, sets:0, photos:0, size:0, last:s.shotAt }; g.set(k, x); }
+    x.sets++; x.photos += s.files.length; x.size += s.files.reduce((a,f)=>a + (Number(f.size_bytes)||0), 0); if (s.shotAt > x.last) x.last = s.shotAt; });
+  const list = [...g.values()].sort((a,b)=> a.car.localeCompare(b.car) || a.pname.localeCompare(b.pname));
+  $('grpBody').innerHTML = list.length ? list.map((x,i)=>`<tr><td class="car" title="${esc(x.car)}">${esc(x.car)}</td><td class="pn" title="${esc(x.pname)}">${esc(x.pname)}</td><td class="n">${x.sets}</td><td class="n">${x.photos}</td><td class="n h-m">${fmtSize(x.size)}</td><td class="h-m">${fmtDT(x.last)}</td><td class="n"><button class="sm danger" data-del="${i}">${esc(t('del'))}</button></td></tr>`).join('')
+    : `<tr><td colspan="7" class="empty">${esc(t('empty'))}</td></tr>`;
+  $('grpBody')._list = list;
+}
+$('btnRefresh').onclick = ()=>refreshList();
+$('grpBody').onclick = async e=>{
+  const b = e.target.closest('[data-del]'); if(!b || downBusy) return;
+  const x = $('grpBody')._list[+b.dataset.del]; if(!x) return;
+  if (!confirm(t('confirmDel', x.car, x.pname, x.sets, x.photos))) return;
+  const sets = groupSets(rows).filter(s => s.car === x.car && s.pname === x.pname);
+  try{
+    await removeObjs(sets.flatMap(s => s.files.map(f => f.path)));
+    await delRows(sets.map(s => s.id)); toast(t('deleted'));
+  }catch(err){ toast(err.message); }
+  refreshList(true);
+};
+
+/* ═════════════ 저장 폴더 (PC Chrome/Edge) ═════════════ */
+async function pickDir(){
+  try{ const h = await window.showDirectoryPicker({ id:'coaxphoto', mode:'readwrite' }); dirHandle = h; idbDo('kv', 'readwrite', st => st.put(h, 'dir')); renderDown(); return h; }
+  catch(e){ return null; }   // 선택 취소
+}
+async function ensureDir(){
+  if (dirHandle){
+    try{
+      let p = await dirHandle.queryPermission({ mode:'readwrite' });
+      if (p !== 'granted') p = await dirHandle.requestPermission({ mode:'readwrite' });
+      if (p === 'granted') return dirHandle;
+    }catch(e){}
+  }
+  return await pickDir();
+}
+$('btnDir').onclick = pickDir;
+
+function fileName(s, f){
+  const ext = (/\.([a-z0-9]{2,5})$/i.exec(f.path) || [,'jpg'])[1];
+  return `${stamp(s.shotAt)}_${f.idx}.${ext}`;
+}
+function withSuffix(name, n){ const i = name.lastIndexOf('.'); return `${name.slice(0,i)}_${n}${name.slice(i)}`; }
+/* 폴더에 쓰기: 같은 이름·같은 크기 파일이 있으면 이미 받은 것으로 보고 건너뜀 */
+async function writeToDir(root, dirs, name, blob){
+  let d2 = root;
+  for (const d of dirs) d2 = await d2.getDirectoryHandle(d, { create:true });
+  let fname = name;
+  for (let n = 2; n < 50; n++){
+    let ex = null;
+    try{ ex = await (await d2.getFileHandle(fname)).getFile(); }catch(e){ if (e.name !== 'NotFoundError') throw e; }
+    if (!ex) break;
+    if (ex.size === blob.size) return fname;
+    fname = withSuffix(name, n);
+  }
+  const fh = await d2.getFileHandle(fname, { create:true });
+  const w = await fh.createWritable(); await w.write(blob); await w.close();
+  if ((await fh.getFile()).size !== blob.size) throw new Error('size mismatch: ' + fname);
+  return fname;
+}
+function setProg(i, n, txt){ $('prog').hidden = false; $('barI').style.width = (n ? Math.round(i/n*100) : 0) + '%'; $('pTxt').textContent = txt; }
+function showResult(ok, html){ $('result').innerHTML = `<div class="res ${ok ? 'ok' : 'bad'}">${html}</div>`; }
+function failHtml(fails){ return fails.length ? `<div>${esc(t('resFail', fails.length))}</div><ul>${fails.slice(0,8).map(f=>`<li>${esc(f.s.car)} / ${esc(f.s.pname)} / ${esc(folderOf(f.s))} — ${esc(f.msg)}</li>`).join('')}</ul>` : ''; }
+
+/* ═════════════ 원클릭 다운로드 → 서버 자동 삭제 ═════════════ */
+$('btnDown').onclick = async ()=>{
+  if (downBusy) return;
+  let root = null;
+  if (FS_OK){ root = await ensureDir(); if(!root) return; }
+  downBusy = true; $('btnDown').disabled = true; $('btnDown').textContent = t('downing'); $('result').innerHTML = '';
+  try{
+    rows = await fetchRows();
+    const sets = groupSets(rows), total = rows.length;
+    if (!total){ renderDown(); return; }
+    if (FS_OK) await downToFolder(root, sets, total); else await downToZip(sets, total);
+  }catch(e){ showResult(false, esc(e.message)); }
+  finally{ downBusy = false; $('prog').hidden = true; await refreshList(true); renderDown(); }
+};
+
+async function downToFolder(root, sets, total){
+  let done = 0, okSets = 0, okFiles = 0; const fails = [];
+  for (const s of sets){
+    const start = done;
+    try{
+      for (const f of s.files){
+        const name = fileName(s, f);
+        setProg(done, total, t('pSave', done + 1, total, `${folderOf(s)}/${name}`));
+        const blob = await getObj(f.path);
+        try{ await writeToDir(root, [safeName(s.car), safeName(s.pname), folderOf(s)], name, blob); }
+        catch(e){ if (e.name === 'NotFoundError' || e.name === 'NotAllowedError' || e.name === 'SecurityError'){ e.fatal = true; e.message = t('dirGone'); } throw e; }
+        done++;
+      }
+      const paths = s.files.map(f => f.path);
+      if (await removeObjs(paths) < paths.length) throw new Error(t('errDel'));
+      await delRows([s.id]);
+      okSets++; okFiles += s.files.length;
+    }catch(e){
+      if (e.fatal) throw e;
+      fails.push({ s, msg: e.message });
+    }
+    done = start + s.files.length;
+    setProg(done, total, '');
+  }
+  showResult(!fails.length, `<div>${esc(t('resOk', okSets, okFiles))}</div><div>${esc(t('resPath', root.name + ' / ' + t('car') + ' / ' + t('pname') + ' / ' + t('thSets')))}</div>` + failHtml(fails));
+}
+
+async function downToZip(sets, total){
+  await loadScript(JSZIP_URL, ()=>!!window.JSZip);
+  const zip = new JSZip(), used = new Set(), okSets = [], fails = []; let done = 0, okFiles = 0;
+  for (const s of sets){
+    try{
+      const got = [];
+      for (const f of s.files){
+        setProg(done, total, t('pSave', done + 1, total, fileName(s, f)));
+        got.push({ f, blob: await getObj(f.path) }); done++;
+      }
+      got.forEach(({ f, blob })=>{
+        const dir = `${safeName(s.car)}/${safeName(s.pname)}/${folderOf(s)}/`; let name = fileName(s, f);
+        for (let n = 2; used.has(dir + name); n++) name = withSuffix(fileName(s, f), n);
+        used.add(dir + name); zip.file(dir + name, blob, { date: new Date(s.shotAt) });
+      });
+      okSets.push(s); okFiles += s.files.length;
+    }catch(e){ fails.push({ s, msg: e.message }); }
+  }
+  if (!okSets.length){ showResult(false, failHtml(fails)); return; }
+  const blob = await zip.generateAsync({ type:'blob', compression:'STORE', streamFiles:true }, m => setProg(m.percent, 100, t('pZip', Math.round(m.percent))));
+  const zname = `COAX_PLANT${plant}_${stamp(new Date())}.zip`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = zname; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 60000);
+  $('prog').hidden = true;
+  let tail = t('zipKept');
+  if (await ask(t('zipTitle'), t('zipBody', zname), t('zipYes'), t('zipNo'))){
+    try{
+      await removeObjs(okSets.flatMap(s => s.files.map(f => f.path)));
+      await delRows(okSets.map(s => s.id)); tail = t('zipDeleted');
+    }catch(e){ tail = e.message; }
+  }
+  showResult(!fails.length, `<div>${esc(t('resZip', okSets.length, okFiles))} ${esc(tail)}</div>` + failHtml(fails));
+}
+
+/* ═════════════ 화면 전환 · 언어 · 공장 ═════════════ */
+function showTab(tab){
+  curTab = tab;
+  $('tabShoot').hidden = tab !== 'shoot'; $('tabDown').hidden = tab !== 'down';
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  if (tab !== 'shoot') closeScan();
+  if (tab === 'down') refreshList();
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = ()=>showTab(b.dataset.tab));
+
+function applyLang(){
+  document.documentElement.lang = lang; document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('#langPill button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  fillCar(); renderShoot(); renderQueue(); renderDown();
+}
+document.querySelectorAll('#langPill button').forEach(b => b.onclick = ()=>{ lang = b.dataset.lang; lsSet('lang', lang); applyLang(); });
+
+function applyPlant(){
+  $('capPlant').textContent = 'PLANT ' + plant;
+  document.querySelectorAll('#plantPill button').forEach(b => b.classList.toggle('on', +b.dataset.plant === plant));
+}
+document.querySelectorAll('#plantPill button').forEach(b => b.onclick = async ()=>{
+  if (+b.dataset.plant === plant || downBusy) return;
+  plant = +b.dataset.plant; lsSet('coax_plant', String(plant)); applyPlant();
+  rows = []; renderDown(); await loadMaster(); refreshList(true);
+});
+
+function closeApp(){
+  try{ window.top.close(); }catch(e){}
+  try{ window.close(); }catch(e){}
+  setTimeout(()=>{ if (!window.closed && history.length > 1) history.back(); }, 200);
+}
+$('btnClose').onclick = closeApp;
+document.addEventListener('keydown', e=>{ if (e.key !== 'Escape') return; if (!$('scan').hidden){ closeScan(); return; } if (!$('modal').hidden){ $('mNo').click(); return; } closeApp(); });
+
+/* ═════════════ 시작 ═════════════ */
+(async function init(){
+  draft = newDraft();
+  try{ master = JSON.parse(lsGet('coax_master_' + plant) || '{}') || {}; }catch(e){ master = {}; }   // 지난번 차종·품명 목록 즉시 표시
+  applyPlant(); applyLang();
+  const q = new URLSearchParams(location.search).get('tab');
+  showTab(q === 'down' || q === 'shoot' ? q : (matchMedia('(pointer:coarse)').matches ? 'shoot' : 'down'));
+  loadMaster();
+  // 지난 접속에서 남은 세트 복원 (카메라 사용 중 페이지가 새로고침돼도 유지)
+  const saved = await idbDo('sets', 'readonly', st => st.getAll()) || [];
+  saved.forEach(s=>{
+    if (s.status === 'draft'){ s.terminals = s.terminals || []; if (!draft.barcode && !draft.terminals.length && (s.barcode || s.terminals.length)){ draft = s; toast(t('restored')); } }
+    else if ((s.terminals||[]).length && s.car){ if (s.status === 'uploading') s.status = 'queued'; queue.push(s); }
+  });
+  queue.forEach(s=>{ if (s.status === 'failed') s.status = 'queued'; });
+  renderShoot(); renderQueue(); pump();
+  if (FS_OK){ const h = await idbDo('kv', 'readonly', st => st.get('dir')); if (h){ dirHandle = h; renderDown(); } }
+  if (curTab !== 'down') refreshList(true);
+  setInterval(()=>{ if (curTab === 'down' && !downBusy && !document.hidden) refreshList(true); }, 30000);
+})();
+</script>
+</body>
+</html>
