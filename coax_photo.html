@@ -83,7 +83,9 @@ select:focus,input[type=text]:focus{border-color:var(--gold)}
 .scanFrame{position:absolute;left:50%;top:44%;width:min(64vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--gold);border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35);pointer-events:none;z-index:2}
 .scanTop{position:absolute;top:0;left:0;right:0;z-index:3;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;text-align:center;font-weight:600;font-size:15px;line-height:1.5;text-shadow:0 1px 4px #000;background:linear-gradient(rgba(0,0,0,.7),transparent)}
 .scanTop small{display:block;font-weight:500;font-size:13px;color:var(--gold2)}
-.scanStat{position:absolute;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom));z-index:3;text-align:center;font-family:'Space Mono',monospace;font-size:12px;color:#d8d8d8;text-shadow:0 1px 3px #000;pointer-events:none}
+.scanStat{margin-bottom:10px;text-align:center;font-family:'Space Mono',monospace;font-size:12px;color:#d8d8d8;text-shadow:0 1px 3px #000;pointer-events:none;overflow-wrap:anywhere}
+.zoomRow .sm{flex:none;padding:6px 12px;font-family:inherit}
+.zoomRow .sm.on{background:var(--gold);border-color:var(--gold);color:#111;font-weight:700}
 .scanMsg{position:absolute;left:18px;right:18px;top:34%;z-index:3;white-space:pre-line;text-align:center;background:rgba(20,20,20,.94);border:1px solid var(--line);border-radius:14px;padding:18px;line-height:1.6}
 .scanBtns{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:14px 14px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.9) 35%)}
 .zoomRow{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-family:'Space Mono',monospace;font-size:14px}
@@ -256,10 +258,11 @@ col.c-n{width:70px} col.c-sz{width:92px} col.c-dt{width:132px} col.c-del{width:7
   <div class="scanView"><video id="scanV" playsinline muted autoplay></video></div>
   <div class="scanFrame" id="scanFrame"></div>
   <div class="scanTop" id="scanTop"><span data-i18n="scanGuide"></span><small data-i18n="scanGuide2"></small></div>
-  <div class="scanStat" id="scanStat"></div>
   <div class="scanMsg" id="scanMsg" hidden></div>
   <div class="scanBtns">
+    <div class="scanStat" id="scanStat"></div>
     <div class="zoomRow" id="zoomRow"><span data-i18n="zoom"></span><input type="range" id="scanZoom" min="1" max="4" step="0.1" value="2"><b id="scanZoomTxt">2.0×</b></div>
+    <div class="zoomRow" id="focusRow" hidden><span data-i18n="focus"></span><input type="range" id="scanFocus"><button class="sm on" id="scanAf" data-i18n="af"></button></div>
     <div class="btnRow">
       <button class="big" id="scanTorch" hidden data-i18n="torch"></button>
       <button class="big" id="scanCam" hidden data-i18n="camSwitch"></button>
@@ -303,8 +306,8 @@ ko:{
   scanBtn:'▣ 회로라벨 바코드 스캔', rescanBtn:'↻ 다시 스캔',
   shootTml:'📷 단자 촬영', addTml:'＋ 단자사진 추가 촬영',
   bc:'회로 (폴더명)', bcHint:'스캔값으로 폴더(라벨명_품번_LOT_시리얼)가 만들어지고 그 안에 단자사진이 저장됩니다. 핸디 스캐너 입력·직접 수정도 가능합니다.',
-  scanGuide:'바코드를 사각형 안에 맞추세요', scanGuide2:'흐리면 폰을 15~20cm 뒤로 빼고 확대하세요',
-  cancel:'취소', torch:'🔦 조명', camSwitch:'🔄 카메라', scanPhoto:'📷 사진', zoom:'확대',
+  scanGuide:'바코드를 사각형 안에 맞추세요', scanGuide2:'15~20cm 거리에서 2~3배 확대 · 화면을 누르면 초점 맞춤',
+  cancel:'취소', torch:'🔦 조명', camSwitch:'🔄 렌즈', scanPhoto:'📷 사진', zoom:'확대', focus:'초점', af:'자동',
   photoMode:'카메라 앱으로 라벨을 선명하게 찍고 「확인」을 누르면 바코드를 읽습니다.',
   reloadTitle:'사진을 받지 못했습니다', reloadBody:'카메라 앱을 쓰는 동안 이 페이지가 새로고침되어 찍은 사진이 전달되지 않았습니다. 「회로라벨 바코드 스캔」의 실시간 화면으로 읽어 주세요.', ok:'확인',
   camFail:'카메라 미리보기를 열 수 없습니다. 「📷 사진」으로 스캔하거나 직접 입력하세요.', scanNone:'사진에서 바코드를 찾지 못했습니다. 초점이 맞게 다시 찍어 주세요.',
@@ -340,8 +343,8 @@ es:{
   scanBtn:'▣ Escanear código de etiqueta', rescanBtn:'↻ Escanear de nuevo',
   shootTml:'📷 Tomar terminal', addTml:'＋ Agregar otra foto de terminal',
   bc:'Circuito (nombre de carpeta)', bcHint:'Con el código se crea la carpeta (etiqueta_parte_LOTE_serie) y dentro se guardan las fotos de terminal. También funciona con escáner de mano o escrito a mano.',
-  scanGuide:'Coloque el código dentro del cuadro', scanGuide2:'Si se ve borroso, aleje el teléfono 15–20 cm y use el zoom',
-  cancel:'Cancelar', torch:'🔦 Luz', camSwitch:'🔄 Cámara', scanPhoto:'📷 Foto', zoom:'Zoom',
+  scanGuide:'Coloque el código dentro del cuadro', scanGuide2:'A 15–20 cm con zoom 2–3× · toque la pantalla para enfocar',
+  cancel:'Cancelar', torch:'🔦 Luz', camSwitch:'🔄 Lente', scanPhoto:'📷 Foto', zoom:'Zoom', focus:'Foco', af:'Auto',
   photoMode:'Tome una foto nítida de la etiqueta, confirme la foto y se leerá el código.',
   reloadTitle:'No se recibió la foto', reloadBody:'La página se recargó mientras usaba la cámara y la foto no llegó. Use el escaneo en vivo.', ok:'Aceptar',
   camFail:'No se puede abrir la vista de cámara. Use «📷 Foto» o escriba el texto.', scanNone:'No se encontró código en la foto. Tómela de nuevo bien enfocada.',
@@ -576,16 +579,17 @@ async function getDetectors(){
 }
 const readCodes = async (d, src)=>{ try{ return (await d.detect(src)).filter(r => r.rawValue); }catch(e){ return []; } };
 let scanStream = null, scanTrack = null, scanCaps = {}, scanOn = false, torchOn = false, zoomHw = false, zoomVal = 1, camList = [];
+let imgCap = null, shotBusy = false, shotLast = 0, shotN = 0, shotFail = 0, shotInfo = '', focusManual = false, focusOk = false;
 const scanCv = document.createElement('canvas');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function scanUi(mode, msg){            // mode: 'live'(카메라 미리보기) | 'msg'(안내문)
   $('scan').hidden = false;
-  $('scanFrame').hidden = $('scanTop').hidden = $('zoomRow').hidden = mode !== 'live';
+  $('scanFrame').hidden = $('scanTop').hidden = $('zoomRow').hidden = mode !== 'live'; if (mode !== 'live') $('focusRow').hidden = true;
   $('scanMsg').hidden = mode !== 'msg'; $('scanMsg').textContent = msg || ''; $('scanStat').hidden = mode !== 'live';
   if (mode !== 'live') $('scanTorch').hidden = $('scanCam').hidden = true;
 }
 function stopCam(){
-  scanOn = false; torchOn = false; scanTrack = null;
+  scanOn = false; torchOn = false; scanTrack = null; imgCap = null;
   if (scanStream){ scanStream.getTracks().forEach(tr => tr.stop()); scanStream = null; }
   $('scanV').srcObject = null; $('scanV').style.transform = '';
 }
@@ -611,15 +615,25 @@ async function getCam(devId){
   for (const video of tries){ try{ return await md.getUserMedia({ audio:false, video }); }catch(e){ err = e; } }
   throw err;
 }
-/* 초점(연속 AF)·확대·조명을 한 번에 적용 — 따로 적용하면 앞의 설정이 풀리는 기기가 있음 */
+/* 초점·확대·조명을 한 번에 적용 — 따로 적용하면 앞의 설정이 풀리는 기기가 있음 */
 function applyCamOpts(extra){
   if (!scanTrack) return;
-  const adv = [];
-  if (scanCaps.focusMode && scanCaps.focusMode.includes('continuous')) adv.push({ focusMode:'continuous' });
+  const adv = [], fm = scanCaps.focusMode || [];
+  if (extra) adv.push(extra);
+  else if (focusManual && focusOk) adv.push({ focusMode:'manual', focusDistance: parseFloat($('scanFocus').value) });
+  else if (fm.includes('continuous')) adv.push({ focusMode:'continuous' });
   if (zoomHw) adv.push({ zoom: zoomVal });
   if (scanCaps.torch) adv.push({ torch: torchOn });
-  if (extra) adv.unshift(extra);
   if (adv.length) scanTrack.applyConstraints({ advanced: adv }).catch(()=>{});
+}
+function refocus(){            // 화면 터치: 사각형 위치에 초점을 한 번 다시 잡고 자동초점으로 복귀
+  if (!scanTrack) return;
+  const fm = scanCaps.focusMode || []; focusManual = false; $('scanAf').classList.add('on');
+  if (fm.includes('single-shot')){
+    const set = { focusMode:'single-shot' }; if (scanCaps.pointsOfInterest !== undefined) set.pointsOfInterest = [{ x:0.5, y:0.44 }];
+    applyCamOpts(set); setTimeout(()=>applyCamOpts(), 1800);
+  } else applyCamOpts();
+  shotLast = 0;                // 초점 잡은 직후 고화질로 한 번 더 읽기
 }
 function setZoom(z, save){
   zoomVal = z; $('scanZoom').value = z; $('scanZoomTxt').textContent = Number(z).toFixed(1) + '×';
@@ -632,7 +646,7 @@ async function attachCam(st){
   try{ scanCaps = scanTrack.getCapabilities ? scanTrack.getCapabilities() : {}; }catch(e){ scanCaps = {}; }
   $('scanTorch').hidden = !scanCaps.torch;
   zoomHw = !!(scanCaps.zoom && scanCaps.zoom.max > scanCaps.zoom.min);
-  const zr = $('scanZoom'), min = zoomHw ? scanCaps.zoom.min : 1, max = zoomHw ? Math.min(scanCaps.zoom.max, 8) : 4;
+  const zr = $('scanZoom'), min = zoomHw ? scanCaps.zoom.min : 1, max = zoomHw ? Math.min(scanCaps.zoom.max, 4) : 4;   // 4배 초과는 화질만 떨어짐
   zr.min = min; zr.max = max; zr.step = zoomHw ? (scanCaps.zoom.step || 0.1) : 0.1;
   setZoom(Math.min(max, Math.max(min, parseFloat(lsGet('coax_zoom')) || 2)), false);   // 기본 2배: 폰을 멀리 두어야 초점이 맞음
   try{
@@ -640,6 +654,12 @@ async function attachCam(st){
     const back = all.filter(d => /back|rear|environment|후면|trasera/i.test(d.label)); camList = back.length ? back : all;
   }catch(e){ camList = []; }
   $('scanCam').hidden = camList.length < 2;
+  imgCap = null; shotBusy = false; shotLast = Date.now(); shotFail = 0;
+  try{ if ('ImageCapture' in window) imgCap = new ImageCapture(scanTrack); }catch(e){}
+  const fd = scanCaps.focusDistance; focusManual = false;
+  focusOk = !!(fd && fd.max > fd.min && (scanCaps.focusMode || []).includes('manual'));
+  $('focusRow').hidden = !focusOk; $('scanAf').classList.add('on');
+  if (focusOk){ const fr = $('scanFocus'); fr.min = fd.min; fr.max = fd.max; fr.step = fd.step || (fd.max - fd.min) / 100; fr.value = fd.min; }
 }
 /* 화면에 실제로 보이는 영역만 읽는다 (object-fit:cover + 디지털 확대 반영).
    wide=false: 사각형 주변만(빠름) / wide=true: 보이는 화면 전체(사각형에 정확히 안 맞춰도 읽힘) */
@@ -671,8 +691,17 @@ async function openScan(){
     if (v.readyState >= 2 && v.videoWidth){
       const fr = frameOf(v, n % 3 === 2); let found = [];
       for (const d of dets.list){ found = await readCodes(d, fr.src); if (found.length) break; }
-      $('scanStat').textContent = `${dets.name} · ${v.videoWidth}×${v.videoHeight} · ${Number(zoomVal).toFixed(1)}×${zoomHw ? '' : 'd'} · #${++n}`;
+      $('scanStat').textContent = `${dets.name} · ${v.videoWidth}×${v.videoHeight} · ${Number(zoomVal).toFixed(1)}×${zoomHw ? '' : 'd'} · #${++n}` + (imgCap || shotN ? ` · 📸${shotN} ${shotInfo}` : '');
       if (found.length && scanOn){ const raw = centerMost(found, fr.w, fr.h).rawValue; closeScan(); applyScan(raw); return; }
+      /* 미리보기 영상이 흐려도 읽히도록 1.5초마다 고화질 정지사진(자동초점)을 찍어 같이 판독 */
+      if (imgCap && !shotBusy && Date.now() - shotLast > 1500){
+        shotBusy = true; const tk = scanTrack;
+        imgCap.takePhoto().then(async blob=>{
+          const bmp = await createImageBitmap(blob); shotN++; shotFail = 0; shotInfo = `${bmp.width}×${bmp.height}`;
+          const raw = await readStill(dets, bmp);
+          if (raw && scanOn && tk === scanTrack){ closeScan(); applyScan(raw); }
+        }).catch(()=>{ if (++shotFail >= 3){ imgCap = null; shotInfo = '✗'; } }).finally(()=>{ shotBusy = false; shotLast = Date.now(); });
+      }
     }
     await sleep(60);
   }
@@ -681,10 +710,9 @@ $('btnScan').onclick = openScan;
 $('scanCancel').onclick = closeScan;
 $('scanZoom').oninput = ()=> setZoom(parseFloat($('scanZoom').value), true);
 $('scanTorch').onclick = ()=>{ torchOn = !torchOn; applyCamOpts(); };
-$('scanV').onclick = ()=>{            // 화면 누르면 초점 다시 맞춤
-  if (scanCaps.focusMode && scanCaps.focusMode.includes('single-shot')){ applyCamOpts({ focusMode:'single-shot' }); setTimeout(()=>applyCamOpts(), 1500); }
-  else applyCamOpts();
-};
+$('scanV').onclick = refocus;
+$('scanFocus').oninput = ()=>{ focusManual = true; $('scanAf').classList.remove('on'); applyCamOpts(); };   // 자동초점이 안 잡힐 때 수동 초점
+$('scanAf').onclick = refocus;
 $('scanCam').onclick = async ()=>{    // 후면 카메라가 여러 개인 폰: 다음 렌즈로 전환 (선택 기억)
   if (camList.length < 2 || !scanTrack) return;
   const cur = (scanTrack.getSettings() || {}).deviceId, i = camList.findIndex(d => d.deviceId === cur), next = camList[(i + 1) % camList.length];
@@ -696,16 +724,20 @@ $('scanCam').onclick = async ()=>{    // 후면 카메라가 여러 개인 폰: 
 $('scanPhoto').onclick = ()=>{        // 카메라 앱(자동초점·접사)으로 한 장 찍어서 읽기
   stopCam(); scanUi('msg', t('photoMode')); lsSet('coax_scan_pending', String(Date.now())); $('fScan').click();
 };
-async function detectStill(file){
-  const dets = await getDetectors(), bmp = await createImageBitmap(file), W = bmp.width, H = bmp.height;
+async function readStill(dets, bmp){
+  const W = bmp.width, H = bmp.height;
   const shot = (sx, sy, sw, sh, k)=>{ const c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k); c.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, c.width, c.height); return c; };
   const tries = [ ()=>shot(0, 0, W, H, Math.min(1, 2000 / Math.max(W, H))), ()=>shot(W * .2, H * .2, W * .6, H * .6, Math.min(1, 2400 / (Math.max(W, H) * .6))),
                   ()=>shot(W * .3, H * .3, W * .4, H * .4, 1), ()=>shot(0, 0, W, H, Math.min(1, 1000 / Math.max(W, H))) ];
   for (const mk of tries){
     let src; try{ src = mk(); }catch(e){ continue; }
-    for (const d of dets.list){ const found = await readCodes(d, src); if (found.length) return { raw: centerMost(found, src.width, src.height).rawValue }; }
+    for (const d of dets.list){ const found = await readCodes(d, src); if (found.length) return centerMost(found, src.width, src.height).rawValue; }
   }
-  return { raw:'', info:`${dets.name} · ${W}×${H}` };
+  return '';
+}
+async function detectStill(file){
+  const dets = await getDetectors(), bmp = await createImageBitmap(file);
+  return { raw: await readStill(dets, bmp), info:`${dets.name} · ${bmp.width}×${bmp.height}` };
 }
 $('fScan').onchange = async e=>{
   const f = e.target.files[0]; e.target.value = ''; lsSet('coax_scan_pending', ''); if(!f) return;
