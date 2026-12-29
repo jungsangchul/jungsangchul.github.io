@@ -77,14 +77,21 @@ select:focus,input[type=text]:focus{border-color:var(--gold)}
 .th .x{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;font-size:16px;line-height:1}
 .th.wide img{height:170px}
 
-.scan{position:fixed;inset:0;background:#000;z-index:40;display:flex;flex-direction:column}
-.scan video{flex:1;min-height:0;width:100%;object-fit:cover;background:#000}
-.scanFrame{position:absolute;left:50%;top:44%;width:min(64vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--gold);border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);pointer-events:none}
-.scanTop{position:absolute;top:0;left:0;right:0;padding:calc(16px + env(safe-area-inset-top)) 16px 16px;text-align:center;font-weight:600;font-size:15px;text-shadow:0 1px 4px #000}
-.scanMsg{position:absolute;left:18px;right:18px;top:38%;text-align:center;background:rgba(20,20,20,.94);border:1px solid var(--line);border-radius:14px;padding:18px;line-height:1.6}
-.scanBtns{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;padding:16px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.85))}
-.scanBtns .big{flex:1}
-.bcFull{margin-top:8px;font-family:'Space Mono',monospace;font-size:13px;color:var(--gold);overflow-wrap:anywhere;line-height:1.5}
+.scan{position:fixed;inset:0;background:#000;z-index:40}
+.scanView{position:absolute;inset:0;overflow:hidden;overflow:clip}
+.scan video{display:block;width:100%;height:100%;object-fit:cover;background:#000;transform-origin:50% 44%}
+.scanFrame{position:absolute;left:50%;top:44%;width:min(64vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--gold);border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35);pointer-events:none;z-index:2}
+.scanTop{position:absolute;top:0;left:0;right:0;z-index:3;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;text-align:center;font-weight:600;font-size:15px;line-height:1.5;text-shadow:0 1px 4px #000;background:linear-gradient(rgba(0,0,0,.7),transparent)}
+.scanTop small{display:block;font-weight:500;font-size:13px;color:var(--gold2)}
+.scanMsg{position:absolute;left:18px;right:18px;top:34%;z-index:3;text-align:center;background:rgba(20,20,20,.94);border:1px solid var(--line);border-radius:14px;padding:18px;line-height:1.6}
+.scanBtns{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:14px 14px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.9) 35%)}
+.zoomRow{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-family:'Space Mono',monospace;font-size:14px}
+.zoomRow input{flex:1;min-width:0;height:34px;accent-color:var(--gold)}
+.zoomRow b{min-width:48px;text-align:right;color:var(--gold)}
+.zoomRow span{font-size:13px;color:#ddd}
+.btnRow{display:flex;gap:8px}
+.btnRow .big{flex:1 1 0;min-width:0;padding:15px 6px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcFull{margin-top:8px;font-family:'Space Mono',monospace;font-size:13px;color:var(--gold);overflow-wrap:anywhere;word-break:break-all;line-height:1.5}
 .bcFull:empty{display:none}
 #queueCard .qh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #queueCard .qh b{font-size:15px}
@@ -245,14 +252,18 @@ col.c-n{width:70px} col.c-sz{width:92px} col.c-dt{width:132px} col.c-del{width:7
 </main>
 
 <div class="scan" id="scan" hidden>
-  <video id="scanV" playsinline muted autoplay></video>
+  <div class="scanView"><video id="scanV" playsinline muted autoplay></video></div>
   <div class="scanFrame" id="scanFrame"></div>
-  <div class="scanTop" id="scanTop" data-i18n="scanGuide"></div>
+  <div class="scanTop" id="scanTop"><span data-i18n="scanGuide"></span><small data-i18n="scanGuide2"></small></div>
   <div class="scanMsg" id="scanMsg" hidden></div>
   <div class="scanBtns">
-    <button class="big" id="scanTorch" hidden data-i18n="torch"></button>
-    <button class="big" id="scanPhoto" hidden data-i18n="scanPhoto"></button>
-    <button class="big" id="scanCancel" data-i18n="cancel"></button>
+    <div class="zoomRow" id="zoomRow"><span data-i18n="zoom"></span><input type="range" id="scanZoom" min="1" max="4" step="0.1" value="2"><b id="scanZoomTxt">2.0×</b></div>
+    <div class="btnRow">
+      <button class="big" id="scanTorch" hidden data-i18n="torch"></button>
+      <button class="big" id="scanCam" hidden data-i18n="camSwitch"></button>
+      <button class="big" id="scanPhoto" data-i18n="scanPhoto"></button>
+      <button class="big" id="scanCancel" data-i18n="cancel"></button>
+    </div>
   </div>
 </div>
 
@@ -288,8 +299,10 @@ ko:{
   scanBtn:'▣ 회로라벨 바코드 스캔', rescanBtn:'↻ 다시 스캔',
   shootTml:'📷 단자 촬영', addTml:'＋ 단자사진 추가 촬영',
   bc:'회로 (폴더명)', bcHint:'스캔한 텍스트로 폴더가 만들어지고 그 안에 단자사진이 저장됩니다. 직접 입력·수정도 가능합니다.',
-  scanGuide:'바코드를 사각형 안에 맞추세요', cancel:'취소', torch:'🔦 조명', scanPhoto:'📷 사진으로 스캔',
-  camFail:'카메라를 열 수 없습니다. 사진으로 스캔하거나 직접 입력하세요.', scanNone:'바코드를 찾지 못했습니다. 더 가까이서 다시 시도하세요.',
+  scanGuide:'바코드를 사각형 안에 맞추세요', scanGuide2:'흐리면 폰을 15~20cm 뒤로 빼고 확대하세요',
+  cancel:'취소', torch:'🔦 조명', camSwitch:'🔄 카메라', scanPhoto:'📷 사진', zoom:'확대',
+  photoMode:'카메라 앱으로 라벨을 선명하게 찍으면 바코드를 읽습니다.',
+  camFail:'카메라 미리보기를 열 수 없습니다. 「📷 사진」으로 스캔하거나 직접 입력하세요.', scanNone:'사진에서 바코드를 찾지 못했습니다. 초점이 맞게 다시 찍어 주세요.',
   scanLoad:'스캔 준비 중…', scanLibFail:'스캔 모듈을 불러오지 못했습니다. 직접 입력하세요.', scanned:'스캔 완료: {0}',
   send:'⬆ 업로드 · 다음 회로', sendN:'⬆ 업로드 ({0}장) · 다음 회로', resetSet:'이 회로 취소',
   needSel:'차종·품명을 먼저 선택하세요', needLabel:'회로라벨을 먼저 스캔하세요', processing:'사진 처리 중…',
@@ -322,8 +335,10 @@ es:{
   scanBtn:'▣ Escanear código de etiqueta', rescanBtn:'↻ Escanear de nuevo',
   shootTml:'📷 Tomar terminal', addTml:'＋ Agregar otra foto de terminal',
   bc:'Circuito (nombre de carpeta)', bcHint:'Con el texto escaneado se crea la carpeta y dentro se guardan las fotos de terminal. También se puede escribir o corregir.',
-  scanGuide:'Coloque el código dentro del cuadro', cancel:'Cancelar', torch:'🔦 Luz', scanPhoto:'📷 Escanear con foto',
-  camFail:'No se puede abrir la cámara. Escanee con foto o escriba el texto.', scanNone:'No se encontró código. Acérquese e intente de nuevo.',
+  scanGuide:'Coloque el código dentro del cuadro', scanGuide2:'Si se ve borroso, aleje el teléfono 15–20 cm y use el zoom',
+  cancel:'Cancelar', torch:'🔦 Luz', camSwitch:'🔄 Cámara', scanPhoto:'📷 Foto', zoom:'Zoom',
+  photoMode:'Tome una foto nítida de la etiqueta con la cámara y se leerá el código.',
+  camFail:'No se puede abrir la vista de cámara. Use «📷 Foto» o escriba el texto.', scanNone:'No se encontró código en la foto. Tómela de nuevo bien enfocada.',
   scanLoad:'Preparando escáner…', scanLibFail:'No se pudo cargar el módulo de escaneo. Escriba el texto.', scanned:'Escaneado: {0}',
   send:'⬆ Subir · Siguiente circuito', sendN:'⬆ Subir ({0} fotos) · Siguiente', resetSet:'Cancelar este circuito',
   needSel:'Primero seleccione modelo y producto', needLabel:'Primero escanee la etiqueta del circuito', processing:'Procesando foto…',
@@ -517,29 +532,34 @@ function folderFromScan(raw){
 const folderOf = s => safeName(s.barcode || stamp(s.shotAt)).slice(0, 100);
 
 function loadScript(src, ready){ return new Promise((res, rej)=>{ if (ready()) return res(); const s = document.createElement('script'); s.src = src; s.onload = ()=> ready() ? res() : rej(new Error('load failed')); s.onerror = ()=>rej(new Error('load failed: ' + src)); document.head.appendChild(s); }); }
-let detectorP = null;
+let detectorP = null, zxP = null, nativeDet = false;
+function getZxing(){          // zxing 스캔 모듈 (기본 스캔 기능이 없거나 못 읽을 때)
+  return zxP || (zxP = loadScript(BD_URL, ()=>!!window.BarcodeDetectionAPI).then(()=> new BarcodeDetectionAPI.BarcodeDetector({ formats: SCAN_FORMATS })).catch(e=>{ zxP = null; throw e; }));
+}
 function getDetector(){
   return detectorP || (detectorP = (async ()=>{
     if ('BarcodeDetector' in window){
-      try{ const sup = await BarcodeDetector.getSupportedFormats(); if (sup.includes('data_matrix')) return new BarcodeDetector({ formats: SCAN_FORMATS.filter(f => sup.includes(f)) }); }catch(e){}
+      try{ const sup = await BarcodeDetector.getSupportedFormats(); if (sup.includes('data_matrix')){ nativeDet = true; return new BarcodeDetector({ formats: SCAN_FORMATS.filter(f => sup.includes(f)) }); } }catch(e){}
     }
-    await loadScript(BD_URL, ()=>!!window.BarcodeDetectionAPI);
-    return new BarcodeDetectionAPI.BarcodeDetector({ formats: SCAN_FORMATS });
+    return await getZxing();
   })().catch(e=>{ detectorP = null; throw e; }));
 }
-let scanStream = null, scanOn = false, torchOn = false;
-function scanUi(mode, msg){            // mode: 'live' | 'msg'
+const readCodes = async (d, src)=>{ try{ return (await d.detect(src)).filter(r => r.rawValue); }catch(e){ return []; } };
+let scanStream = null, scanTrack = null, scanCaps = {}, scanOn = false, torchOn = false, zoomHw = false, zoomVal = 1, camList = [];
+const scanCv = document.createElement('canvas');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function scanUi(mode, msg){            // mode: 'live'(카메라 미리보기) | 'msg'(안내문)
   $('scan').hidden = false;
-  $('scanFrame').hidden = $('scanTop').hidden = mode !== 'live';
+  $('scanFrame').hidden = $('scanTop').hidden = $('zoomRow').hidden = mode !== 'live';
   $('scanMsg').hidden = mode !== 'msg'; $('scanMsg').textContent = msg || '';
-  $('scanPhoto').hidden = mode !== 'msg';
-  if (mode !== 'live') $('scanTorch').hidden = true;
+  if (mode !== 'live') $('scanTorch').hidden = $('scanCam').hidden = true;
 }
-function closeScan(){
-  scanOn = false; torchOn = false;
+function stopCam(){
+  scanOn = false; torchOn = false; scanTrack = null;
   if (scanStream){ scanStream.getTracks().forEach(tr => tr.stop()); scanStream = null; }
-  $('scanV').srcObject = null; $('scan').hidden = true;
+  $('scanV').srcObject = null; $('scanV').style.transform = '';
 }
+function closeScan(){ stopCam(); $('scan').hidden = true; }
 function applyScan(raw){
   const name = folderFromScan(raw);
   if (!name) return false;
@@ -549,49 +569,119 @@ function applyScan(raw){
   $('step2').scrollIntoView({ behavior:'smooth', block:'center' });
   return true;
 }
-function centerMost(list, w, h){       // 여러 개가 보이면 화면 가운데에 가장 가까운 코드
+function centerMost(list, w, h){       // 여러 개가 보이면 사각형(화면 가운데)에 가장 가까운 코드
   const d = r => { const b = r.boundingBox || { x:0, y:0, width:w, height:h }; return Math.hypot(b.x + b.width/2 - w/2, b.y + b.height/2 - h*0.44); };
   return list.slice().sort((a, b)=> d(a) - d(b))[0];
 }
+async function getCam(devId){
+  const md = navigator.mediaDevices; if (!md || !md.getUserMedia) throw new Error('no camera api');
+  const q = { width:{ ideal:2560 }, height:{ ideal:1440 } };
+  const tries = [{ ...q, facingMode:{ ideal:'environment' } }]; if (devId) tries.unshift({ ...q, deviceId:{ exact:devId } });
+  let err;
+  for (const video of tries){ try{ return await md.getUserMedia({ audio:false, video }); }catch(e){ err = e; } }
+  throw err;
+}
+/* 초점(연속 AF)·확대·조명을 한 번에 적용 — 따로 적용하면 앞의 설정이 풀리는 기기가 있음 */
+function applyCamOpts(extra){
+  if (!scanTrack) return;
+  const adv = [];
+  if (scanCaps.focusMode && scanCaps.focusMode.includes('continuous')) adv.push({ focusMode:'continuous' });
+  if (zoomHw) adv.push({ zoom: zoomVal });
+  if (scanCaps.torch) adv.push({ torch: torchOn });
+  if (extra) adv.unshift(extra);
+  if (adv.length) scanTrack.applyConstraints({ advanced: adv }).catch(()=>{});
+}
+function setZoom(z, save){
+  zoomVal = z; $('scanZoom').value = z; $('scanZoomTxt').textContent = Number(z).toFixed(1) + '×';
+  $('scanV').style.transform = (!zoomHw && z > 1) ? `scale(${z})` : '';      // 기기 줌이 없으면 화면 확대(디지털)
+  applyCamOpts(); if (save) lsSet('coax_zoom', String(z));
+}
+async function attachCam(st){
+  scanStream = st; const v = $('scanV'); v.srcObject = st; try{ await v.play(); }catch(e){}
+  scanTrack = st.getVideoTracks()[0]; torchOn = false;
+  try{ scanCaps = scanTrack.getCapabilities ? scanTrack.getCapabilities() : {}; }catch(e){ scanCaps = {}; }
+  $('scanTorch').hidden = !scanCaps.torch;
+  zoomHw = !!(scanCaps.zoom && scanCaps.zoom.max > scanCaps.zoom.min);
+  const zr = $('scanZoom'), min = zoomHw ? scanCaps.zoom.min : 1, max = zoomHw ? Math.min(scanCaps.zoom.max, 8) : 4;
+  zr.min = min; zr.max = max; zr.step = zoomHw ? (scanCaps.zoom.step || 0.1) : 0.1;
+  setZoom(Math.min(max, Math.max(min, parseFloat(lsGet('coax_zoom')) || 2)), false);   // 기본 2배: 폰을 멀리 두어야 초점이 맞음
+  try{
+    const all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.deviceId);
+    const back = all.filter(d => /back|rear|environment|후면|trasera/i.test(d.label)); camList = back.length ? back : all;
+  }catch(e){ camList = []; }
+  $('scanCam').hidden = camList.length < 2;
+}
+/* 화면에 보이는 영역만 잘라서 읽기 (디지털 확대일 때) */
+function frameOf(v){
+  const W = v.videoWidth, H = v.videoHeight;
+  if (zoomHw || zoomVal <= 1) return { src:v, w:W, h:H };
+  const w = Math.round(W / zoomVal), h = Math.round(H / zoomVal);
+  scanCv.width = w; scanCv.height = h;
+  scanCv.getContext('2d').drawImage(v, Math.round((W - w) / 2), Math.round((H - h) * 0.44), w, h, 0, 0, w, h);
+  return { src:scanCv, w, h };
+}
 async function openScan(){
   if (!getSel()){ toast(t('needSel')); return; }
-  const md = navigator.mediaDevices;
-  const camP = md && md.getUserMedia ? md.getUserMedia({ audio:false, video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1920 }, height:{ ideal:1080 } } }) : Promise.reject(new Error('no camera api'));
-  camP.catch(()=>{});
-  scanUi('msg', t('scanLoad')); $('scanPhoto').hidden = true;
+  const camP = getCam(lsGet('coax_cam')); camP.catch(()=>{});
+  scanUi('msg', t('scanLoad'));
   let det;
   try{ det = await getDetector(); }
   catch(e){ camP.then(st => st.getTracks().forEach(tr => tr.stop()), ()=>{}); closeScan(); toast(t('scanLibFail')); $('inBc').focus(); return; }
-  try{ scanStream = await camP; }
+  let st;
+  try{ st = await camP; }
   catch(e){ if (!$('scan').hidden) scanUi('msg', t('camFail')); return; }
-  if ($('scan').hidden){ closeScan(); return; }          // 준비 중 취소
-  const v = $('scanV'); v.srcObject = scanStream; scanUi('live'); scanOn = true;
-  try{ await v.play(); }catch(e){}
-  const track = scanStream.getVideoTracks()[0];
-  try{ const caps = track.getCapabilities ? track.getCapabilities() : {}; $('scanTorch').hidden = !caps.torch;
-       if (caps.focusMode && caps.focusMode.includes('continuous')) track.applyConstraints({ advanced:[{ focusMode:'continuous' }] }).catch(()=>{}); }catch(e){}
-  $('scanTorch').onclick = ()=>{ torchOn = !torchOn; track.applyConstraints({ advanced:[{ torch: torchOn }] }).catch(()=>{}); };
+  if ($('scan').hidden || !$('scanMsg').textContent.startsWith(t('scanLoad'))){ st.getTracks().forEach(tr => tr.stop()); return; }   // 준비 중 취소·사진 전환
+  scanUi('live'); await attachCam(st); scanOn = true;
+  const v = $('scanV'), t0 = Date.now(); let alt = null;
   while (scanOn){
     if (v.readyState >= 2 && v.videoWidth){
-      try{
-        const found = (await det.detect(v)).filter(r => r.rawValue);
-        if (found.length && scanOn){ const raw = centerMost(found, v.videoWidth, v.videoHeight).rawValue; closeScan(); applyScan(raw); return; }
-      }catch(e){}
+      const fr = frameOf(v); let found = await readCodes(det, fr.src);
+      if (!found.length && nativeDet && Date.now() - t0 > 3000){          // 기본 스캔으로 3초간 못 읽으면 zxing도 같이 시도
+        if (alt === null){ alt = false; getZxing().then(d => { alt = d; }, ()=>{}); }
+        else if (alt) found = await readCodes(alt, fr.src);
+      }
+      if (found.length && scanOn){ const raw = centerMost(found, fr.w, fr.h).rawValue; closeScan(); applyScan(raw); return; }
     }
-    await new Promise(r => setTimeout(r, 120));
+    await sleep(100);
   }
 }
 $('btnScan').onclick = openScan;
 $('scanCancel').onclick = closeScan;
-$('scanPhoto').onclick = ()=> $('fScan').click();
-$('fScan').onchange = async e=>{                         // 카메라 미리보기가 안 될 때: 사진 한 장으로 스캔
+$('scanZoom').oninput = ()=> setZoom(parseFloat($('scanZoom').value), true);
+$('scanTorch').onclick = ()=>{ torchOn = !torchOn; applyCamOpts(); };
+$('scanV').onclick = ()=>{            // 화면 누르면 초점 다시 맞춤
+  if (scanCaps.focusMode && scanCaps.focusMode.includes('single-shot')){ applyCamOpts({ focusMode:'single-shot' }); setTimeout(()=>applyCamOpts(), 1500); }
+  else applyCamOpts();
+};
+$('scanCam').onclick = async ()=>{    // 후면 카메라가 여러 개인 폰: 다음 렌즈로 전환 (선택 기억)
+  if (camList.length < 2 || !scanTrack) return;
+  const cur = (scanTrack.getSettings() || {}).deviceId, i = camList.findIndex(d => d.deviceId === cur), next = camList[(i + 1) % camList.length];
+  const wasOn = scanOn; scanStream.getTracks().forEach(tr => tr.stop());
+  try{ await attachCam(await getCam(next.deviceId)); lsSet('coax_cam', next.deviceId); toast(next.label || 'camera ' + ((i + 1) % camList.length + 1)); }
+  catch(e){ try{ await attachCam(await getCam(cur)); }catch(_){ scanUi('msg', t('camFail')); } }
+  scanOn = wasOn && !$('scan').hidden;
+};
+$('scanPhoto').onclick = ()=>{        // 카메라 앱(자동초점·접사)으로 한 장 찍어서 읽기
+  stopCam(); scanUi('msg', t('photoMode')); $('fScan').click();
+};
+async function detectStill(file){
+  const dets = [await getDetector()];
+  if (nativeDet) try{ dets.push(await getZxing()); }catch(e){}
+  const bmp = await createImageBitmap(file), W = bmp.width, H = bmp.height;
+  const shot = (sx, sy, sw, sh, k)=>{ const c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k); c.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, c.width, c.height); return c; };
+  const tries = [ ()=>bmp, ()=>shot(0, 0, W, H, Math.min(1, 1600 / Math.max(W, H))), ()=>shot(W * .2, H * .2, W * .6, H * .6, 1), ()=>shot(W * .3, H * .3, W * .4, H * .4, 2) ];
+  for (const det of dets) for (const mk of tries){
+    let src; try{ src = mk(); }catch(e){ continue; }
+    const found = await readCodes(det, src); if (found.length) return centerMost(found, src.width, src.height).rawValue;
+  }
+  return '';
+}
+$('fScan').onchange = async e=>{
   const f = e.target.files[0]; e.target.value = ''; if(!f) return;
-  try{
-    const det = await getDetector(), bmp = await createImageBitmap(f);
-    const found = (await det.detect(bmp)).filter(r => r.rawValue);
-    if (found.length){ const raw = centerMost(found, bmp.width, bmp.height).rawValue; closeScan(); applyScan(raw); }
-    else scanUi('msg', t('scanNone'));
-  }catch(err){ scanUi('msg', t('scanNone')); }
+  scanUi('msg', t('scanLoad'));
+  let raw = '';
+  try{ raw = await detectStill(f); }catch(err){}
+  if (raw){ closeScan(); applyScan(raw); } else scanUi('msg', t('scanNone'));
 };
 
 /* ═════════════ 촬영 흐름 ═════════════ */
