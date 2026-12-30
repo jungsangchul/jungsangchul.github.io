@@ -946,6 +946,7 @@ textarea#lotBox{width:100%;min-height:160px;padding:10px;border:1px solid var(--
     <div class="status" id="camMsg"></div>
     <div class="camtools">
       <button class="btn" id="camTorch" type="button" hidden>🔦 <span data-i="camTorch">플래시</span></button>
+      <button class="btn" id="camZoom" type="button" hidden>🔍 <span data-i="camZoomL">확대</span> <b id="camZoomV">2x</b></button>
       <label class="btn" id="camPhotoBtn" style="text-align:center">🖼 <span data-i="camPhoto">사진 찍어 읽기</span><input type="file" id="camPhoto" accept="image/*" capture="environment" hidden></label>
       <button class="btn" id="camClose" data-i="closeBtn">닫기</button>
     </div>
@@ -1027,8 +1028,8 @@ Object.assign(ES,{scanLbl:'Escanear código — selecciona No. de parte y circui
  lDesc:'Copie de Excel (orden de trabajo) desde el encabezado (No. parte · LOT) hasta los datos y péguelo. Sin encabezado, la celda que empieza con 5726 se toma como LOT y la de formato de No. de parte como No. de parte.',
  lotMerge:'Agregar · actualizar',lotAll:'Reemplazar todo',lotClear:'Borrar tabla de LOT',lHelp:'Agregar · actualizar: el mismo LOT se sobrescribe y lo demás se conserva. Se comparte con todas las PC.',lRows:'LOT guardados',
  scanBad:'Código no reconocido',lotMiss:'LOT no está en la tabla — elija el No. de parte',wnMiss:'Circuito no está en la sublista',scanOk:'Capture la cantidad y presione Enter',lotParsed:'LOT leídos',lotCleared:'Tabla de LOT borrada',confirmLotAll:'Se reemplazará toda la tabla de LOT. ¿Continuar?',confirmLotClear:'¿Borrar toda la tabla de LOT?',kLot:'LOT',kPn:'No. parte',kWn:'Circuito',origLot:'LOT original',noLotConfirm:'renglón(es) sin LOT original. ¿Enviar así?',lotFill:'No. de parte tomado del LOT'});
-Object.assign(ES,{camBtn:'Cámara',camTitle:'Escanear con cámara',closeBtn:'Cerrar',camStarting:'Iniciando cámara…',camAim:'Apunte la cámara al código de barras',camErr:'No se pudo abrir la cámara.',camOther:'Otro código leído:',camLib:'No se pudo cargar el lector (revise la red).',camTorch:'Linterna',camPhoto:'Tomar foto y leer',camAimBar:'Ponga el código de barras dentro del recuadro, horizontal y a 10–15 cm',camReading:'Leyendo foto…',camNoCode:'No se encontró código en la foto. Acérquese y tome la foto de frente.'});
-const KO={camAimBar:'바코드를 가로로, 노란 상자 안에 꽉 차게 맞추세요 (10~15cm)',camReading:'사진 읽는 중…',camNoCode:'사진에서 바코드를 찾지 못했습니다. 가까이서 정면으로 다시 찍어주세요.',camStarting:'카메라를 켜는 중…',camAim:'바코드를 화면 안에 맞추세요',camErr:'카메라를 열 수 없습니다. 브라우저의 카메라 권한을 확인하세요.',camOther:'다른 형식의 코드:',camLib:'스캔 모듈을 불러오지 못했습니다 (네트워크 확인).',scanBad:'바코드 형식을 읽을 수 없습니다',lotMiss:'LOT 매칭표에 없는 LOT입니다 — 품번을 직접 선택하세요',wnMiss:'서브리스트에 없는 선번',scanOk:'수량 입력 후 Enter',lotParsed:'개 LOT 읽음',lotCleared:'LOT 매칭표를 삭제했습니다',confirmLotAll:'기존 LOT 매칭표를 모두 지우고 새로 저장합니다. 계속할까요?',confirmLotClear:'LOT 매칭표 전체를 삭제할까요?',kLot:'LOT',kPn:'품번',kWn:'선번',origLot:'원 LOT',noLotConfirm:'건이 원 LOT 없이 신청됩니다. 그대로 신청할까요?',lotFill:'LOT로 품번을 찾았습니다',
+Object.assign(ES,{camBtn:'Cámara',camTitle:'Escanear con cámara',closeBtn:'Cerrar',camStarting:'Iniciando cámara…',camAim:'Apunte la cámara al código de barras',camErr:'No se pudo abrir la cámara.',camOther:'Otro código leído:',camLib:'No se pudo cargar el lector (revise la red).',camTorch:'Linterna',camPhoto:'Tomar foto y leer',camZoomL:'Zoom',camAimBar:'Ponga el código horizontal dentro del recuadro · si se ve borroso, aleje el teléfono a 20–30 cm',camReading:'Leyendo foto…',camNoCode:'No se encontró código en la foto. Acérquese y tome la foto de frente.'});
+const KO={camZoomL:'확대',camAimBar:'바코드를 가로로 노란 상자 안에 맞추세요 · 글씨가 흐리면 폰을 20~30cm로 떼세요',camReading:'사진 읽는 중…',camNoCode:'사진에서 바코드를 찾지 못했습니다. 가까이서 정면으로 다시 찍어주세요.',camStarting:'카메라를 켜는 중…',camAim:'바코드를 화면 안에 맞추세요',camErr:'카메라를 열 수 없습니다. 브라우저의 카메라 권한을 확인하세요.',camOther:'다른 형식의 코드:',camLib:'스캔 모듈을 불러오지 못했습니다 (네트워크 확인).',scanBad:'바코드 형식을 읽을 수 없습니다',lotMiss:'LOT 매칭표에 없는 LOT입니다 — 품번을 직접 선택하세요',wnMiss:'서브리스트에 없는 선번',scanOk:'수량 입력 후 Enter',lotParsed:'개 LOT 읽음',lotCleared:'LOT 매칭표를 삭제했습니다',confirmLotAll:'기존 LOT 매칭표를 모두 지우고 새로 저장합니다. 계속할까요?',confirmLotClear:'LOT 매칭표 전체를 삭제할까요?',kLot:'LOT',kPn:'품번',kWn:'선번',origLot:'원 LOT',noLotConfirm:'건이 원 LOT 없이 신청됩니다. 그대로 신청할까요?',lotFill:'LOT로 품번을 찾았습니다',
 line:'라인',total:'합계',all:'전체',st1:'신청',st2:'접수',st3:'MES등록',st4:'출고완료',st5:'반려',st6:'취소',stAll:'전체',cancel:'취소',noMaster:'서브리스트가 없습니다. 서브리스트 탭에서 붙여넣으세요.',choosePn:'품번을 선택하세요.',noHit:'조건에 맞는 회로가 없습니다.',
 needLine:'라인과 신청자를 입력하세요.',needItems:'신청 목록이 비어 있습니다.',badQty:'수량을 확인하세요 (1 이상).',saved:'신청을 저장했습니다',confirmSave:'신청을 저장할까요?',notInMaster:'서브리스트에 없음',addedNoMaster:'서브리스트에 없는 선번입니다. 입력한 그대로 추가했습니다.',needPnWn:'품번과 선번을 입력하세요.',
 needWorker:'처리자 이름을 입력하세요.',noSel:'행을 선택하세요.',mesNoPh:'MES 등록번호 (선택)',rejectWhy:'반려 사유',updated:'처리했습니다',copied:'복사했습니다. MES에 붙여넣으세요.',confirmCancel:'이 신청을 취소할까요?',
@@ -1395,17 +1396,24 @@ function camHit(txt){
   try{navigator.vibrate&&navigator.vibrate(80);}catch(e){}
   camClose().then(()=>{if(camTgt==='br'){$('brQ').value=brCamLot(txt)||txt.trim();BR.shut.clear();renderBorrow();}else{$('scanIn').value=txt.trim();onScan(txt);}});
 }
+/* 확대(줌): 촘촘한 바코드는 가까이 대면 초점이 안 맞아 못 읽음 → 20~30cm로 떼고 확대해서 읽음. 기본 2배, 누르면 1x→2x→3x */
+let camZ=null;
+function camZoomSet(i){if(!camZ)return;camZ.i=i;const k=camZ.ks[i];$('camZoomV').textContent=k+'x';$('camZoom').classList.toggle('pri',k>1);LS.set('camZoom',k);camZ.tr.applyConstraints({advanced:[{zoom:camZ.base*k}]}).catch(()=>{});}
+function camZoomInit(tr,cap){camZ=null;$('camZoom').hidden=true;const z=cap.zoom;if(!z||!(z.max>z.min))return;
+  const base=z.min<1?1:z.min,ks=[1,2,3].filter(k=>base*k<=z.max+1e-6);if(ks.length<2)return;
+  camZ={tr,base,ks};$('camZoom').hidden=false;let i=ks.indexOf(+LS.get('camZoom','2'));if(i<0)i=1;camZoomSet(i);}
 async function camOpen(tgt){
-  camTgt=tgt==='br'?'br':'scan';camDone=false;camFrame=0;$('camReader').classList.remove('hit');$('camTorch').hidden=true;
+  camTgt=tgt==='br'?'br':'scan';camDone=false;camFrame=0;$('camReader').classList.remove('hit');$('camTorch').hidden=true;$('camZoom').hidden=true;
   $('camModal').classList.remove('hidden');$('camMsg').textContent=T('camStarting');
   try{await Promise.all([zxReady(),nativeReady()]);}catch(e){if(!nativeDet){$('camMsg').textContent=T('camLib');return;}}
   if($('camModal').classList.contains('hidden'))return;
   try{
-    camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440}}});
     const v=$('camVideo');v.srcObject=camStream;await v.play().catch(()=>{});
     const tr=camStream.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};
     try{if(cap.focusMode&&cap.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]});}catch(e){}
     if(cap.torch){$('camTorch').hidden=false;$('camTorch').dataset.on='';}
+    camZoomInit(tr,cap);
     $('camMsg').textContent=T('camAimBar');
     camTimer=setInterval(camTick,120);
   }catch(e){console.warn(e);$('camMsg').textContent=T('camErr');}
@@ -1416,6 +1424,7 @@ async function camClose(){
   if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
   $('camVideo').srcObject=null;
 }
+$('camZoom').onclick=()=>{if(camZ)camZoomSet((camZ.i+1)%camZ.ks.length);};
 $('camTorch').onclick=async()=>{if(!camStream)return;const tr=camStream.getVideoTracks()[0],on=!$('camTorch').dataset.on;
   try{await tr.applyConstraints({advanced:[{torch:on}]});$('camTorch').dataset.on=on?'1':'';$('camTorch').classList.toggle('pri',on);}catch(e){}};
 $('camPhoto').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
