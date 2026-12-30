@@ -1340,7 +1340,7 @@ $('scanIn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Tab'){co
 document.addEventListener('keydown',e=>{
   if(e.key!=='!'||e.ctrlKey||e.altKey||e.metaKey)return;
   const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!['checkbox','radio','button'].includes(a.type))||a.tagName==='SELECT'))return;
-  const tgt=['viewAsm','viewHist','viewProc'].map((v,i)=>$(v).classList.contains('hidden')?null:['scanIn','haQ','hpQ'][i]).find(Boolean);if(!tgt)return;
+  const tgt=['viewAsm','viewHist','viewProc','viewBorrow'].map((v,i)=>$(v).classList.contains('hidden')?null:['scanIn','haQ','hpQ','brQ'][i]).find(Boolean);if(!tgt)return;
   e.preventDefault();$(tgt).value='!';$(tgt).focus();
 });
 
@@ -2729,8 +2729,15 @@ async function loadBorrow(){
   BR.byReq={};BR.rows.forEach(b=>{if(b.req_id!=null)(BR.byReq[b.req_id]=BR.byReq[b.req_id]||[]).push(b);});
   BR.loaded=true;renderBorrow();if(!$('viewProc').classList.contains('hidden'))renderProc();
 }
+/* 이동전표·선재 바코드(!9999-26C30K001 ;44…)에서 LOT만 뽑음 — 바코드가 아니면 null */
+function brScanLot(v){
+  v=String(v||'');let m,lot=null;const re=/!\s*([0-9A-Z][0-9A-Z-]{5,})\s*;/gi;
+  while((m=re.exec(v)))lot=m[1];// 이어서 스캔했으면 마지막 바코드
+  if(!lot){m=/^\s*([0-9A-Z][0-9A-Z-]{5,})\s*;/i.exec(v);if(m)lot=m[1];}
+  return lot?U(lot):null;
+}
 function brFiltered(){
-  const toks=U($('brQ').value).split(/\s+/).filter(Boolean),f=$('brFrom').value,t=$('brTo').value;
+  const sl=brScanLot($('brQ').value),toks=sl?[sl]:U($('brQ').value).split(/\s+/).filter(Boolean),f=$('brFrom').value,t=$('brTo').value;
   return BR.rows.filter(b=>{
     if(!brIsW(b)){const d=dkey(b.rep_at||b.lent_at);if((f&&d<f)||(t&&d>t))return false;}
     return toks.every(q=>[b.in_lot,b.src_lot,b.pn,b.wn,b.asm_lot,b.line,b.note,b.req_no].some(v=>U(v).includes(q)));});
@@ -2863,9 +2870,12 @@ function brDialog(mode,ctx){return new Promise(res=>{
 $('tabBorrow').onclick=e=>{if(e.target.closest('.cnt')&&BR.st!=='wait'){BR.st='wait';BR.sel.clear();}show('Borrow');renderBorrow();loadBorrow();window.scrollTo(0,0);};
 $('brChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;BR.st=b.dataset.s;BR.sel.clear();renderBorrow();};
 $('brBy').onclick=e=>{const b=e.target.closest('button');if(!b||BR.by===b.dataset.v)return;BR.by=b.dataset.v;BR.open.clear();BR.shut.clear();renderBorrow();};
-$('brQ').addEventListener('input',()=>{BR.shut.clear();renderBorrow();});
-// 검색칸에 선재 바코드를 스캔하면 LOT · 선번으로 바꿔서 검색
-$('brQ').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m=/^\s*!?\s*([0-9A-Z][0-9A-Z-]{5,})\s*;\s*([^;\s]+)/i.exec($('brQ').value);if(!m)return;e.preventDefault();$('brQ').value=U(m[1])+' '+U(m[2]);BR.shut.clear();renderBorrow();});
+// 검색칸에 이동전표(선재) 바코드를 스캔하면 LOT만 남겨서 검색 — !9999-26C30K001 ;44… → 9999-26C30K001
+let brScanT=0;
+function brScanFix(sel){clearTimeout(brScanT);const lot=brScanLot($('brQ').value);if(!lot)return false;$('brQ').value=lot;BR.shut.clear();renderBorrow();if(sel===true)$('brQ').select();return true;}// sel: 전체 선택 → 다음 입력이 덮어씀
+$('brQ').addEventListener('input',()=>{BR.shut.clear();renderBorrow();clearTimeout(brScanT);if(brScanLot($('brQ').value))brScanT=setTimeout(brScanFix,400);});// Enter를 안 보내는 스캐너용
+$('brQ').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!=='Tab')return;if(brScanFix(true))e.preventDefault();});
+$('brQ').addEventListener('blur',brScanFix);
 ['brFrom','brTo'].forEach(id=>$(id).addEventListener('change',renderBorrow));
 $('brName').onchange=()=>{const v=$('brName').value.trim();LS.set('pName',v);$('hpName').value=v;};
 $('hpName').addEventListener('change',()=>{$('brName').value=$('hpName').value.trim();});
