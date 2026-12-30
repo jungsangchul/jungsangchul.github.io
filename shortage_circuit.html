@@ -763,6 +763,7 @@ textarea#lotBox{width:100%;min-height:160px;padding:10px;border:1px solid var(--
     <div class="rw-stats" id="brStats"></div>
     <div class="hbar">
       <label class="f hq"><span data-i="search">검색</span><input id="brQ" data-ph="brQPh" placeholder="투입 LOT(9999) · 뒷로트 · 품번 · 선번" autocomplete="off" spellcheck="false"></label>
+      <button class="btn cam" id="brCam" type="button">📷 <span data-i="camBtn">카메라</span></button>
       <div class="f fx"><span data-i="brByL">묶어 보기</span><div class="seg" id="brBy"><button type="button" data-v="in" class="on" data-i="brByIn">투입 LOT (9999) 기준</button><button type="button" data-v="src" data-i="brBySrc">뒷로트 기준</button></div></div>
       <label class="f"><span data-i="brFromL">보충완료 시작일</span><input type="date" id="brFrom"></label>
       <label class="f"><span data-i="brToL">보충완료 종료일</span><input type="date" id="brTo"></label>
@@ -1347,7 +1348,8 @@ document.addEventListener('keydown',e=>{
 /* 핸드폰 카메라 스캔 — zxing-cpp(WASM) · 지원 시 기기 내장 BarcodeDetector 병행 */
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 const ZX_VER='3.1.5',ZX_FORMATS=['Code128','QRCode','DataMatrix','Code39'];
-let camStream=null,camTimer=null,camBusy=false,camDone=false,nativeDet=null;
+let camStream=null,camTimer=null,camBusy=false,camDone=false,nativeDet=null,camTgt='scan';
+const camOk=v=>camTgt==='br'?brCamLot(v):parseScan(v);// 읽은 코드가 쓸 수 있는 바코드인지
 function loadScript(src){return new Promise((res,rej)=>{const el=document.createElement('script');el.src=src;el.onload=res;el.onerror=()=>{el.remove();rej(new Error('load'));};document.head.appendChild(el);});}
 async function zxReady(){
   if(window.ZXingWASM)return;
@@ -1362,11 +1364,11 @@ async function nativeReady(){
   return nativeDet;
 }
 async function decodeImage(src){// src: ImageData | Blob
-  if(nativeDet&&!(src instanceof Blob)){try{const r=await nativeDet.detect(src);const t=r.map(x=>x.rawValue).find(v=>parseScan(v));if(t)return t;}catch(e){}}
+  if(nativeDet&&!(src instanceof Blob)){try{const r=await nativeDet.detect(src);const t=r.map(x=>x.rawValue).find(v=>camOk(v));if(t)return t;}catch(e){}}
   if(!window.ZXingWASM)return null;
   const r=await ZXingWASM.readBarcodes(src,{formats:ZX_FORMATS,tryHarder:true,tryRotate:true,maxNumberOfSymbols:4});
   const ok=r.filter(x=>x.isValid).map(x=>x.text);
-  return ok.find(v=>parseScan(v))||(ok[0]?{other:ok[0]}:null);
+  return ok.find(v=>camOk(v))||(ok[0]?{other:ok[0]}:null);
 }
 const camCv=document.createElement('canvas'),camCtx=camCv.getContext('2d',{willReadFrequently:true});
 let camFrame=0;
@@ -1391,10 +1393,10 @@ async function camTick(){
 function camHit(txt){
   if(camDone)return;camDone=true;$('camReader').classList.add('hit');
   try{navigator.vibrate&&navigator.vibrate(80);}catch(e){}
-  camClose().then(()=>{$('scanIn').value=txt.trim();onScan(txt);});
+  camClose().then(()=>{if(camTgt==='br'){$('brQ').value=brCamLot(txt)||txt.trim();BR.shut.clear();renderBorrow();}else{$('scanIn').value=txt.trim();onScan(txt);}});
 }
-async function camOpen(){
-  camDone=false;camFrame=0;$('camReader').classList.remove('hit');$('camTorch').hidden=true;
+async function camOpen(tgt){
+  camTgt=tgt==='br'?'br':'scan';camDone=false;camFrame=0;$('camReader').classList.remove('hit');$('camTorch').hidden=true;
   $('camModal').classList.remove('hidden');$('camMsg').textContent=T('camStarting');
   try{await Promise.all([zxReady(),nativeReady()]);}catch(e){if(!nativeDet){$('camMsg').textContent=T('camLib');return;}}
   if($('camModal').classList.contains('hidden'))return;
@@ -2736,6 +2738,7 @@ function brScanLot(v){
   if(!lot){m=/^\s*([0-9A-Z][0-9A-Z-]{5,})\s*;/i.exec(v);if(m)lot=m[1];}
   return lot?U(lot):null;
 }
+const brCamLot=v=>brScanLot(v)||(m=>m?U(m[1]):null)(/^\s*!?\s*([0-9A-Z][0-9A-Z-]{5,})/i.exec(String(v||'')));
 function brFiltered(){
   const sl=brScanLot($('brQ').value),toks=sl?[sl]:U($('brQ').value).split(/\s+/).filter(Boolean),f=$('brFrom').value,t=$('brTo').value;
   return BR.rows.filter(b=>{
@@ -2876,6 +2879,7 @@ function brScanFix(sel){clearTimeout(brScanT);const lot=brScanLot($('brQ').value
 $('brQ').addEventListener('input',()=>{BR.shut.clear();renderBorrow();clearTimeout(brScanT);if(brScanLot($('brQ').value))brScanT=setTimeout(brScanFix,400);});// Enter를 안 보내는 스캐너용
 $('brQ').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!=='Tab')return;if(brScanFix(true))e.preventDefault();});
 $('brQ').addEventListener('blur',brScanFix);
+$('brCam').onclick=()=>camOpen('br');
 ['brFrom','brTo'].forEach(id=>$(id).addEventListener('change',renderBorrow));
 $('brName').onchange=()=>{const v=$('brName').value.trim();LS.set('pName',v);$('hpName').value=v;};
 $('hpName').addEventListener('change',()=>{$('brName').value=$('hpName').value.trim();});
