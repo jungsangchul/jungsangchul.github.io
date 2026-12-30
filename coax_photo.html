@@ -434,9 +434,9 @@ ko:{
   stSets:'회로', stPhotos:'사진', stSize:'용량', refresh:'↻ 새로고침', thSets:'회로', thPhotos:'사진', thLast:'최근 촬영',
   saveDir:'저장 폴더:', noDir:'미선택', pickDir:'폴더 선택', changeDir:'폴더 변경',
   downBtn:'⬇ 전체 다운로드 ({0}장)', downBtn0:'⬇ 다운로드할 사진 없음', downing:'다운로드 중…',
-  hintFs:'다운로드가 끝난 사진은 서버에서 자동 삭제됩니다. 저장 구조: 저장 폴더 / 년 / 월 / 일 / 폴더 이름 / 사진 (년월일은 폴더 이름 끝 숫자의 앞 6자리)',
-  pathYMD:'년 / 월 / 일 / 폴더 이름',
-  hintZip:'이 브라우저는 폴더 직접 저장을 지원하지 않아 ZIP(년/월/일/폴더 이름 구조 포함)으로 받습니다. PC의 Chrome·Edge에서는 폴더로 바로 저장되고 서버 사진이 자동 삭제됩니다.',
+  hintFs:'다운로드가 끝난 사진은 서버에서 자동 삭제됩니다. 저장 구조: 저장 폴더 / 차종_품명 / 년 / 월 / 일 / 폴더 이름 / 사진 (년월일은 폴더 이름 끝 숫자의 앞 6자리)',
+  pathYMD:'차종_품명 / 년 / 월 / 일 / 폴더 이름',
+  hintZip:'이 브라우저는 폴더 직접 저장을 지원하지 않아 ZIP(차종_품명/년/월/일/폴더 이름 구조 포함)으로 받습니다. PC의 Chrome·Edge에서는 폴더로 바로 저장되고 서버 사진이 자동 삭제됩니다.',
   empty:'서버에 대기 중인 사진이 없습니다', del:'삭제',
   confirmDel:'{0} · {1}\n회로 {2}개({3}장)를 다운로드하지 않고 서버에서 삭제합니다. 폴더 이력도 함께 삭제되며 되돌릴 수 없습니다.',
   dupTitle:'이미 등록된 폴더입니다',
@@ -492,9 +492,9 @@ es:{
   stSets:'Circuitos', stPhotos:'Fotos', stSize:'Tamaño', refresh:'↻ Actualizar', thSets:'Circ.', thPhotos:'Fotos', thLast:'Última toma',
   saveDir:'Carpeta destino:', noDir:'Sin elegir', pickDir:'Elegir carpeta', changeDir:'Cambiar carpeta',
   downBtn:'⬇ Descargar todo ({0} fotos)', downBtn0:'⬇ No hay fotos para descargar', downing:'Descargando…',
-  hintFs:'Las fotos descargadas se eliminan automáticamente del servidor. Estructura: Carpeta destino / Año / Mes / Día / Carpeta / Fotos (la fecha sale de los primeros 6 dígitos del número final de la carpeta)',
-  pathYMD:'Año / Mes / Día / Carpeta',
-  hintZip:'Este navegador no permite guardar directo en carpeta; se descarga un ZIP (con carpetas Año/Mes/Día/Carpeta). En Chrome o Edge de PC se guarda en carpeta y el servidor se limpia automáticamente.',
+  hintFs:'Las fotos descargadas se eliminan automáticamente del servidor. Estructura: Carpeta destino / Modelo_Producto / Año / Mes / Día / Carpeta / Fotos (la fecha sale de los primeros 6 dígitos del número final de la carpeta)',
+  pathYMD:'Modelo_Producto / Año / Mes / Día / Carpeta',
+  hintZip:'Este navegador no permite guardar directo en carpeta; se descarga un ZIP (con carpetas Modelo_Producto/Año/Mes/Día/Carpeta). En Chrome o Edge de PC se guarda en carpeta y el servidor se limpia automáticamente.',
   empty:'No hay fotos pendientes en el servidor', del:'Borrar',
   confirmDel:'{0} · {1}\nSe eliminarán {2} circuitos ({3} fotos) del servidor SIN descargar, junto con su historial de carpetas. No se puede deshacer.',
   dupTitle:'Carpeta ya registrada',
@@ -692,7 +692,7 @@ function folderFromScan(raw){
   return String(raw ?? '').replace(/[\u0000-\u001f\u007f\u2400-\u241f\u2421]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 150);
 }
 const folderOf = s => safeName(String(s.barcode || stamp(s.shotAt)).replace(/^\[\)>/, '[)')).slice(0, 150);
-/* 다운로드 폴더 구조: 저장 폴더 / 년 / 월 / 일 / 폴더 이름 / 사진
+/* 다운로드 폴더 구조: 저장 폴더 / 차종_품명 / 년 / 월 / 일 / 폴더 이름 / 사진
    날짜는 폴더 이름 맨 끝 숫자의 앞 6자리(YYMMDD)에서 읽는다.  …MNCF3$2612031601100003 → 2026 / 12 / 03
    끝 숫자에서 날짜를 읽을 수 없는 이름(직접 입력 등)은 NO_DATE 폴더로 모은다 */
 function dateDirs(name){
@@ -705,7 +705,7 @@ function dateDirs(name){
   }
   return ['NO_DATE'];
 }
-const saveDirs = s => [...dateDirs(folderOf(s)), folderOf(s)];
+const saveDirs = s => [safeName(`${s.car}_${s.pname}`), ...dateDirs(folderOf(s)), folderOf(s)];
 
 function loadScript(src, ready){ return new Promise((res, rej)=>{ if (ready()) return res(); const s = document.createElement('script'); s.src = src; s.onload = ()=> ready() ? res() : rej(new Error('load failed')); s.onerror = ()=>rej(new Error('load failed: ' + src)); document.head.appendChild(s); }); }
 /* 판독 모듈: 파일 안에 들어 있는 zxing(인터넷 불필요)이 기본, 브라우저 기본 스캔 기능이 있으면 같이 사용 */
